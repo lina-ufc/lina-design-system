@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { instalacao } from '../_ambiente.mjs';
+import { instalacao, instalacaoJunta } from '../_ambiente.mjs';
 import { ATUALIZAR } from '../_versao.mjs';
 
 // Fragmento como texto, entidades decodificadas.
@@ -12,6 +12,7 @@ const texto = html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g,
 
 test('linha do winget da spec', () => {
   assert.ok(texto.includes('winget install OpenJS.NodeJS.LTS Python.Python.3.13 TheDocumentFoundation.LibreOffice Git.Git'));
+  assert.ok(texto.includes(instalacaoJunta(['node', 'python', 'libreoffice', 'git'])));
 });
 
 test('pacotes de macOS e Linux vêm de instalacao()', () => {

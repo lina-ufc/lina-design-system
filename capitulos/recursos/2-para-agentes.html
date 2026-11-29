@@ -1,16 +1,16 @@
 <h2>Para agentes</h2>
 <p class="lead">O plugin lina-design-system ensina um agente de IA a gerar apresentações, documentos e imagens com a marca do LInA. Esta seção reúne tudo: instalar, usar e atualizar.</p>
-<p class="p">O plugin funciona no Claude Code, no Codex e no Antigravity CLI. Quem usa outro agente pode clonar o repositório e abrir o agente na pasta. Para gerar as peças, o computador precisa de Node, Python 3, LibreOffice e Git.</p>
+<p class="p">O plugin funciona no Claude Code, no Codex e no Antigravity CLI. Quem usa outro agente pode clonar o repositório e abrir o agente na pasta. Quem prefere fazer à mão usa os downloads de <a href="recursos.html#s-baixar">12.1</a>. Para gerar as peças, o computador precisa de Node, Python 3, LibreOffice e Git.</p>
 <h3 id="instalar">Instalar</h3>
 <h4>Antes de instalar</h4>
 <p class="p">No Windows, abra o PowerShell e rode:</p>
 <pre class="mono" tabindex="0"><code>winget install OpenJS.NodeJS.LTS Python.Python.3.13 TheDocumentFoundation.LibreOffice Git.Git</code></pre>
+<p class="p">Feche e abra o PowerShell de novo antes de continuar.</p>
 <p class="p">No macOS (com Homebrew):</p>
 <pre class="mono" tabindex="0"><code>brew install node python git
 brew install --cask libreoffice</code></pre>
 <p class="p">No Linux (Debian e Ubuntu):</p>
 <pre class="mono" tabindex="0"><code>sudo apt install nodejs npm python3 libreoffice git</code></pre>
-<p class="p">Depois da instalação, confira com <code class="mono">lina-design-system ambiente</code>. Ele lista o que falta e o comando para instalar.</p>
 <h4>Claude Code</h4>
 <p class="p">Digite na sessão do Claude Code:</p>
 <pre class="mono" tabindex="0"><code>/plugin marketplace add lina-ufc/lina-design-system
@@ -20,11 +20,13 @@ brew install --cask libreoffice</code></pre>
 <pre class="mono" tabindex="0"><code>codex plugin marketplace add lina-ufc/lina-design-system
 codex plugin add lina-design-system@lina-design-system</code></pre>
 <h4>Antigravity CLI</h4>
+<p class="p">Rode no terminal:</p>
 <pre class="mono" tabindex="0"><code>agy plugin install https://github.com/lina-ufc/lina-design-system</code></pre>
 <h4>Outros agentes</h4>
-<p class="p">Clone o repositório e abra o agente dentro da pasta. Ele lê o <a href="AGENTS.md">AGENTS.md</a> e segue as instruções de lá.</p>
+<p class="p">Clone o repositório e abra o agente dentro da pasta. Ele lê o <a href="AGENTS.md">AGENTS.md</a> e segue as instruções de lá. No clone, as peças saem na pasta do clone.</p>
 <pre class="mono" tabindex="0"><code>git clone https://github.com/lina-ufc/lina-design-system</code></pre>
 <h3 id="usar">Usar</h3>
+<p class="p">Depois de instalar o plugin, peça ao agente para conferir o ambiente (subcomando <code class="mono">lina-design-system ambiente</code>). Ele lista o que falta e o comando para instalar.</p>
 <p class="p">Abra o agente na pasta onde quer os arquivos e peça em português. Exemplos:</p>
 <ul class="regras">
   <li>Faça uma apresentação de 8 slides sobre o projeto de pesquisa do LInA, com a marca do laboratório.</li>
@@ -38,7 +40,7 @@ codex plugin add lina-design-system@lina-design-system</code></pre>
 </dl>
 <p class="cap">Em agentes com sandbox, como o Codex, o agente pede permissão para rodar a geração fora dela.</p>
 <h3 id="atualizar">Atualizar</h3>
-<p class="p">O plugin avisa uma vez por dia, quando um comando dele roda, que há versão nova. O aviso traz os comandos do agente em uso. Rode um por vez, na ordem.</p>
+<p class="p">O plugin avisa uma vez por dia, quando um comando dele roda, que há versão nova. O aviso traz os comandos do agente em uso. Rode um por vez, na ordem, no terminal.</p>
 <h4>Claude Code</h4>
 <pre class="mono" tabindex="0"><code>claude plugin marketplace update lina-design-system
 claude plugin update lina-design-system@lina-design-system</code></pre>
@@ -49,7 +51,7 @@ codex plugin add lina-design-system@lina-design-system</code></pre>
 <h4>Antigravity CLI</h4>
 <pre class="mono" tabindex="0"><code>agy plugin install https://github.com/lina-ufc/lina-design-system</code></pre>
 <h3 id="para-o-agente">Para o agente</h3>
-<p class="p">Arquivos que o agente lê e comandos que ele roda. Todos estão na raiz do site.</p>
+<p class="p">Arquivos que o agente lê e comandos que ele roda. Os arquivos estão publicados na raiz do site.</p>
 <dl class="spec">
   <dt><a href="AGENTS.md">AGENTS.md</a></dt><dd>Regras que mais quebram e como gerar as peças.</dd>
   <dt><a href="skills/lina-design-system/SKILL.md">skills/lina-design-system/SKILL.md</a></dt><dd>Índice por assunto: onde está cada regra do sistema.</dd>
@@ -58,7 +60,5 @@ codex plugin add lina-design-system@lina-design-system</code></pre>
   <dt><a href="assets/lina-palette.js">assets/lina-palette.js</a></dt><dd>Fonte única dos valores de cor.</dd>
   <dt><a href="sistema.json">sistema.json</a></dt><dd>Catálogo do site: capítulos, partes e seções.</dd>
 </dl>
-<p class="p">Regerar os tokens de cor:</p>
-<pre class="mono" tabindex="0"><code>node ferramentas/tokens.mjs</code></pre>
-<p class="p">Com <span class="mono">--check</span>, só confere se o arquivo está em dia:</p>
+<p class="p">Para conferir se os tokens de cor estão em dia:</p>
 <pre class="mono" tabindex="0"><code>node ferramentas/tokens.mjs --check</code></pre>

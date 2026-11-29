@@ -17,6 +17,7 @@ Quem só usa os templates baixa pelo site. Quem contribui clona este repositóri
    ```bash
    python3 sistema.py                          # gera index.html e as páginas dos capítulos
    sh templates/apresentacao/potx/make.sh      # só se o template de apresentação mudou
+   node ferramentas/tokens.mjs                 # regera tokens/lina.tokens.json se assets/lina-palette.js mudou
    ```
 3. **Publicar o site**: commit e push na `main`. O GitHub Actions (`site.yml`) publica em cerca de 1 minuto.
 4. **Lançar nova versão de um template**:
