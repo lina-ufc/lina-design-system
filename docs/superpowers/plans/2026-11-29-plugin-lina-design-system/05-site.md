@@ -72,7 +72,7 @@
 
 **Interfaces:**
 - Consumes: Task 1 (arquivo de teste).
-- Produces: a 12.3 mantém as três ferramentas do navegador (decisão do controlador: a spec diz que a 12.3 "passa a ser a referência do comando"; as ferramentas do navegador continuam no menu "Ferramentas" e não podem perder a entrada) e ganha `h3 id="comando"` "Comando lina-design-system": uma frase (o agente roda; o aluno raramente digita; detalhe em `--help`), forma de rodar (`node <plugin>/ferramentas/lina-design-system.mjs <subcomando>`), e um `dl.spec` com um `dt` por subcomando (nome em `code`) e uma linha de resumo cada. Exemplos de `textura` e `imagem` com o comando novo (os de hoje da 12.2, com `foto.jpg` no lugar do caminho interno).
+- Produces: a 12.3 mantém as três ferramentas do navegador (decisão do usuário, 2026-11-29: quem faz à mão precisa gerar padrões; `memoria/ferramentas-do-site-ficam.md`) e ganha `h3 id="comando"` "Comando lina-design-system": uma frase (o agente roda; o aluno raramente digita; detalhe em `--help`), forma de rodar (`node <plugin>/ferramentas/lina-design-system.mjs <subcomando>`), e um `dl.spec` com um `dt` por subcomando (nome em `code`) e uma linha de resumo cada. Exemplos de `textura` e `imagem` com o comando novo (os de hoje da 12.2, com `foto.jpg` no lugar do caminho interno).
 - Lista dos subcomandos: os nomes impressos por `node ferramentas/lina-design-system.mjs --help` (bloco indentado de nomes; `SUBCOMANDOS` não é exportado e o módulo despacha ao ser importado).
 
 - [ ] **Step 1: Teste que falha:** rodar `--help` (com `LINA_SEM_AVISO=1`), extrair os nomes; os `dt` da seção `#comando` do fragmento são exatamente esse conjunto; o fragmento contém `gerador-de-padroes.html`, `filtro-de-pontilhado.html`, `editor-de-celulas.html`.

@@ -29,3 +29,4 @@
 - [visual-b1](visual-b1.md) — Visual B1 aprovado (2026-11-27): creme em tudo, número de seção pequeno acima do título, margem única, pranchas lisas (sem retícula)
 - [moldura-9-faixas](moldura-9-faixas.md) — Moldura de 9 faixas (site-lina) em todos os capítulos: regras do dono
 - [grafia-lina](grafia-lina.md) — Sempre "LInA" (n minúsculo) em texto; nome oficial com dois-pontos; arquivos e código ficam
+- [ferramentas-do-site-ficam](ferramentas-do-site-ficam.md) — Gerador, filtro e editor ficam no site; a 12.3 soma o comando lina-design-system
