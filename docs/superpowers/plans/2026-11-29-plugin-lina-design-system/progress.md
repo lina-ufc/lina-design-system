@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03 em execução (3/5).
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03 em execução (4/5).
 
 Índice: [`README.md`](README.md).
 
@@ -21,7 +21,7 @@
 | --- | --- | --- | --- |
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
-| 03 — conferir-e-versao | `[██████░░░░]` | 3/5 | Em execução |
+| 03 — conferir-e-versao | `[████████░░]` | 4/5 | Em execução |
 | 04 — plugin | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 03 terminar |
 | 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
 
@@ -70,12 +70,12 @@ Verificação rodada:
 
 ## Plano 03 — conferir-e-versao
 
-`[██████░░░░]` 60% — 3 de 5 tarefas.
+`[████████░░]` 80% — 4 de 5 tarefas.
 
 - [x] **Tarefa 1** — `cores`, `textura` e `imagem` pelo comando (`11ea936`)
 - [x] **Tarefa 2** — distorção em `.docx` (`54891df`)
 - [x] **Tarefa 3** — `conferir` (`2fdcf32..17a69c7`)
-- [ ] **Tarefa 4** — `plugin.json` e `versao`
+- [x] **Tarefa 4** — `plugin.json` e `versao` (`9a07522`)
 - [ ] **Tarefa 5** — aviso diário de versão nova
 
 ## Estado herdado
@@ -102,3 +102,4 @@ Verificação rodada:
 - 2026-11-29 — plano 03: tarefa 1 feita e revisada (`11ea936`).
 - 2026-11-29 — plano 03: tarefa 2 feita e revisada (`54891df`).
 - 2026-11-29 — plano 03: tarefa 3 feita e revisada; teste sem render corrigido na revisão (`2fdcf32..17a69c7`).
+- 2026-11-29 — plano 03: tarefa 4 feita e revisada (`9a07522`).
