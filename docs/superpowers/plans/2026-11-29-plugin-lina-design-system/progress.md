@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04 escrito (5 tarefas), em execução.
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04: 5 tarefas feitas e revisadas; concluído (`aa2a3d7..fc928bc`). Plano 05 não escrito.
 
 Índice: [`README.md`](README.md).
 
@@ -15,15 +15,15 @@
 
 ## Resumo
 
-`[████████░░]` 78% — 18 de 23 tarefas escritas (planos 01-04).
+`[██████████]` 100% — 23 de 23 tarefas escritas (planos 01-04).
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
 | 03 — conferir-e-versao | `[██████████]` | 5/5 | Completo em 2026-11-29 |
-| 04 — plugin | `[████████░░]` | 4/5 | Em execução |
-| 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
+| 04 — plugin | `[██████████]` | 5/5 | Completo em 2026-11-29 |
+| 05 — site | `[░░░░░░░░░░]` | — | Não escrito; pode ser escrito agora |
 
 ## Plano 01 — comando-e-deck
 
@@ -89,13 +89,24 @@ Verificação rodada:
 
 ## Plano 04 — plugin
 
-`[████████░░]` 80% — 4 de 5 tarefas.
+`[██████████]` 100% — 5 de 5 tarefas.
 
 - [x] **Tarefa 1** — manifestos, versão única e `CHANGELOG.md` (`aa2a3d7`)
 - [x] **Tarefa 2** — skill `lina-design-system` e `AGENTS.md` (`bc699e5..09efc8f`)
 - [x] **Tarefa 3** — detecção do agente e comandos de atualização (`23edfd5`)
 - [x] **Tarefa 4** — fumaça e job `windows-latest` (`fc09a1d`; fumaça ok no clone limpo em macOS; job verde pendente do push)
-- [ ] **Tarefa 5** — instalação real nos três agentes
+- [x] **Tarefa 5** — instalação real nos três agentes (`889ee61..abdcd69`)
+
+Verificação rodada:
+- Suíte `node --test 'ferramentas/test/*.test.mjs'`: 207/207; `plugin.test.mjs` 7/7 também em clone limpo.
+- `claude plugin validate .` e `agy plugin validate .` passam (avisos aceitos: `CLAUDE.md` na raiz, marketplace sem `description`, README sem linha de instalação, `AGENTS.md` não carregado pelo agy).
+- Fumaça em clone limpo (macOS): `npm ci` na primeira vez, pasta `pasta ç`, cinco saídas; PNG da capa do deck e do relatório olhadas.
+- Instalação real (cópia local, não GitHub): Claude Code, Codex e Antigravity instalam, veem a skill e acham o comando. Codex e agy usaram a configuração real do dono (isolada não autentica) e foram removidos e restaurados no fim.
+- Teste com agente de fora (Codex): três saídas fora da sandbox; dentro da sandbox padrão o `npm ci` e o PDF falham (skill orienta pedir aprovação).
+- Revisão final (opus): 3 importantes (skill citava arquivos gerados; `&&` no PowerShell 5.1; texto sobre `gen/` e sandbox) e menores, corrigidos em `654b18f..fc928bc`; re-revisão limpa.
+- Para o plano 05: `deck` grava `gen/` dentro do plugin (mover para tmpdir); sandbox do Codex; aviso do agy sobre `AGENTS.md`; linha de instalação no README.
+- Pendente do push: job `windows-latest`, instalação a partir do GitHub.
+- Registro: [`records/04-plugin-instalacao.md`](records/04-plugin-instalacao.md). Ledger: [`records/04-plugin-ledger.md`](records/04-plugin-ledger.md).
 
 ## Estado herdado
 
@@ -107,7 +118,7 @@ Verificação rodada:
 ## Ações pendentes do dono
 
 1. Push, tags e release no fim do conjunto. Não bloqueia nenhum plano.
-2. Teste com agente de fora (Codex ou Antigravity CLI) no plano 04: precisa de alguém com conta. Bloqueia só o fechamento do 04.
+2. Push: destrava o job `windows-latest` e a instalação a partir do GitHub (plano 04).
 
 ## Changelog
 
@@ -129,3 +140,4 @@ Verificação rodada:
 - 2026-11-29 — plano 04: tarefa 2 feita e revisada (`bc699e5..09efc8f`).
 - 2026-11-29 — plano 04: tarefa 3 feita e revisada (`23edfd5`).
 - 2026-11-29 — plano 04: tarefa 4 feita e revisada (`fc09a1d`); job `windows-latest` só roda depois do push.
+- 2026-11-29 — plano 04: tarefa 5 feita (`889ee61..abdcd69`); revisão final — 3 importantes corrigidos (`654b18f..fc928bc`); re-revisão limpa. Plano 04 completo.
