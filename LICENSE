@@ -5,7 +5,7 @@ Este repositório reúne materiais com licenças diferentes.
 1. Código — licença MIT
 
    Scripts e geradores: sistema.py, assets/lina-*.js, templates/apresentacao/potx/
-   (build.js, html.js, post.py, aspect.py, embed-deck-stage.py, make.sh),
+   (build.js, html.js, post.py, ferramentas/_aspecto.mjs, embed-deck-stage.py, make.sh),
    capitulos/*/_gerar.py, downloads/empacotar.py, site.css, styles.css e tokens/.
 
    Copyright (c) 2026 LINA — Laboratório de Modelagem da Informação, IAUD/UFC

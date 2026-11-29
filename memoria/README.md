@@ -2,12 +2,12 @@
 
 Índice. Uma linha por memória. Regras de escrita em `CLAUDE.md` §6.
 
-- [nunca-distorcer-imagens](nunca-distorcer-imagens.md) — Recortar, nunca esticar; bug do cover no pptxgenjs; rodar aspect.py
+- [nunca-distorcer-imagens](nunca-distorcer-imagens.md) — Recortar, nunca esticar; bug do cover no pptxgenjs; rodar ferramentas/_aspecto.mjs
 - [simbolos-matematicos](simbolos-matematicos.md) — Símbolos matemáticos em STIX Two Math; Neometric e Outfit não têm grego
 - [rebuild-sobrescreve-deckcraft](rebuild-sobrescreve-deckcraft.md) — Rebuild sobrescreve PPTX aberto no DeckCraft; perguntar antes
 - [logos-pendencias](logos-pendencias.md) — Logos novos (vazados, selo, assinaturas em bloco) aguardam aprovação; avatar e assinatura simples apagados; decisões abertas
 - [runtime-descarta-atributos-video](runtime-descarta-atributos-video.md) — HTML do deck perde loop/muted/controls do vídeo; laço em html.js toca
-- [python-313-checagens](python-313-checagens.md) — validate/aspect quebram no python3 3.9; usar 3.13 do anaconda no PATH
+- [python-313-checagens](python-313-checagens.md) — validate quebra no python3 3.9; usar 3.13 do anaconda no PATH
 - [texto-de-exemplo-nao-e-regra](texto-de-exemplo-nao-e-regra.md) — Frase dentro de PDF de exemplo não é regra; Declaração sem limite de quantidade
 - [deck-fora-do-browser-vscode](deck-fora-do-browser-vscode.md) — Deck no browser integrado do VS Code vaza memória e derruba o VS Code; usar Chrome
 - [pptx-videos-fontes](pptx-videos-fontes.md) — post.py embute fontes (EOT) e põe vídeos em autoplay/loop/mudo; falta testar no PowerPoint

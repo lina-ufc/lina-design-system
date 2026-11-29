@@ -16,7 +16,7 @@ NUMPAGES = ('POP',)  # campo NUMPAGES em algum footer*.xml
 PERMITIDO = {'tblPr': {'tblStyle', 'tblW', 'tblpPr', 'tblLook', 'tblLayout', 'tblOverlap', 'tblInd'},
              'tcPr': {'tcW', 'gridSpan', 'vAlign', 'vMerge'},
              'trPr': {'trHeight', 'cantSplit', 'tblHeader'}}
-TOL = 0.01  # mesma tolerância do aspect.py
+TOL = 0.01  # mesma tolerância do ferramentas/_aspecto.mjs
 
 
 def local(e):
