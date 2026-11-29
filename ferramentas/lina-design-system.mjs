@@ -2,6 +2,8 @@
 // lina-design-system <subcomando> [args]: despacho dos subcomandos do plugin.
 import { acharPrograma, acharPython, acharSoffice, instalacao, instalacaoJunta, rodar } from './_ambiente.mjs';
 import { fail } from './_carregar.mjs';
+import { copyFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { catalogoLayouts } from './_deck.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
@@ -51,10 +53,25 @@ function layouts(args) {
   for (const l of cat) process.stdout.write(`${l.nome.padEnd(larg)}  ${faixa(l).padEnd(lf)}  ${l.espacos.join(', ')}\n`);
 }
 
-// nome → { ajuda, rodar }. Tarefas seguintes acrescentam iniciar deck e deck.
+const AJUDA_INICIAR = `lina-design-system iniciar deck [nome]
+
+Cria <nome>.deck.js na pasta atual (padrão: apresentacao.deck.js), um deck de seis
+slides para editar. Não sobrescreve arquivo existente.
+`;
+
+function iniciar([tipo, nome = 'apresentacao']) {
+  if (tipo !== 'deck') fail('use: lina-design-system iniciar deck [nome]');
+  const destino = `${nome}.deck.js`;
+  if (existsSync(destino)) fail(`${destino} já existe. Escolha outro nome ou apague o arquivo.`);
+  copyFileSync(fileURLToPath(new URL('../exemplos/deck-minimo.js', import.meta.url)), destino);
+  process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system deck ${destino}\n`);
+}
+
+// nome → { ajuda, rodar }. Tarefas seguintes acrescentam deck.
 const SUBCOMANDOS = {
   ambiente: { ajuda: AJUDA_AMBIENTE, rodar: ambiente },
   layouts: { ajuda: AJUDA_LAYOUTS, rodar: layouts },
+  iniciar: { ajuda: AJUDA_INICIAR, rodar: iniciar },
 };
 
 const AJUDA = `lina-design-system: ferramentas do plugin LINA Design System.

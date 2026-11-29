@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const bin = fileURLToPath(new URL('../lina-design-system.mjs', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8' });
@@ -57,4 +60,25 @@ test('layouts em tabela mostra nome, faixa com unidade e espaços', () => {
 
 test('layouts --formato inválido sai 2', () => {
   assert.equal(run('layouts', '--formato', 'xml').status, 2);
+});
+
+test('iniciar deck copia o exemplo e recusa sobrescrever', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-'));
+  try {
+    const roda = (...a) => spawnSync(process.execPath, [bin, ...a], { encoding: 'utf8', cwd: dir });
+    const r = roda('iniciar', 'deck', 'seminario');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /lina-design-system deck seminario\.deck\.js/);
+    const exemplo = fileURLToPath(new URL('../../exemplos/deck-minimo.js', import.meta.url));
+    assert.equal(readFileSync(join(dir, 'seminario.deck.js'), 'utf8'), readFileSync(exemplo, 'utf8'));
+    const r2 = roda('iniciar', 'deck', 'seminario');
+    assert.equal(r2.status, 2);
+    assert.match(r2.stderr, /já existe/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('iniciar sem deck sai 2', () => {
+  const r = run('iniciar');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /iniciar deck/);
 });
