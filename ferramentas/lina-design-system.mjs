@@ -212,12 +212,14 @@ Roteiro de um deck:
   2. lina-design-system iniciar deck    cria o arquivo do deck
   3. edite o arquivo do deck
   4. lina-design-system deck <arquivo>  gera .pptx, pasta -html e .pdf
+  5. lina-design-system conferir <arquivo>  PNG das páginas para olhar
 
 Roteiro de um documento (relatório, artigo ou POP):
   1. lina-design-system ambiente
   2. lina-design-system iniciar documento --modelo relatorio|artigo|pop
   3. edite o arquivo do documento
   4. lina-design-system documento <arquivo>  gera .docx e .pdf
+  5. lina-design-system conferir <arquivo>  PNG das páginas para olhar
 
 Subcomandos:
 ${Object.keys(SUBCOMANDOS).map((n) => `  ${n}`).join('\n')}
@@ -230,9 +232,8 @@ if (!nome || nome === '--help' || nome === '-h') process.stdout.write(AJUDA);
 else if (!Object.hasOwn(SUBCOMANDOS, nome)) fail(`subcomando '${nome}' não existe. Veja lina-design-system --help`);
 else if (resto.includes('--help')) process.stdout.write(SUBCOMANDOS[nome].ajuda);
 else {
-  // A consulta corre junto com o subcomando; o aviso sai no fim, só em stderr. Erro (2) não avisa.
-  const aviso = nome === 'versao' || process.env.LINA_SEM_AVISO ? null : avisoDiario();
+  // O aviso vem depois do subcomando: o spawnSync dele trava o laço e estouraria o tempo-limite da consulta.
   await SUBCOMANDOS[nome].rodar(resto);
-  const linhas = process.exitCode === 2 ? [] : (await aviso) ?? [];
+  const linhas = nome === 'versao' || process.env.LINA_SEM_AVISO || process.exitCode === 2 ? [] : await avisoDiario();
   if (linhas.length) process.stderr.write(`\n${linhas.join('\n')}\n`);
 }

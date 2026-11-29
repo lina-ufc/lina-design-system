@@ -2,9 +2,9 @@ import { test } from 'node:test';
 process.env.LINA_SEM_AVISO = '1'; // nenhum teste consulta a rede nem grava o controle real
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { acharPrograma, acharPython, acharSoffice } from '../_ambiente.mjs';
@@ -80,20 +80,63 @@ test('docx distorcido sai 1', { skip: skipDoc, ...TEMPO }, async () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('sem render: aviso e sai 0', (t) => {
-  // PATH isolado: pasta só com o node (symlink), sem pdftoppm mesmo que ele viva ao lado do node.
-  const bin = mkdtempSync(join(tmpdir(), 'lina-path-'));
+// PATH isolado: pasta vazia (ou só com os falsos pedidos), sem pdftoppm mesmo que ele viva ao lado do node.
+// O filho roda por process.execPath, não precisa do node no PATH.
+const pathVazio = (falsos = {}) => {
+  const pasta = mkdtempSync(join(tmpdir(), 'lina-path-'));
+  for (const [nome, corpo] of Object.entries(falsos)) writeFileSync(join(pasta, nome), `#!/bin/sh\n${corpo}\n`, { mode: 0o755 });
+  return pasta;
+};
+
+test('sem render: aviso e sai 0', () => {
+  const vazio = pathVazio();
   const dir = novaPasta();
   try {
-    try { symlinkSync(process.execPath, join(bin, basename(process.execPath))); }
-    catch { return t.skip('sem permissão para symlink'); }
-    const env = { ...process.env, PATH: bin };
-    assert.equal(acharPrograma('pdftoppm', { path: bin }), null);
+    const env = { ...process.env, PATH: vazio };
+    assert.equal(acharPrograma('pdftoppm', { path: vazio }), null);
     writeFileSync(join(dir, 'x.pdf'), '%PDF-1.4\n');
     const r = roda(dir, ['conferir', 'x.pdf'], env);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout + r.stderr, /páginas não renderizadas/);
-  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(bin, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(vazio, { recursive: true, force: true }); }
+});
+
+test('--saida reaproveitada: páginas velhas somem', () => {
+  const vazio = pathVazio();
+  const dir = novaPasta();
+  try {
+    mkdirSync(join(dir, 'png'));
+    for (const f of ['p-01.png', 'p-2.png', 'outro.png']) writeFileSync(join(dir, 'png', f), '');
+    writeFileSync(join(dir, 'x.pdf'), '%PDF-1.4\n');
+    const r = roda(dir, ['conferir', 'x.pdf', '--saida', 'png'], { ...process.env, PATH: vazio });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(readdirSync(join(dir, 'png')), ['outro.png']);
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(vazio, { recursive: true, force: true }); }
+});
+
+test('arquivo que não é do formato: sai 2 sem pilha', () => {
+  const dir = novaPasta();
+  try {
+    writeFileSync(join(dir, 'falso.pptx'), 'texto renomeado');
+    const r = roda(dir, ['conferir', 'falso.pptx']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /^Erro: falso\.pptx não é um \.pptx válido \(.+\)\n$/);
+    assert.doesNotMatch(r.stderr, /\bat \w/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('wordcraft-cli que falha: sai 2 sem pilha', { skip: process.platform === 'win32' && 'falso é script sh' }, async () => {
+  const vazio = pathVazio({ 'wordcraft-cli': 'echo quebrou >&2; exit 1' });
+  const dir = novaPasta();
+  try {
+    const z = new JSZip();
+    z.file('word/document.xml', '<w:document/>');
+    z.file('word/_rels/document.xml.rels', '<Relationships/>');
+    writeFileSync(join(dir, 'x.docx'), await z.generateAsync({ type: 'nodebuffer' }));
+    const r = roda(dir, ['conferir', 'x.docx'], { ...process.env, PATH: vazio });
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /^Erro: wordcraft-cli falhou: quebrou\n$/);
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(vazio, { recursive: true, force: true }); }
 });
 
 test('extensão e arquivo inexistente: sai 2 sem pilha', () => {

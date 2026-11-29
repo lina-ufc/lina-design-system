@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { mkdtempSync } from 'node:fs';
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compararVersoes, versaoInstalada } from '../_versao.mjs';
@@ -113,4 +113,17 @@ test('aviso diário: porta fechada não avisa e mantém o código do subcomando'
   const ok = await run({ LINA_VERSAO_URL: 'http://127.0.0.1:1/' }, 'layouts');
   assert.equal(ok.status, 0);
   assert.equal(ok.stderr, '');
+});
+
+test('aviso diário: subcomando que trava o laço mais que o tempo-limite não perde o aviso', { skip: process.platform === 'win32' && 'falso é script sh' }, async () => {
+  // pdftoppm falso dorme 2,5 s num spawnSync; a consulta só pode começar depois, senão o tempo-limite (2 s) vence.
+  const lento = createServer((_, res) => setTimeout(() => res.end('{"version":"9.9.9"}'), 300));
+  await new Promise((ok) => lento.listen(0, '127.0.0.1', ok));
+  const pasta = mkdtempSync(join(tmpdir(), 'lina-lento-'));
+  writeFileSync(join(pasta, 'pdftoppm'), '#!/bin/sh\nsleep 2.5\n');
+  chmodSync(join(pasta, 'pdftoppm'), 0o755);
+  writeFileSync(join(pasta, 'x.pdf'), '%PDF-1.4\n');
+  const r = await run({ LINA_VERSAO_URL: `http://127.0.0.1:${lento.address().port}/`, PATH: `${pasta}:${process.env.PATH}` }, 'conferir', join(pasta, 'x.pdf'), '--saida', join(pasta, 'png'));
+  lento.close();
+  assert.match(r.stderr, /9\.9\.9 disponível/);
 });
