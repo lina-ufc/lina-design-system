@@ -30,3 +30,4 @@
 - [moldura-9-faixas](moldura-9-faixas.md) — Moldura de 9 faixas (site-lina) em todos os capítulos: regras do dono
 - [grafia-lina](grafia-lina.md) — Sempre "LInA" (n minúsculo) em texto; nome oficial com dois-pontos; arquivos e código ficam
 - [ferramentas-do-site-ficam](ferramentas-do-site-ficam.md) — Gerador, filtro e editor ficam no site; a 12.3 soma o comando lina-design-system
+- [claude-marketplace-https](claude-marketplace-https.md) — Claude Code: marketplace pela URL https, atalho dono/repo usa SSH

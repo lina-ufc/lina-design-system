@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04: 5 tarefas feitas e revisadas; concluído (`aa2a3d7..fc928bc`). Plano 05: tarefas 1-4 feitas e revisadas (`b835cae..42a5dc5`); Task 5 depende do push.
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04: 5 tarefas feitas e revisadas; concluído (`aa2a3d7..fc928bc`). Plano 05: 5 tarefas feitas; concluído (`b835cae..` + instalação do GitHub).
 
 Índice: [`README.md`](README.md).
 
@@ -15,7 +15,7 @@
 
 ## Resumo
 
-`[█████████░]` 96% — 27 de 28 tarefas escritas (planos 01-05).
+`[██████████]` 100% — 28 de 28 tarefas escritas (planos 01-05).
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
 | 03 — conferir-e-versao | `[██████████]` | 5/5 | Completo em 2026-11-29 |
 | 04 — plugin | `[██████████]` | 5/5 | Completo em 2026-11-29 |
-| 05 — site | `[████████░░]` | 4/5 | Tarefas 1-4 feitas; Task 5 depende de push |
+| 05 — site | `[██████████]` | 5/5 | Completo em 2026-11-29 |
 
 ## Plano 01 — comando-e-deck
 
@@ -110,13 +110,13 @@ Verificação rodada:
 
 ## Plano 05 — site
 
-`[████████░░]` 80% — 4 de 5 tarefas.
+`[██████████]` 100% — 5 de 5 tarefas.
 
 - [x] **Tarefa 1** — seção 12.2 "Para agentes" (`b835cae`)
 - [x] **Tarefa 2** — seção 12.3 com a referência do comando (`6c84454`)
 - [x] **Tarefa 3** — README, `llms.txt`, skill e `AGENTS.md` apontam para a página (`32e12c5`)
 - [x] **Tarefa 4** — `deck` sem escrita no plugin (`f033480`)
-- [ ] **Tarefa 5** — instalação a partir do GitHub e página publicada (depois do push)
+- [x] **Tarefa 5** — instalação a partir do GitHub e página publicada (registro: [`records/05-site-instalacao.md`](records/05-site-instalacao.md))
 
 Verificação rodada:
 - Suíte `node --test 'ferramentas/test/*.test.mjs'`: 218/218.
@@ -166,3 +166,4 @@ Verificação rodada:
 - 2026-11-29 — plano 05: tarefa 3 feita e revisada (`32e12c5`).
 - 2026-11-29 — plano 05: tarefa 4 feita e revisada (`f033480`).
 - 2026-11-29 — plano 05: revisão final — 4 importantes e 7 menores corrigidos (`42a5dc5`); re-revisão limpa. Falta a Task 5 (depois do push).
+- 2026-11-29 — plano 05: tarefa 5 — página publicada conferida; instalação do GitHub nos três agentes (0.1.0); relatório real no Claude Code com `.docx` e `.pdf`, plugin intacto. Comando do Claude Code trocado para URL https (atalho clonava por SSH). Plano 05 completo.

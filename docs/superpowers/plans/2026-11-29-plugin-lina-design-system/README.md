@@ -11,6 +11,6 @@ Ordem de leitura e execução:
 | [02 — documento](02-documento.md) | Gancho `DOC=` no Word, exemplos, `iniciar documento`, `documento`, `componentes` | Concluído |
 | [03 — conferir-e-versao](03-conferir-e-versao.md) | `conferir`, `cores`/`textura`/`imagem`, `versao` e aviso de atualização | Concluído |
 | [04 — plugin](04-plugin.md) | Manifestos (Claude Code, Codex, Antigravity CLI), skill renomeada, `AGENTS.md`, `CHANGELOG`, job `windows-latest`, instalação real | Concluído |
-| [05 — site](05-site.md) | Seções 12.2 e 12.3, `llms.txt`, README e skill apontando para a página; `deck` sem escrita no plugin; instalação do GitHub | Escrito |
+| [05 — site](05-site.md) | Seções 12.2 e 12.3, `llms.txt`, README e skill apontando para a página; `deck` sem escrita no plugin; instalação do GitHub | Concluído |
 
 Push, tag e release ficam fora dos planos: pedir ao usuário no fim.

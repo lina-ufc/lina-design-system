@@ -30,7 +30,7 @@ test('comandos de atualização de ATUALIZAR', () => {
 
 test('comandos de instalação por agente', () => {
   for (const c of [
-    '/plugin marketplace add lina-ufc/lina-design-system',
+    '/plugin marketplace add https://github.com/lina-ufc/lina-design-system.git',
     '/plugin install lina-design-system@lina-design-system',
     'codex plugin marketplace add lina-ufc/lina-design-system',
     'codex plugin add lina-design-system@lina-design-system',
