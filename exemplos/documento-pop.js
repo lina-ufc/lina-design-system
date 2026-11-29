@@ -1,4 +1,4 @@
-// POP (procedimento operacional padrão) do LInA. Gere com: lina-design-system documento <este-arquivo>
+// POP (procedimento operacional padrão) do LInA. Crie sua cópia com: lina-design-system iniciar documento --modelo pop
 // O arquivo exporta três coisas: modelo, meta e conteudo.
 module.exports = {
   // Modelo: 'relatorio', 'artigo' ou 'pop'.

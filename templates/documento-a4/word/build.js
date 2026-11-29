@@ -310,14 +310,19 @@ const META_EXEMPLO = {
   departamento: 'Departamento de Arquitetura, Urbanismo e Design', universidade: 'Universidade Federal do Ceará',
   codigo: 'REL-2026-01', versao: '1.0',
 };
+// Linhas estimadas de um texto quebrado por palavras, com `cpl` caracteres por linha (estimativa: sobra é segura).
+const nLinhas = (t, cpl) => String(t || '').split(/\s+/).reduce((n, w) => (n.c && n.c + 1 + w.length > cpl ? { n: n.n + 1, c: w.length } : { n: n.n, c: n.c + (n.c ? 1 : 0) + w.length }), { n: 1, c: 0 }).n;
 function capaRelatorio(a, m) {
   const ls = (...itens) => itens.filter(Boolean);
+  // O espaço antes do rótulo empurra o título ao terço inferior, calculado para título de 2 linhas e subtítulo de 2:
+  // cada linha a mais (título de 56 px, ~20 caracteres; subtítulo de 18 px, ~52) é descontada, senão a capa passa de 1 página.
+  const extra = Math.max(0, nLinhas(m.titulo, 20) - 2) * 57 + (m.subtitulo ? Math.max(0, nLinhas(m.subtitulo, 52) - 2) * 23 : 0);
   return [
     tabela('LINAMetadados', [px(150), TW - px(150)], [new TableRow({ children: [
       cel(px(150), new Paragraph({ children: [a.logo(150)] })),
       cel(TW - px(150), new Paragraph({ style: 'LINAMonoDireita', children: linhas(ls(m.instituicao, ls(m.local, m.data).join(', '))) })),
     ] })]),
-    par('LINARotulo', m.rotulo || 'Relatório institucional'),
+    new Paragraph({ style: 'LINARotulo', ...(extra && { spacing: { before: Math.max(px(40), px(530) - px(extra)) } }), children: [new TextRun(m.rotulo || 'Relatório institucional')] }),
     par('LINATitulo', m.titulo),
     ...(m.subtitulo ? [par('LINASubtitulo', m.subtitulo)] : []),
     grade('LINAMetadadosFio', [198, 198], 24, [[
@@ -617,7 +622,9 @@ function pecas(a, dir, altMax) {
     paragrafo: (t) => par('LINACorpo', t),
     lista: (itens) => itens.map((t) => par('LINALista', t)),
     nota: (t) => par('LINANota', t),
-    tabela: ({ titulo, cab, linhas: ls, fonte, nota }) => {
+    tabela: ({ titulo, cab, linhas: ls = [], fonte, nota } = {}) => {
+      if (!Array.isArray(cab) || !cab.length) throw new Error('tabela: cab é obrigatório (lista com os títulos das colunas)');
+      ls.forEach((l, i) => { if (!Array.isArray(l) || l.length !== cab.length) throw new Error(`tabela '${titulo ?? ''}': linha ${i + 1} tem ${Array.isArray(l) ? l.length : 0} células; cab tem ${cab.length}`); });
       const w = Math.floor(TW / cab.length), cols = cab.map((_, i) => (i ? w : TW - w * (cab.length - 1)));
       const linha = (cs, head) => new TableRow({ tableHeader: head, children: cs.map((t, i) => cel(cols[i], par(undefined, t))) });
       return largo([
@@ -632,11 +639,14 @@ function pecas(a, dir, altMax) {
       const arq = path.resolve(dir, caminho);
       if (!fs.existsSync(arq)) throw new Error(`imagem '${caminho}' não existe (caminho relativo à pasta do documento)`);
       const n = ++nFig; // numera já: a leitura da imagem é assíncrona
-      return sharp(arq).metadata().then(({ width, height, format }) => {
+      return sharp(arq).metadata().then(({ width, height, format, orientation = 1 }) => {
         const jpg = format === 'jpeg';
-        let alt = Math.round((largura * height) / width), larg = largura;
+        // EXIF: gira os pixels e troca largura e altura (orientação 5 a 8 é de lado)
+        if (orientation >= 5) [width, height] = [height, width];
+        const max = Math.floor(TWPX), lg = Math.min(largura, max); // largura acima da útil é limitada a ela
+        let alt = Math.round((lg * height) / width), larg = lg;
         if (alt > altMax) { alt = altMax; larg = Math.round((altMax * width) / height); } // alta demais: reduz na mesma proporção
-        return Promise.resolve(jpg || format === 'png' ? fs.readFileSync(arq) : sharp(arq).png().toBuffer()).then((data) => largo([
+        return Promise.resolve(orientation > 1 ? sharp(arq).rotate().toBuffer() : jpg || format === 'png' ? fs.readFileSync(arq) : sharp(arq).png().toBuffer()).then((data) => largo([
           new Paragraph({ style: 'LINAFigura', children: [new ImageRun({
             type: jpg ? 'jpg' : 'png', data, transformation: { width: larg, height: alt },
             altText: { name: legenda, description: legenda, title: legenda },
@@ -658,20 +668,23 @@ function pecas(a, dir, altMax) {
 // Documento do aluno: DOC=<arquivo.js> gera só <OUT>/documento.docx. Módulo: { modelo, meta, conteudo(p) }.
 async function doDocumento(a) {
   const doc = path.resolve(process.env.DOC), mod = require(doc);
+  if (!mod.modelo) throw new Error("o arquivo não define o modelo; use module.exports = { modelo: 'relatorio' | 'artigo' | 'pop', meta, conteudo }");
   if (!['relatorio', 'artigo', 'pop'].includes(mod.modelo)) throw new Error(`modelo '${mod.modelo}' não existe; use relatorio, artigo ou pop`);
+  if (typeof mod.conteudo !== 'function') throw new Error('conteudo deve ser uma função (p) => [...]');
   const meta = mod.meta || {};
   if (!meta.titulo) throw new Error('meta.titulo é obrigatório');
   const base = { ...MODELOS[mod.modelo], arq: meta.titulo };
   let t;
   if (mod.modelo === 'relatorio') {
-    t = { ...base, ref: meta.codigo ? `${meta.codigo} · ${meta.titulo}` : meta.titulo };
+    const curto = meta.tituloCurto || meta.titulo;
+    t = { ...base, ref: meta.codigo ? `${meta.codigo} · ${curto}` : curto };
   } else if (mod.modelo === 'artigo') {
     if (!Array.isArray(meta.autores) || !meta.autores.length) throw new Error('meta.autores é obrigatório (lista de { nome, afiliacao })');
     if (meta.autores.some((x) => !x?.nome)) throw new Error('meta.autores: cada autor precisa de nome');
     const sobrenome = meta.autores[0].nome.trim().split(/\s+/).at(-1);
-    t = { ...base, ref: `${sobrenome}${meta.autores.length > 1 ? ' et al.' : ''} · ${meta.tituloCurto || meta.titulo}`, primeira: meta.revista, rodape: meta.doi && `DOI ${meta.doi}` };
+    t = { ...base, ref: `${sobrenome}${meta.autores.length > 1 ? ' et al.' : ''} · ${meta.tituloCurto || meta.titulo}`, primeira: meta.revista ?? '', rodape: meta.doi && `DOI ${meta.doi}` };
   } else {
-    t = { ...base, ref: meta.numero ? `${meta.numero} · ${meta.titulo}` : meta.titulo, rodape: meta.numero && `LInA · ${meta.numero}${meta.versao ? ` · v. ${meta.versao}` : ''}` };
+    t = { ...base, ref: meta.numero ? `${meta.numero} · ${meta.tituloCurto || meta.titulo}` : meta.tituloCurto || meta.titulo, rodape: meta.numero && `LInA · ${meta.numero}${meta.versao ? ` · v. ${meta.versao}` : ''}` };
   }
   const altMax = Math.floor((PAGE_H - pg(t).margin.top - PG.margin.bottom) / 15) - 100; // 100 px: espaço acima e legenda
   // peças podem ser assíncronas (figura lê a imagem): resolve tudo, achata
@@ -718,11 +731,11 @@ async function empacotar(a, t, conteudo) {
   // conteudo: as seções; a de índice t.cabSecao leva cabeçalho e rodapé, as seguintes herdam (a numeração
   // continua). Relatório: a 0 é a capa, sem eles, e conta como página 1. t.primeira: cabeçalho próprio da 1ª página.
   const sections = conteudo.map(({ children, page, ...props }, i) => ({
-    properties: { page: page || pg(t), ...props, ...(t.primeira && i === t.cabSecao && { titlePage: true }) },
+    properties: { page: page || pg(t), ...props, ...(t.primeira !== undefined && i === t.cabSecao && { titlePage: true }) },
     children,
     ...(i === t.cabSecao && {
-      headers: { default: cab(t.ref), ...(t.primeira && { first: cab(t.primeira) }) },
-      footers: { default: rodape(), ...(t.primeira && { first: rodape() }) },
+      headers: { default: cab(t.ref), ...(t.primeira !== undefined && { first: cab(t.primeira) }) },
+      footers: { default: rodape(), ...(t.primeira !== undefined && { first: rodape() }) },
     }),
   }));
   const doc = new Document({

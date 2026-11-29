@@ -164,3 +164,71 @@ test('figura alta cabe na página', async () => {
     assert.ok(Math.abs(cx / cy / 0.25 - 1) <= 0.01, `proporção ${cx / cy}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+const modelo = `modelo: 'relatorio', meta: { titulo: 'T' }`;
+test('tabela sem cab', () => falha(`module.exports = { ${modelo}, conteudo: (p) => [p.tabela({ linhas: [] })] };`, 'tabela: cab é obrigatório'));
+test('tabela com linha de tamanho errado', () => falha(
+  `module.exports = { ${modelo}, conteudo: (p) => [p.tabela({ titulo: 'Valores', cab: ['A', 'B'], linhas: [['1', '2'], ['3']] })] };`,
+  "tabela 'Valores': linha 2 tem 1 células; cab tem 2"));
+test('sem conteudo ou conteudo que não é função', () => {
+  falha(`module.exports = { ${modelo} };`, 'conteudo deve ser uma função (p) => [...]');
+  falha(`module.exports = { ${modelo}, conteudo: [] };`, 'conteudo deve ser uma função (p) => [...]');
+});
+test('sem modelo', () => falha(`module.exports = { meta: { titulo: 'T' }, conteudo: () => [] };`, "modelo: 'relatorio' | 'artigo' | 'pop'"));
+
+test('tituloCurto no cabeçalho do relatório e do POP', async () => {
+  for (const m of ['relatorio', 'pop']) {
+    const g = gera(`module.exports = { modelo: '${m}', meta: { titulo: 'Título muito longo para o cabeçalho', tituloCurto: 'Curto ABC' }, conteudo: (p) => [p.paragrafo('x')] };`);
+    try {
+      assert.equal(g.status, 0, g.stderr);
+      const { txt } = await partes(g, /word\/header\d*\.xml$/);
+      assert.ok(txt.includes('Curto ABC') && !txt.includes('muito longo'), m);
+    } finally { limpa(g); }
+  }
+});
+
+test('artigo sem revista: cabeçalho da 1ª página sem a referência corrente', async () => {
+  const g = gera(`module.exports = { modelo: 'artigo', meta: { titulo: 'T', tituloCurto: 'Curto ABC', autores: [{ nome: 'A B', afiliacao: 'X' }] }, conteudo: (p) => [p.paragrafo('x')] };`);
+  try {
+    assert.equal(g.status, 0, g.stderr);
+    const z = await JSZip.loadAsync(readFileSync(join(g.out, 'documento.docx')));
+    const rels = await z.file('word/_rels/document.xml.rels').async('string');
+    const doc = await z.file('word/document.xml').async('string');
+    const first = doc.match(/<w:headerReference w:type="first" r:id="(\w+)"/)[1];
+    const alvo = rels.match(new RegExp(`Id="${first}"[^>]*Target="([^"]+)"|Target="([^"]+)"[^>]*Id="${first}"`));
+    const xml = await z.file('word/' + (alvo[1] || alvo[2])).async('string');
+    assert.ok(!xml.includes('Curto ABC'), 'cabeçalho da 1ª página repete a referência');
+  } finally { limpa(g); }
+});
+
+test('figura com EXIF de lado sai em retrato', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-exif-'));
+  try {
+    await sharp({ create: { width: 400, height: 200, channels: 3, background: '#ccc' } }).withMetadata({ orientation: 6 }).jpeg().toFile(join(dir, 'l.jpg'));
+    const doc = join(dir, 'x.documento.js'), out = join(dir, 'out');
+    writeFileSync(doc, `module.exports = { modelo: 'relatorio', meta: { titulo: 'T' }, conteudo: (p) => [p.figura('l.jpg', 'Lado')] };`);
+    const r = spawnSync(process.execPath, [build], { encoding: 'utf8', env: { ...process.env, DOC: doc, OUT: out } });
+    assert.equal(r.status, 0, r.stderr);
+    const z = await JSZip.loadAsync(readFileSync(join(out, 'documento.docx')));
+    const xml = await z.file('word/document.xml').async('string');
+    const [, cx, cy] = [...xml.matchAll(/<wp:extent cx="(\d+)" cy="(\d+)"/g)].at(-1);
+    assert.ok(cy > cx && Math.abs(cx / cy / 0.5 - 1) <= 0.01, `extent ${cx}x${cy}`);
+    const img = Object.keys(z.files).filter((n) => /^word\/media\//.test(n)).at(-1);
+    const m = await sharp(await z.file(img).async('nodebuffer')).metadata();
+    assert.ok(m.height > m.width, 'pixels girados');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('figura mais larga que a útil é limitada', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-larga-'));
+  try {
+    await sharp({ create: { width: 800, height: 200, channels: 3, background: '#ccc' } }).png().toFile(join(dir, 'l.png'));
+    const doc = join(dir, 'x.documento.js'), out = join(dir, 'out');
+    writeFileSync(doc, `module.exports = { modelo: 'relatorio', meta: { titulo: 'T' }, conteudo: (p) => [p.figura('l.png', 'Larga', { largura: 2000 })] };`);
+    const r = spawnSync(process.execPath, [build], { encoding: 'utf8', env: { ...process.env, DOC: doc, OUT: out } });
+    assert.equal(r.status, 0, r.stderr);
+    const xml = await (await JSZip.loadAsync(readFileSync(join(out, 'documento.docx')))).file('word/document.xml').async('string');
+    const [, cx] = [...xml.matchAll(/<wp:extent cx="(\d+)" cy="(\d+)"/g)].at(-1);
+    assert.ok(cx <= 642 * 9525, `largura ${cx}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

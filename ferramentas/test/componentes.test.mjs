@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const bin = fileURLToPath(new URL('../lina-design-system.mjs', import.meta.url));
@@ -17,11 +20,13 @@ test('componentes --formato json: Nota tem o estilo Word, declaração e tabela 
 
 test('todo comp.* do gerador está em algum fragmento ou em semPagina', () => {
   const { componentes, semPagina } = json();
+  const tmp = mkdtempSync(join(tmpdir(), 'lina-cat-'));
   const nomes = JSON.parse(spawnSync(process.execPath, ['-e', `
-    process.env.CATALOGO = require('os').tmpdir() + '/cat-comp-test.json';
+    process.env.CATALOGO = ${JSON.stringify(join(tmp, 'cat.json'))};
     require('child_process').execFileSync(process.execPath, ['build.js'], { cwd: ${JSON.stringify(fileURLToPath(new URL('../../templates/apresentacao/potx/', import.meta.url)))}, env: process.env });
     console.log(JSON.stringify(require(process.env.CATALOGO).componentes));
   `], { encoding: 'utf8' }).stdout);
+  rmSync(tmp, { recursive: true, force: true });
   const cobertos = new Set([...componentes.flatMap((c) => c.comp), ...semPagina]);
   assert.deepEqual([...cobertos].sort(), [...nomes].sort());
   assert.ok(semPagina.includes('marcador'));

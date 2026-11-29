@@ -113,6 +113,18 @@ test('saída aberta em outro programa dá erro limpo', { skip: skip || (process.
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('--saida apontando para arquivo dá erro limpo', { skip, ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    iniciar(dir);
+    writeFileSync(join(dir, 'arquivo'), 'x');
+    const r = roda(dir, ['deck', 'aula.deck.js', '--saida', 'arquivo']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /não consegui criar a pasta .*arquivo/);
+    assert.doesNotMatch(r.stderr, /^\s+at /m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('gerar de novo limpa o HTML', { skip, ...TEMPO }, () => {
   const dir = novaPasta();
   try {

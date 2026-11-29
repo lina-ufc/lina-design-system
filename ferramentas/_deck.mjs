@@ -107,7 +107,7 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
   } else process.stderr.write('Sem pdftoppm: deck HTML sem miniaturas no modo apresentador.\n');
 
   const dest = resolve(saida);
-  mkdirSync(dest, { recursive: true });
+  try { mkdirSync(dest, { recursive: true }); } catch (e) { falha(`não consegui criar a pasta ${dest} (${e.code ?? e.message})`); }
   const res = { pptx: join(dest, `${nome}.pptx`), html: join(dest, `${nome}-html`), pdf: join(dest, `${nome}.pdf`) };
   let alvo = '';
   try {

@@ -1,4 +1,4 @@
-// Relatório do LInA. Gere com: lina-design-system documento <este-arquivo>
+// Relatório do LInA. Crie sua cópia com: lina-design-system iniciar documento --modelo relatorio
 // O arquivo exporta três coisas: modelo, meta e conteudo.
 module.exports = {
   // Modelo: 'relatorio', 'artigo' ou 'pop'.

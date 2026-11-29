@@ -75,13 +75,36 @@ test('erro de código do aluno sai 2 sem pilha', { skip, ...TEMPO }, () => {
     writeFileSync(join(dir, 'ruim.documento.js'), "module.exports = { modelo: 'relatorio', meta: { titulo: 'X' }, conteudo: (p) => [p.paragrafo(undefined.x)] };\n");
     let r = roda(dir, ['documento', 'ruim.documento.js']);
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /^Erro: TypeError: /m);
+    assert.match(r.stderr, /^Erro: TypeError: .*\(ruim\.documento\.js, linha 1\)$/m);
     assert.doesNotMatch(r.stderr, /^\s+at /m);
     writeFileSync(join(dir, 'sint.documento.js'), 'module.exports = {;\n');
     r = roda(dir, ['documento', 'sint.documento.js']);
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /^Erro: SyntaxError: /m);
+    assert.match(r.stderr, /^Erro: SyntaxError: .*\(sint\.documento\.js, linha 1\)$/m);
     assert.doesNotMatch(r.stderr, /^\s+at /m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('--saida apontando para arquivo dá erro limpo', { skip, ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    iniciar(dir);
+    writeFileSync(join(dir, 'arquivo'), 'x');
+    const r = roda(dir, ['documento', 'rel.documento.js', '--saida', 'arquivo']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /não consegui criar a pasta .*arquivo/);
+    assert.doesNotMatch(r.stderr, /^\s+at /m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('título longo: a capa do relatório cabe numa página', { skip, ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    writeFileSync(join(dir, 'longo.documento.js'), "module.exports = { modelo: 'relatorio', meta: { titulo: 'Modelagem da informação urbana para o planejamento territorial integrado de cidades médias do semiárido brasileiro', subtitulo: 'Pesquisa, ensino e extensão do Laboratório de Modelagem da Informação em três linhas de pesquisa e cinco projetos' }, conteudo: (p) => [p.paragrafo('Texto.')] };\n");
+    const r = roda(dir, ['documento', 'longo.documento.js']);
+    assert.equal(r.status, 0, r.stderr);
+    // capa + 1 página de corpo
+    assert.equal((readFileSync(join(dir, 'longo.pdf'), 'latin1').match(/\/Type\s*\/Page(?![s\w])/g) || []).length, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -1,4 +1,4 @@
-// Artigo do LInA, em duas colunas. Gere com: lina-design-system documento <este-arquivo>
+// Artigo do LInA, em duas colunas. Crie sua cópia com: lina-design-system iniciar documento --modelo artigo
 // O arquivo exporta três coisas: modelo, meta e conteudo.
 module.exports = {
   // Modelo: 'relatorio', 'artigo' ou 'pop'.

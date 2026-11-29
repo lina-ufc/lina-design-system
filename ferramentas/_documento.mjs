@@ -24,7 +24,10 @@ export async function gerarDocumento({ arquivo, saida }) {
   if (r.status !== 0) {
     // Erro do aluno (peça, meta, imagem, código): só a mensagem, sem pilha. Não-Error leva o tipo.
     const [, tipo, msg] = r.stderr.match(/^(\w*Error): (.*)$/m) ?? [];
-    falha(msg ? (tipo === 'Error' ? msg : `${tipo}: ${msg}`) : `o gerador falhou:\n${r.stderr || r.stdout}`);
+    // Onde no arquivo do aluno: primeira referência <arquivo>:<linha> da pilha (ou do aviso de sintaxe).
+    const linha = r.stderr.match(new RegExp(`${basename(doc).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:(\\d+)`))?.[1];
+    const onde = linha ? ` (${basename(doc)}, linha ${linha})` : '';
+    falha(msg ? (tipo === 'Error' ? msg : `${tipo}: ${msg}`) + onde : `o gerador falhou:\n${r.stderr || r.stdout}`);
   }
 
   const docx = join(out, 'documento.docx'), pdf = join(out, 'documento.pdf');
@@ -35,7 +38,7 @@ export async function gerarDocumento({ arquivo, saida }) {
   if (r.status !== 0 || !existsSync(pdf)) falha(`não consegui gerar o PDF:\n${r.stderr || r.stdout}`);
 
   const dest = resolve(saida);
-  mkdirSync(dest, { recursive: true });
+  try { mkdirSync(dest, { recursive: true }); } catch (e) { falha(`não consegui criar a pasta ${dest} (${e.code ?? e.message})`); }
   const res = { docx: join(dest, `${nome}.docx`), pdf: join(dest, `${nome}.pdf`) };
   let alvo = '';
   try {
