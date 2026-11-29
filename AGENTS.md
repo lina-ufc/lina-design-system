@@ -29,6 +29,6 @@ node ferramentas/lina-design-system.mjs conferir <arquivo>  # PNG das páginas; 
 
 - `skills/lina-design-system/SKILL.md`: índice por assunto, onde está cada regra.
 - `README.md`: visão geral e fluxo de trabalho.
-- `recursos.html`: instalação, downloads e arquivos para agentes. Site: https://lina-ufc.github.io/lina-design-system/
+- https://lina-ufc.github.io/lina-design-system/recursos.html: instalação, downloads e arquivos para agentes (página do site, fora do plugin).
 
 `CLAUDE.md` é da equipe que mantém o sistema e não se aplica a quem só usa.

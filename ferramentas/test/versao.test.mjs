@@ -40,18 +40,19 @@ test('versao com publicada maior lista os três comandos', async () => {
   assert.match(r.stdout, new RegExp(`lina-design-system ${versaoInstalada()}`));
   assert.match(r.stdout, /9\.9\.9 disponível/);
   for (const c of ['claude plugin marketplace update', 'codex plugin marketplace upgrade', 'agy plugin install']) assert.match(r.stdout, new RegExp(c));
+  assert.doesNotMatch(r.stdout, /&&/);
 });
 
 test('versao no Claude Code mostra só o comando dele', async () => {
   const r = await run({ LINA_VERSAO_URL: url, CLAUDE_PLUGIN_ROOT: '/x' }, 'versao');
-  assert.match(r.stdout, /Para atualizar no Claude Code: claude plugin marketplace update lina-design-system/);
+  assert.match(r.stdout, /Para atualizar no Claude Code, rode em ordem:\n  claude plugin marketplace update lina-design-system\n  claude plugin update lina-design-system@lina-design-system/);
   assert.doesNotMatch(r.stdout, /codex|agy/);
 });
 
 test('versao no Codex mostra só o comando dele', async () => {
   corpo = '{"version":"9.9.9"}';
   const r = await run({ LINA_VERSAO_URL: url, CODEX_THREAD_ID: 'x' }, 'versao');
-  assert.match(r.stdout, /Para atualizar no Codex: codex plugin marketplace upgrade/);
+  assert.match(r.stdout, /Para atualizar no Codex, rode em ordem:\n  codex plugin marketplace upgrade lina-design-system\n  codex plugin add lina-design-system@lina-design-system/);
   assert.doesNotMatch(r.stdout, /claude|agy/);
 });
 

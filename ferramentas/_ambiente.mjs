@@ -20,7 +20,7 @@ export function acharPrograma(nome, { path = process.env.PATH ?? '', locais = []
 
 // Aspas só onde o cmd.exe precisa (espaço, & | < > ^ ( ) %). Aspa dobrada interna: `"` vira `""`.
 // ponytail: `%VAR%` expande mesmo entre aspas no cmd.exe; nome de arquivo com `%` fica fora do alcance.
-export const argumentoCmd = (a) => (a === '' || /[\s&|<>^()%"]/.test(a) ? `"${a.replaceAll('"', '""')}"` : a);
+export const argumentoCmd = (a) => (a === '' || /[\s&|<>^()%"=,;]/.test(a) ? `"${a.replaceAll('"', '""')}"` : a);
 
 export function rodar(cmd, args, opts = {}) {
   const shell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(cmd);

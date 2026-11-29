@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 const URL_PADRAO = 'https://raw.githubusercontent.com/lina-ufc/lina-design-system/main/plugin.json';
 
 export const ATUALIZAR = {
-  'Claude Code': 'claude plugin marketplace update lina-design-system && claude plugin update lina-design-system@lina-design-system',
-  Codex: 'codex plugin marketplace upgrade lina-design-system && codex plugin add lina-design-system@lina-design-system',
-  'Antigravity CLI': 'agy plugin install https://github.com/lina-ufc/lina-design-system',
+  'Claude Code': ['claude plugin marketplace update lina-design-system', 'claude plugin update lina-design-system@lina-design-system'],
+  Codex: ['codex plugin marketplace upgrade lina-design-system', 'codex plugin add lina-design-system@lina-design-system'],
+  'Antigravity CLI': ['agy plugin install https://github.com/lina-ufc/lina-design-system'],
 };
 
 export const versaoInstalada = () =>
@@ -40,8 +40,9 @@ export const agenteDetectado = (env = process.env) =>
 
 export function mensagemAtualizacao(nova, agente) {
   const frase = `lina-design-system ${nova} disponível.`;
-  if (agente) return [`${frase} Para atualizar no ${agente}: ${ATUALIZAR[agente]}`];
-  return [`${frase} Para atualizar:`, ...Object.entries(ATUALIZAR).map(([a, c]) => `  ${a}: ${c}`)];
+  // Um comando por linha: `&&` não existe no PowerShell 5.1.
+  if (agente) return [`${frase} Para atualizar no ${agente}, rode em ordem:`, ...ATUALIZAR[agente].map((c) => `  ${c}`)];
+  return [`${frase} Para atualizar, rode em ordem:`, ...Object.entries(ATUALIZAR).flatMap(([a, cs]) => [`${a}:`, ...cs.map((c) => `  ${c}`)])];
 }
 
 // Consulta no máximo uma vez por dia; devolve as linhas do aviso ou []. Nunca lança.

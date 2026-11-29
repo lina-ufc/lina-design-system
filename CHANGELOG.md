@@ -16,5 +16,5 @@ Primeira versão do plugin, para Claude Code, Codex e Antigravity CLI. O comando
 - `iniciar`: cria um deck ou documento a partir de um modelo.
 - `deck` e `documento`: geram a apresentação e o documento (.docx e .pdf).
 - `conferir`: gera PNG das páginas para olhar.
-- `cores`, `textura` e `imagem`: paleta, texturas e imagens com tratamento LINA.
+- `cores`, `textura` e `imagem`: paleta, texturas e imagens com tratamento LInA.
 - `versao`: mostra a versão instalada e avisa quando há uma nova.

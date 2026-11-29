@@ -59,4 +59,5 @@ test('argumentoCmd só põe aspas quando precisa', () => {
   assert.equal(argumentoCmd('a'), 'a');
   assert.equal(argumentoCmd('pasta ç/aula final.pptx'), '"pasta ç/aula final.pptx"');
   assert.equal(argumentoCmd('a&b'), '"a&b"');
+  assert.equal(argumentoCmd('relatorio,final.docx'), '"relatorio,final.docx"');
 });

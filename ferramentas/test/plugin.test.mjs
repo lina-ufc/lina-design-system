@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const raiz = (p) => new URL(`../../${p}`, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(raiz(p), 'utf8'));
@@ -39,14 +40,17 @@ test('SKILL.md saiu da raiz e a skill tem o nome do plugin', () => {
   assert.match(fm, /^name: lina-design-system$/m);
 });
 
-test('caminhos citados entre crases em SKILL.md e AGENTS.md existem', () => {
+test('caminhos citados entre crases em SKILL.md e AGENTS.md estão versionados', () => {
+  // git ls-files, não disco: gerados e ignorados (/*.html) não vão no plugin instalado.
+  const versionados = execFileSync('git', ['ls-files'], { cwd: raiz(''), encoding: 'utf8' }).split('\n');
+  const existe = (c) => versionados.some((f) => f === c || f.startsWith(`${c}/`));
   const ehCaminho = (t) => !/[\s*<$]/.test(t)
     && (/^[\w.-]+(\/[\w.@-]+)+$/.test(t) || /\.(md|js|mjs|html|json|css|py)$/.test(t));
   const quebrados = [];
   for (const arq of [SKILL, 'AGENTS.md']) {
     const texto = readFileSync(raiz(arq), 'utf8').replace(/```[\s\S]*?```/g, '');
     for (const [, t] of texto.matchAll(/`([^`\n]+)`/g)) {
-      if (ehCaminho(t) && !existsSync(raiz(t.split('#')[0]))) quebrados.push(`${arq}: ${t}`);
+      if (ehCaminho(t) && !existe(t.split('#')[0])) quebrados.push(`${arq}: ${t}`);
     }
   }
   assert.deepEqual(quebrados, []);
