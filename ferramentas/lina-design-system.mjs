@@ -2,7 +2,7 @@
 // lina-design-system <subcomando> [args]: despacho dos subcomandos do plugin.
 import { acharPrograma, acharPython, acharSoffice, instalacao, instalacaoJunta, rodar } from './_ambiente.mjs';
 import { fail } from './_carregar.mjs';
-import { copyFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catalogoLayouts, gerarDeck } from './_deck.mjs';
@@ -55,17 +55,36 @@ function layouts(args) {
 }
 
 const AJUDA_INICIAR = `lina-design-system iniciar deck [nome]
+lina-design-system iniciar documento [nome] --modelo relatorio|artigo|pop
 
-Cria <nome>.deck.js na pasta atual (padrão: apresentacao.deck.js), um deck de seis
-slides para editar. Não sobrescreve arquivo existente.
+deck: cria <nome>.deck.js na pasta atual (padrão: apresentacao.deck.js), um deck de seis
+slides para editar. documento: cria <nome>.documento.js (padrão: documento.documento.js),
+um documento do modelo escolhido para editar. Não sobrescreve arquivo existente.
 `;
 
-function iniciar([tipo, nome = 'apresentacao']) {
-  if (tipo !== 'deck') fail('use: lina-design-system iniciar deck [nome]');
-  const destino = `${nome.replace(/(\.deck)?\.js$/, '')}.deck.js`;
+const MODELOS_DOC = ['relatorio', 'artigo', 'pop'];
+const exemplo = (arq) => fileURLToPath(new URL(`../exemplos/${arq}`, import.meta.url));
+
+function iniciar(args) {
+  let v;
+  try { v = parseArgs({ args, allowPositionals: true, options: { modelo: { type: 'string' } } }); }
+  catch (e) { fail(`${e.message.replace(/\. To specify.*/, '')}. Veja: lina-design-system iniciar --help`); }
+  const [tipo, nome] = v.positionals;
+  if (tipo !== 'deck' && tipo !== 'documento') fail('use: lina-design-system iniciar deck [nome] ou iniciar documento [nome] --modelo relatorio|artigo|pop');
+  if (tipo === 'deck') {
+    const destino = `${(nome ?? 'apresentacao').replace(/(\.deck)?\.js$/, '')}.deck.js`;
+    if (existsSync(destino)) fail(`${destino} já existe. Escolha outro nome ou apague o arquivo.`);
+    copyFileSync(exemplo('deck-minimo.js'), destino);
+    return process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system deck ${destino}\n`);
+  }
+  const modelo = v.values.modelo;
+  if (!MODELOS_DOC.includes(modelo)) fail('escolha o modelo com --modelo relatorio, artigo ou pop');
+  const destino = `${(nome ?? 'documento').replace(/(\.documento)?\.js$/, '')}.documento.js`;
   if (existsSync(destino)) fail(`${destino} já existe. Escolha outro nome ou apague o arquivo.`);
-  copyFileSync(fileURLToPath(new URL('../exemplos/deck-minimo.js', import.meta.url)), destino);
-  process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system deck ${destino}\n`);
+  // __PLUGIN__ vira a raiz do plugin (barras normais, vale no Windows): a imagem do exemplo continua achável após a cópia.
+  const raiz = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '').replaceAll('\\', '/');
+  writeFileSync(destino, readFileSync(exemplo(`documento-${modelo}.js`), 'utf8').split('__PLUGIN__').join(raiz));
+  process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system documento ${destino}\n`);
 }
 
 const AJUDA_DECK = `lina-design-system deck <arquivo> [--rodape TEXTO] [--saida PASTA]
@@ -99,6 +118,12 @@ Roteiro de um deck:
   2. lina-design-system iniciar deck    cria o arquivo do deck
   3. edite o arquivo do deck
   4. lina-design-system deck <arquivo>  gera .pptx, pasta -html e .pdf
+
+Roteiro de um documento (relatório, artigo ou POP):
+  1. lina-design-system ambiente
+  2. lina-design-system iniciar documento --modelo relatorio|artigo|pop
+  3. edite o arquivo do documento
+  4. lina-design-system documento <arquivo>  gera .docx e .pdf
 
 Subcomandos:
 ${Object.keys(SUBCOMANDOS).map((n) => `  ${n}`).join('\n')}

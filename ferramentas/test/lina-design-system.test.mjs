@@ -84,3 +84,45 @@ test('iniciar sem deck sai 2', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /iniciar deck/);
 });
+
+const raiz = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, '').replaceAll('\\', '/');
+
+test('iniciar documento copia o exemplo do modelo, troca __PLUGIN__ e recusa sobrescrever', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-'));
+  try {
+    const roda = (...a) => spawnSync(process.execPath, [bin, ...a], { encoding: 'utf8', cwd: dir });
+    for (const m of ['relatorio', 'artigo', 'pop']) {
+      const r = roda('iniciar', 'documento', `d-${m}`, '--modelo', m);
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, new RegExp(`lina-design-system documento d-${m}\\.documento\\.js`));
+      const exemplo = fileURLToPath(new URL(`../../exemplos/documento-${m}.js`, import.meta.url));
+      const texto = readFileSync(exemplo, 'utf8');
+      assert.equal(readFileSync(join(dir, `d-${m}.documento.js`), 'utf8'), texto.split('__PLUGIN__').join(raiz));
+    }
+    const r2 = roda('iniciar', 'documento', 'd-pop', '--modelo', 'pop');
+    assert.equal(r2.status, 2);
+    assert.match(r2.stderr, /já existe/);
+    assert.equal(roda('iniciar', 'documento', 'd-pop.documento.js', '--modelo', 'pop').status, 2);
+    assert.equal(existsSync(join(dir, 'd-pop.documento.js.documento.js')), false);
+    const r3 = roda('iniciar', 'documento', '--modelo', 'pop'); // nome padrão
+    assert.equal(r3.status, 0, r3.stderr);
+    assert.equal(existsSync(join(dir, 'documento.documento.js')), true);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('iniciar documento sem --modelo ou com modelo inválido sai 2', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-'));
+  try {
+    const roda = (...a) => spawnSync(process.execPath, [bin, ...a], { encoding: 'utf8', cwd: dir });
+    for (const a of [['iniciar', 'documento', 'x'], ['iniciar', 'documento', 'x', '--modelo', 'tese']]) {
+      const r = roda(...a);
+      assert.equal(r.status, 2);
+      assert.match(r.stderr, /Erro: escolha o modelo com --modelo relatorio, artigo ou pop/);
+    }
+    assert.equal(existsSync(join(dir, 'x.documento.js')), false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('ajuda geral cita o roteiro do documento', () => {
+  assert.match(run('--help').stdout, /iniciar documento/);
+});
