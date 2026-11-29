@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04: 5 tarefas feitas e revisadas; concluído (`aa2a3d7..fc928bc`). Plano 05 escrito (5 tarefas).
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04: 5 tarefas feitas e revisadas; concluído (`aa2a3d7..fc928bc`). Plano 05: tarefas 1-4 feitas e revisadas (`b835cae..42a5dc5`); Task 5 depende do push.
 
 Índice: [`README.md`](README.md).
 
@@ -23,7 +23,7 @@
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
 | 03 — conferir-e-versao | `[██████████]` | 5/5 | Completo em 2026-11-29 |
 | 04 — plugin | `[██████████]` | 5/5 | Completo em 2026-11-29 |
-| 05 — site | `[████████░░]` | 4/5 | Em execução; Task 5 depende de push |
+| 05 — site | `[████████░░]` | 4/5 | Tarefas 1-4 feitas; Task 5 depende de push |
 
 ## Plano 01 — comando-e-deck
 
@@ -118,6 +118,15 @@ Verificação rodada:
 - [x] **Tarefa 4** — `deck` sem escrita no plugin (`f033480`)
 - [ ] **Tarefa 5** — instalação a partir do GitHub e página publicada (depois do push)
 
+Verificação rodada:
+- Suíte `node --test 'ferramentas/test/*.test.mjs'`: 218/218.
+- `make.sh`: `distorcidas: 0`, validate PASSED; comparador 0 diferenças em `.pptx` e `.potx`; fumaça em clone limpo `fumaça ok` (Task 4).
+- `claude plugin validate .` e `agy plugin validate .` passam com os avisos aceitos (Task 3).
+- `python3 sistema.py` sem link quebrado; `recursos.html` servido localmente a 375 px sem rolagem horizontal (blocos `pre` rolam por dentro, focáveis); títulos h2>h3>h4 sem salto.
+- Revisão final (opus): 4 importantes de texto e teste (comando sem `node` fora do agente, reabrir PowerShell depois do winget, aprovação em sandbox na skill, winget conferido com `instalacaoJunta`) e 7 menores, corrigidos em `42a5dc5`; re-revisão limpa.
+- Skills `design:*` e `humanizer` não invocadas pelos subagentes; critério aplicado à mão e conferência visual do controlador.
+- Ledger: [`records/05-site-ledger.md`](records/05-site-ledger.md).
+
 ## Estado herdado
 
 - Base: `655150d` (main).
@@ -156,3 +165,4 @@ Verificação rodada:
 - 2026-11-29 — plano 05: tarefa 2 feita e revisada (`6c84454`).
 - 2026-11-29 — plano 05: tarefa 3 feita e revisada (`32e12c5`).
 - 2026-11-29 — plano 05: tarefa 4 feita e revisada (`f033480`).
+- 2026-11-29 — plano 05: revisão final — 4 importantes e 7 menores corrigidos (`42a5dc5`); re-revisão limpa. Falta a Task 5 (depois do push).
