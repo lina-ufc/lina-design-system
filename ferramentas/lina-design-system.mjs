@@ -82,7 +82,8 @@ function iniciar(args) {
   const destino = `${(nome ?? 'documento').replace(/(\.documento)?\.js$/, '')}.documento.js`;
   if (existsSync(destino)) fail(`${destino} já existe. Escolha outro nome ou apague o arquivo.`);
   // __PLUGIN__ vira a raiz do plugin (barras normais, vale no Windows): a imagem do exemplo continua achável após a cópia.
-  const raiz = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '').replaceAll('\\', '/');
+  // Aspas simples escapadas: o exemplo guarda o caminho em string '...'.
+  const raiz = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '').replaceAll('\\', '/').replaceAll("'", "\\'");
   writeFileSync(destino, readFileSync(exemplo(`documento-${modelo}.js`), 'utf8').split('__PLUGIN__').join(raiz));
   process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system documento ${destino}\n`);
 }

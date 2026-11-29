@@ -98,6 +98,10 @@ test('iniciar documento copia o exemplo do modelo, troca __PLUGIN__ e recusa sob
       const exemplo = fileURLToPath(new URL(`../../exemplos/documento-${m}.js`, import.meta.url));
       const texto = readFileSync(exemplo, 'utf8');
       assert.equal(readFileSync(join(dir, `d-${m}.documento.js`), 'utf8'), texto.split('__PLUGIN__').join(raiz));
+      if (m !== 'pop') { // o POP não tem figura
+        const imagem = readFileSync(join(dir, `d-${m}.documento.js`), 'utf8').match(/const IMAGEM = '([^']*)'/)?.[1];
+        assert.ok(imagem && existsSync(imagem), `imagem do exemplo ${m} existe: ${imagem}`);
+      }
     }
     const r2 = roda('iniciar', 'documento', 'd-pop', '--modelo', 'pop');
     assert.equal(r2.status, 2);

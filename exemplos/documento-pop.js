@@ -5,7 +5,7 @@ module.exports = {
   modelo: 'pop',
 
   // Capa e fim. Só `titulo` é obrigatório; parte ausente: a coluna ou o bloco some.
-  // numero e versao vão no cabeçalho e no rodapé. historico, relacionados e assinaturas formam o fim do documento.
+  // numero vai no cabeçalho e no rodapé; versao, só no rodapé (e só se houver numero). historico, relacionados e assinaturas formam o fim do documento.
   meta: {
     titulo: 'Registro de nuvens de pontos',
     rotulo: 'Procedimento operacional padrão',
