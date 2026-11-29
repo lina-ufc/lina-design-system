@@ -43,6 +43,26 @@ test('deck mínimo gera três saídas', { skip, ...TEMPO }, async () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('rodapé do opcoes e do --rodape chega ao HTML e ao pptx', { skip, ...TEMPO }, async () => {
+  const dir = novaPasta();
+  try {
+    iniciar(dir);
+    const rodape = async (...a) => {
+      const r = roda(dir, ['deck', 'aula.deck.js', ...a]);
+      assert.equal(r.status, 0, r.stderr);
+      const z = await JSZip.loadAsync(readFileSync(join(dir, 'aula.pptx')));
+      const xmls = await Promise.all(Object.keys(z.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).map((n) => z.file(n).async('string')));
+      return [readFileSync(join(dir, 'aula-html', 'aula.html'), 'utf8'), xmls.join('')];
+    };
+    let [html, pptx] = await rodape();
+    assert.ok(html.includes('Seminário de pesquisa · LInA'));
+    assert.ok(pptx.includes('Seminário de pesquisa · LInA'));
+    [html, pptx] = await rodape('--rodape', 'Outro rodapé');
+    assert.ok(html.includes('Outro rodapé') && !html.includes('Seminário de pesquisa · LInA'));
+    assert.ok(pptx.includes('Outro rodapé'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('imagem relativa ao deck', { skip, ...TEMPO }, () => {
   const dir = novaPasta();
   try {
@@ -64,7 +84,7 @@ test('layout inexistente', { skip, ...TEMPO }, () => {
     assert.equal(r.status, 2);
     assert.match(r.stderr, /não existe/);
     assert.match(r.stderr, /lina-design-system layouts/);
-    assert.doesNotMatch(r.stderr, /at /);
+    assert.doesNotMatch(r.stderr, /^\s+at /m);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -118,7 +118,7 @@ module.exports = function toHTML({ layouts, slides, out, opcoes = { lang: 'pt-BR
     if (sl.html) body += sl.html;
     for (const m of sl.media) if (!m.loop) body += `<video src="${img(m.path)}" poster="${img(m.poster)}" controls style="position:absolute;${box(m)};object-fit:contain;background:#000"></video>`;
     if (L.foot) {
-      body += `<div style="position:absolute;left:132px;top:${FOOT_Y + 22}px;height:40px;display:flex;align-items:center;font-family:'${F.medium}';font-size:20px;color:#${C.creme}">${esc(process.env.FOOT || 'Título abreviado do trabalho')}</div>`;
+      body += `<div style="position:absolute;left:132px;top:${FOOT_Y + 22}px;height:40px;display:flex;align-items:center;font-family:'${F.medium}';font-size:20px;color:#${C.creme}">${esc(process.env.FOOT || opcoes.rodape || 'Título abreviado do trabalho')}</div>`;
       body += `<div style="position:absolute;left:${W - M - 120}px;top:${FOOT_Y + 22}px;width:120px;height:40px;display:flex;align-items:center;justify-content:flex-end;font-family:'${F.mono}';font-size:20px;color:#${C.creme}">${i + 1}</div>`;
     }
     const bg = L.bg.path ? `background:url(${img(L.bg.path)}) center/cover` : `background:#${L.bg.color}`;

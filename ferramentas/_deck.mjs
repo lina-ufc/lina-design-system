@@ -46,20 +46,20 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
   const out = mkdtempSync(join(tmpdir(), 'lina-deck-'));
   const falha = (msg) => { rmSync(out, { recursive: true, force: true }); fail(msg); };
   // Python no Windows lê arquivo em cp1252 se não houver UTF-8 forçado.
-  const env = { ...process.env, PYTHONUTF8: '1', OUT: out, DECK: deck };
+  const env = { ...process.env, PYTHONUTF8: '1', OUT: out, DECK: deck, ...(rodape && { FOOT: rodape }) };
   const py = (script, args, e = env) => rodar(python.cmd, [...python.args, script, ...args], { cwd: GERADOR, env: e });
   const pptx = join(out, 'LINA-Apresentacao.pptx');
 
   let r = rodar(process.execPath, [join(GERADOR, 'build.js')], { cwd: dirname(deck), env });
   if (r.status !== 0) {
     const msg = r.stderr.match(/^Error: (.*)$/m)?.[1];
-    if (msg && /não existe|não é espaço de/.test(msg)) falha(`${msg}\nVeja os layouts com: lina-design-system layouts`);
+    if (msg) falha(/não existe|não é espaço de/.test(msg) ? `${msg}\nVeja os layouts com: lina-design-system layouts` : msg);
     falha(`o gerador falhou:\n${r.stderr || r.stdout}`);
   }
   r = rodar(process.execPath, [join(GERADOR, 'vendor/apply_theme.js'), pptx, 'theme.json'],
     { cwd: GERADOR, env: { ...env, NODE_PATH: join(GERADOR, 'node_modules') } });
   if (r.status !== 0) falha(`apply_theme falhou:\n${r.stderr || r.stdout}`);
-  r = py('post.py', [pptx], { ...env, LINA_FONTS: join(ASSETS, 'fonts'), ...(rodape && { FOOT: rodape }) });
+  r = py('post.py', [pptx], { ...env, LINA_FONTS: join(ASSETS, 'fonts') });
   if (r.status !== 0) falha(`post.py falhou:\n${r.stderr || r.stdout}`);
 
   const ruins = await distorcidas(pptx);
