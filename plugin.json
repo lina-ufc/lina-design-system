@@ -1,5 +1,6 @@
 {
   "name": "lina-design-system",
   "version": "0.1.0",
-  "description": "Marca, tokens e ferramentas do LINA (UFC) para gerar apresentações, documentos e imagens."
+  "description": "Marca, tokens e ferramentas do LINA (UFC) para gerar apresentações, documentos e imagens.",
+  "author": { "name": "LInA · IAUD/UFC" }
 }

@@ -1,0 +1,26 @@
+# Tag plugin-vX.Y.Z: confere as versões e publica a release do plugin (sem arquivos anexos).
+name: Release · plugin
+on:
+  push:
+    tags: ['plugin-v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag, CHANGELOG e manifestos conferem
+        run: |
+          V=$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' CHANGELOG.md | head -1)
+          test "plugin-v$V" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, CHANGELOG diz $V"; exit 1; }
+          for f in plugin.json .claude-plugin/plugin.json; do
+            P=$(jq -r .version "$f")
+            test "$P" = "$V" || { echo "$f diz $P, CHANGELOG diz $V"; exit 1; }
+          done
+      - name: Publica a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk '/^## /{n++} n==1' CHANGELOG.md | tail -n +2 > notas.md
+          gh release create "$GITHUB_REF_NAME" --title "Plugin ${GITHUB_REF_NAME#plugin-}" --notes-file notas.md

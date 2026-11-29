@@ -1,0 +1,11 @@
+{
+  "name": "lina-design-system",
+  "owner": { "name": "LInA · IAUD/UFC" },
+  "plugins": [
+    {
+      "name": "lina-design-system",
+      "source": "./",
+      "description": "Marca, tokens e ferramentas do LINA (UFC) para gerar apresentações, documentos e imagens."
+    }
+  ]
+}
