@@ -6,6 +6,7 @@ Este arquivo resume as regras da marca em seis partes, na ordem em que devem ser
 
 - **Site** (consulta e downloads): https://lina-ufc.github.io/lina-design-system/
 - **Templates para baixar**: https://github.com/lina-ufc/lina-design-system/releases
+- **Para agentes de IA** (instalar o plugin lina-design-system): https://lina-ufc.github.io/lina-design-system/recursos.html#s-para-agentes
 
 ## Fluxo de trabalho
 

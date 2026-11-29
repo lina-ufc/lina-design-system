@@ -14,7 +14,7 @@ Rode: `node "${CLAUDE_PLUGIN_ROOT}/ferramentas/lina-design-system.mjs" <subcoman
 - Gere só pelos subcomandos `deck` e `documento`; não copie o gerador nem monte o arquivo à mão. `deck` e `documento` escrevem dentro do plugin (dependências na primeira vez; `deck` também grava `gen/` a cada execução) e chamam o LibreOffice; em sandbox, peça ao aluno aprovação para rodar esses dois subcomandos fora dela, toda vez.
 - `--help` de cada subcomando é a referência. `layouts`, `componentes` e `cores` dão as listas.
 - Se o comando imprimir no stderr aviso de versão nova, conte ao aluno.
-- Instalação e atualização do plugin: https://lina-ufc.github.io/lina-design-system/recursos.html
+- Instalação e atualização do plugin: https://lina-ufc.github.io/lina-design-system/recursos.html#s-para-agentes
 
 ## Princípios, grid e recursos
 

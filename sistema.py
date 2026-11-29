@@ -289,6 +289,6 @@ for c in CAPS:
         llms.append(f'- [{rot(e)}]({BASE}{quote(e["href"], safe="#/")})' + (f': {e["sub"]}' if e.get('sub') else ''))
         n_llms += 1
 llms += ['', '## Ferramentas', ''] + [f'- [{f["nome"]}]({BASE}{f["arquivo"]}): {f["sub"]}' for f in FERR]
-llms += ['', '## Para agentes', ''] + [f'- [{a}]({BASE}{a}): {d}' for a, d in AGENTES]
+llms += ['', '## Para agentes', '', f'- [Instalar e usar o plugin lina-design-system]({BASE}recursos.html#s-para-agentes): instruções para o aluno e para o agente.'] + [f'- [{a}]({BASE}{a}): {d}' for a, d in AGENTES]
 (RAIZ / 'llms.txt').write_text('\n'.join(llms) + '\n')
 print(f'llms.txt: {n_llms + len(FERR) + len(AGENTES)} links')

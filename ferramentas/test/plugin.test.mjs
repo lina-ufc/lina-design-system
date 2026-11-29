@@ -61,3 +61,14 @@ test('AGENTS.md cita comando, CLAUDE.md e recursos.html', () => {
   for (const s of ['lina-design-system.mjs', 'CLAUDE.md', 'recursos.html']) assert.ok(t.includes(s), s);
   assert.ok(t.split('\n').length <= 60);
 });
+
+test('README, AGENTS.md, SKILL.md e llms.txt apontam para a página; sem instalação repetida', () => {
+  const URL_PAGINA = 'https://lina-ufc.github.io/lina-design-system/recursos.html#s-para-agentes';
+  for (const arq of ['README.md', 'AGENTS.md', SKILL]) {
+    const t = readFileSync(raiz(arq), 'utf8');
+    assert.ok(t.includes(URL_PAGINA), `${arq} sem URL`);
+    assert.doesNotMatch(t, /\/plugin install|agy plugin install/, `${arq} repete instalação`);
+  }
+  assert.ok(readFileSync(raiz('sistema.py'), 'utf8')
+    .includes('- [Instalar e usar o plugin lina-design-system]({BASE}recursos.html#s-para-agentes): instruções para o aluno e para o agente.'));
+});

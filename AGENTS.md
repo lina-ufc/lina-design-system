@@ -1,5 +1,7 @@
 # LInA Design System
 
+Este arquivo é para agentes sem o plugin instalado; com o plugin, a skill `skills/lina-design-system/SKILL.md` é a porta de entrada.
+
 Sistema de design do LInA (Laboratório de Modelagem da Informação: Arte · Arquitetura · Ambiente, IAUD/UFC): marca, cores, padrões, tipografia, ícones, componentes e templates de apresentação e documento.
 
 ## Regras que mais quebram
@@ -29,6 +31,6 @@ node ferramentas/lina-design-system.mjs conferir <arquivo>  # PNG das páginas; 
 
 - `skills/lina-design-system/SKILL.md`: índice por assunto, onde está cada regra.
 - `README.md`: visão geral e fluxo de trabalho.
-- https://lina-ufc.github.io/lina-design-system/recursos.html: instalação, downloads e arquivos para agentes (página do site, fora do plugin).
+- https://lina-ufc.github.io/lina-design-system/recursos.html#s-para-agentes: instalação e atualização do plugin, downloads e arquivos para agentes (página do site, fora do plugin).
 
 `CLAUDE.md` é da equipe que mantém o sistema e não se aplica a quem só usa.
