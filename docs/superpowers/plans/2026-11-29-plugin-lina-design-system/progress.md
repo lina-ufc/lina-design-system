@@ -105,7 +105,7 @@ Verificação rodada:
 - Teste com agente de fora (Codex): três saídas fora da sandbox; dentro da sandbox padrão o `npm ci` e o PDF falham (skill orienta pedir aprovação).
 - Revisão final (opus): 3 importantes (skill citava arquivos gerados; `&&` no PowerShell 5.1; texto sobre `gen/` e sandbox) e menores, corrigidos em `654b18f..fc928bc`; re-revisão limpa.
 - Para o plano 05: `deck` grava `gen/` dentro do plugin (mover para tmpdir); sandbox do Codex; aviso do agy sobre `AGENTS.md`; linha de instalação no README.
-- Pendente do push: job `windows-latest`, instalação a partir do GitHub.
+- Job `Plugin · fumaça` verde no `windows-latest` e no `ubuntu-24.04` (run 46294788334, 2026-11-29). Instalação a partir do GitHub ainda não testada.
 - Registro: [`records/04-plugin-instalacao.md`](records/04-plugin-instalacao.md). Ledger: [`records/04-plugin-ledger.md`](records/04-plugin-ledger.md).
 
 ## Estado herdado
