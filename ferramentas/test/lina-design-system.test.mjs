@@ -39,3 +39,22 @@ test('ambiente --help sai 0', () => {
   assert.equal(r.status, 0);
   assert.match(r.stdout, /ambiente/);
 });
+
+test('layouts --formato json lista os layouts do gerador', () => {
+  const r = run('layouts', '--formato', 'json');
+  assert.equal(r.status, 0, r.stderr);
+  const cat = JSON.parse(r.stdout);
+  assert.ok(cat.find((l) => l.nome === '1.2 Capa').espacos.includes('Título'));
+  assert.ok(cat.find((l) => l.nome === '2.2 Colunas').faixa);
+  assert.ok(!cat.some((l) => l.nome === '1.7 Seção'));
+});
+
+test('layouts em tabela mostra nome, faixa com unidade e espaços', () => {
+  const r = run('layouts');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /1\.2 Capa +1–9 autores +.*Título/);
+});
+
+test('layouts --formato inválido sai 2', () => {
+  assert.equal(run('layouts', '--formato', 'xml').status, 2);
+});

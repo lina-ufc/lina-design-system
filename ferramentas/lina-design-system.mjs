@@ -2,6 +2,7 @@
 // lina-design-system <subcomando> [args]: despacho dos subcomandos do plugin.
 import { acharPrograma, acharPython, acharSoffice, instalacao, instalacaoJunta, rodar } from './_ambiente.mjs';
 import { fail } from './_carregar.mjs';
+import { catalogoLayouts } from './_deck.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
 
@@ -32,9 +33,28 @@ function ambiente() {
   process.exitCode = faltam.length ? 2 : 0;
 }
 
-// nome → { ajuda, rodar }. Tarefas seguintes acrescentam layouts, iniciar deck e deck.
+const AJUDA_LAYOUTS = `lina-design-system layouts [--formato tabela|json]
+
+Lista os layouts do template de apresentação: nome, faixa de itens (com unidade) e
+espaços a preencher. Lido do gerador, nunca fica desatualizado.
+`;
+
+function layouts(args) {
+  const i = args.indexOf('--formato');
+  const formato = i < 0 ? 'tabela' : args[i + 1];
+  if (!['tabela', 'json'].includes(formato)) fail(`--formato aceita tabela ou json, veio "${formato ?? ''}".`);
+  const cat = catalogoLayouts();
+  if (formato === 'json') return process.stdout.write(`${JSON.stringify(cat, null, 2)}\n`);
+  const larg = Math.max(...cat.map((l) => l.nome.length));
+  const faixa = (l) => (l.faixa ? `${l.faixa[0]}–${l.faixa[1]} ${l.unidade}` : '');
+  const lf = Math.max(...cat.map((l) => faixa(l).length));
+  for (const l of cat) process.stdout.write(`${l.nome.padEnd(larg)}  ${faixa(l).padEnd(lf)}  ${l.espacos.join(', ')}\n`);
+}
+
+// nome → { ajuda, rodar }. Tarefas seguintes acrescentam iniciar deck e deck.
 const SUBCOMANDOS = {
   ambiente: { ajuda: AJUDA_AMBIENTE, rodar: ambiente },
+  layouts: { ajuda: AJUDA_LAYOUTS, rodar: layouts },
 };
 
 const AJUDA = `lina-design-system: ferramentas do plugin LINA Design System.
