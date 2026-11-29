@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { acharPrograma, acharPython, acharSoffice } from '../_ambiente.mjs';
@@ -79,16 +79,20 @@ test('docx distorcido sai 1', { skip: skipDoc, ...TEMPO }, async () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('sem render: aviso e sai 0', () => {
-  const env = { ...process.env, PATH: dirname(process.execPath) };
-  if (acharPrograma('pdftoppm', { path: env.PATH })) return;
+test('sem render: aviso e sai 0', (t) => {
+  // PATH isolado: pasta só com o node (symlink), sem pdftoppm mesmo que ele viva ao lado do node.
+  const bin = mkdtempSync(join(tmpdir(), 'lina-path-'));
   const dir = novaPasta();
   try {
+    try { symlinkSync(process.execPath, join(bin, basename(process.execPath))); }
+    catch { return t.skip('sem permissão para symlink'); }
+    const env = { ...process.env, PATH: bin };
+    assert.equal(acharPrograma('pdftoppm', { path: bin }), null);
     writeFileSync(join(dir, 'x.pdf'), '%PDF-1.4\n');
     const r = roda(dir, ['conferir', 'x.pdf'], env);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout + r.stderr, /páginas não renderizadas/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(bin, { recursive: true, force: true }); }
 });
 
 test('extensão e arquivo inexistente: sai 2 sem pilha', () => {
