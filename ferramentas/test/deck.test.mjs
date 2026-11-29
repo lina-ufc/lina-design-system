@@ -76,6 +76,18 @@ test('imagem relativa ao deck', { skip, ...TEMPO }, () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('imagem com espaço no nome', { skip, ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    const arq = iniciar(dir);
+    copyFileSync(join(raiz, 'assets/logos-institutions/funcap/funcap-horizontal-cor.png'), join(dir, 'minha foto.png'));
+    writeFileSync(arq, readFileSync(arq, 'utf8').replace("A('gen/provisoria.png')", "'minha foto.png'"));
+    const r = roda(dir, ['deck', 'aula.deck.js']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.doesNotMatch(r.stderr, /^\s+at /m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('layout inexistente', { skip, ...TEMPO }, () => {
   const dir = novaPasta();
   try {
@@ -84,6 +96,19 @@ test('layout inexistente', { skip, ...TEMPO }, () => {
     assert.equal(r.status, 2);
     assert.match(r.stderr, /não existe/);
     assert.match(r.stderr, /lina-design-system layouts/);
+    assert.doesNotMatch(r.stderr, /^\s+at /m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('saída aberta em outro programa dá erro limpo', { skip: skip || (process.platform === 'win32' && 'Windows'), ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    iniciar(dir);
+    // pptx de destino é uma pasta: copyFileSync falha (EISDIR/EBUSY) como num arquivo aberto no PowerPoint.
+    mkdirSync(join(dir, 'aula.pptx'));
+    const r = roda(dir, ['deck', 'aula.deck.js']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /não consegui gravar .*aula\.pptx.*feche-o/);
     assert.doesNotMatch(r.stderr, /^\s+at /m);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

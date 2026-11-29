@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -74,6 +74,8 @@ test('iniciar deck copia o exemplo e recusa sobrescrever', () => {
     const r2 = roda('iniciar', 'deck', 'seminario');
     assert.equal(r2.status, 2);
     assert.match(r2.stderr, /já existe/);
+    assert.equal(roda('iniciar', 'deck', 'seminario.deck.js').status, 2); // não vira seminario.deck.js.deck.js
+    assert.equal(existsSync(join(dir, 'seminario.deck.js.deck.js')), false);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

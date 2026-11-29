@@ -62,7 +62,7 @@ slides para editar. Não sobrescreve arquivo existente.
 
 function iniciar([tipo, nome = 'apresentacao']) {
   if (tipo !== 'deck') fail('use: lina-design-system iniciar deck [nome]');
-  const destino = `${nome}.deck.js`;
+  const destino = `${nome.replace(/(\.deck)?\.js$/, '')}.deck.js`;
   if (existsSync(destino)) fail(`${destino} já existe. Escolha outro nome ou apague o arquivo.`);
   copyFileSync(fileURLToPath(new URL('../exemplos/deck-minimo.js', import.meta.url)), destino);
   process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system deck ${destino}\n`);
@@ -98,7 +98,7 @@ Roteiro de um deck:
   1. lina-design-system ambiente        confere os programas
   2. lina-design-system iniciar deck    cria o arquivo do deck
   3. edite o arquivo do deck
-  4. lina-design-system deck            gera .pptx, pasta -html e .pdf
+  4. lina-design-system deck <arquivo>  gera .pptx, pasta -html e .pdf
 
 Subcomandos:
 ${Object.keys(SUBCOMANDOS).map((n) => `  ${n}`).join('\n')}

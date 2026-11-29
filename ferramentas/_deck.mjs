@@ -11,26 +11,33 @@ const GERADOR = fileURLToPath(new URL('../templates/apresentacao/potx/', import.
 const TEMPLATE = join(GERADOR, '..');
 const ASSETS = fileURLToPath(new URL('../assets/', import.meta.url));
 
-// Instala as dependências do gerador (npm ci) se faltar node_modules.
+// Instala as dependências do gerador (npm ci) se faltar node_modules (ou se o npm ci anterior foi interrompido).
 export function garantirDependencias() {
-  if (existsSync(join(GERADOR, 'node_modules'))) return;
+  if (existsSync(join(GERADOR, 'node_modules', '.package-lock.json'))) return;
   process.stderr.write('Instalando dependências do gerador (só na primeira vez)…\n');
-  const npm = acharPrograma('npm');
-  if (!npm) fail('npm não encontrado. Instale o Node (veja lina-design-system ambiente).');
-  const r = rodar(npm, ['ci', '--no-audit', '--no-fund'], { cwd: GERADOR });
+  // npm-cli.js pelo próprio node: sem shell (Windows) e sem depender do PATH.
+  const bin = dirname(process.execPath);
+  const cli = [join(bin, 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(bin, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')].find(existsSync);
+  const npm = cli ? null : acharPrograma('npm');
+  if (!cli && !npm) fail('npm não encontrado. Instale o Node (veja lina-design-system ambiente).');
+  const args = ['ci', '--no-audit', '--no-fund'];
+  const r = cli ? rodar(process.execPath, [cli, ...args], { cwd: GERADOR }) : rodar(npm, args, { cwd: GERADOR });
   if (r.status !== 0) fail(`npm ci falhou no gerador:\n${r.stderr || r.stdout}`);
 }
+
+// Windows pode segurar a pasta por instantes (antivírus, indexador): tenta de novo e, se falhar, deixa para o SO.
+const limpar = (dir) => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch {} };
 
 // Layouts do gerador: [{ nome, faixa?, unidade?, padrao?, espacos }]. Modo catálogo do build.js; não gera ativos.
 export function catalogoLayouts() {
   garantirDependencias();
   const dir = mkdtempSync(join(tmpdir(), 'lina-'));
-  try {
-    const arq = join(dir, 'catalogo.json');
-    const r = rodar(process.execPath, [join(GERADOR, 'build.js')], { cwd: GERADOR, env: { ...process.env, CATALOGO: arq } });
-    if (r.status !== 0) fail(`não consegui ler os layouts do gerador:\n${r.stderr || r.stdout}`);
-    return JSON.parse(readFileSync(arq, 'utf8'));
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const arq = join(dir, 'catalogo.json');
+  const r = rodar(process.execPath, [join(GERADOR, 'build.js')], { cwd: GERADOR, env: { ...process.env, CATALOGO: arq } });
+  const cat = r.status === 0 ? readFileSync(arq, 'utf8') : null;
+  limpar(dir);
+  if (cat === null) fail(`não consegui ler os layouts do gerador:\n${r.stderr || r.stdout}`);
+  return JSON.parse(cat);
 }
 
 // Gera <nome>.pptx, <nome>.pdf e <nome>-html/ em `saida` a partir do módulo de deck `arquivo`.
@@ -44,7 +51,7 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
   garantirDependencias();
 
   const out = mkdtempSync(join(tmpdir(), 'lina-deck-'));
-  const falha = (msg) => { rmSync(out, { recursive: true, force: true }); fail(msg); };
+  const falha = (msg) => { limpar(out); fail(msg); };
   // Python no Windows lê arquivo em cp1252 se não houver UTF-8 forçado.
   const env = { ...process.env, PYTHONUTF8: '1', OUT: out, DECK: deck, ...(rodape && { FOOT: rodape }) };
   const py = (script, args, e = env) => rodar(python.cmd, [...python.args, script, ...args], { cwd: GERADOR, env: e });
@@ -53,7 +60,7 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
   let r = rodar(process.execPath, [join(GERADOR, 'build.js')], { cwd: dirname(deck), env });
   if (r.status !== 0) {
     const msg = r.stderr.match(/^Error: (.*)$/m)?.[1];
-    if (msg) falha(/não existe|não é espaço de/.test(msg) ? `${msg}\nVeja os layouts com: lina-design-system layouts` : msg);
+    if (msg) falha(/^layout '.*' não existe|não é espaço de/.test(msg) ? `${msg}\nVeja os layouts com: lina-design-system layouts` : msg);
     falha(`o gerador falhou:\n${r.stderr || r.stdout}`);
   }
   r = rodar(process.execPath, [join(GERADOR, 'vendor/apply_theme.js'), pptx, 'theme.json'],
@@ -75,13 +82,12 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
 
   // Pasta HTML: mesma lista de make.sh e downloads/empacotar.py.
   const html = join(out, `${nome}-html`);
-  mkdirSync(join(html, 'img'), { recursive: true });
-  mkdirSync(join(html, 'vendor'));
+  mkdirSync(join(html, 'vendor'), { recursive: true });
   mkdirSync(join(html, 'fonts'));
   const dc = join(html, `${nome}.html`);
   copyFileSync(join(out, 'html', 'Apresentacao.dc.html'), dc);
-  const usadas = new Set([...readFileSync(dc, 'utf8').matchAll(/img\/[^"')\s]+/g)].map((m) => m[0]));
-  for (const i of usadas) copyFileSync(join(out, 'html', i), join(html, i));
+  // OUT é exclusivo deste build: copia img inteira (nome com espaço escapa de qualquer regex).
+  cpSync(join(out, 'html', 'img'), join(html, 'img'), { recursive: true });
   for (const f of ['deck-stage.js', 'support.js']) copyFileSync(join(TEMPLATE, f), join(html, f));
   for (const f of ['react.production.min.js', 'react-dom.production.min.js']) copyFileSync(join(TEMPLATE, 'vendor', f), join(html, 'vendor', f));
   for (const f of ['fonts.css', 'apresentador.js', 'transicao.js']) copyFileSync(join(GERADOR, f), join(html, f));
@@ -92,18 +98,23 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
   if (r.status !== 0) falha(`embed-deck-stage falhou:\n${r.stderr || r.stdout}`);
   const pdftoppm = acharPrograma('pdftoppm');
   if (pdftoppm) {
-    mkdirSync(join(html, 'img', 'miniaturas'));
+    mkdirSync(join(html, 'img', 'miniaturas'), { recursive: true });
     r = rodar(pdftoppm, ['-jpeg', '-scale-to', '960', pdf, join(html, 'img', 'miniaturas', 's')]);
-    if (r.status !== 0) falha(`pdftoppm falhou:\n${r.stderr}`);
+    if (r.status !== 0) process.stderr.write(`pdftoppm falhou, deck HTML sem miniaturas no modo apresentador:\n${r.stderr}`);
   } else process.stderr.write('Sem pdftoppm: deck HTML sem miniaturas no modo apresentador.\n');
 
   const dest = resolve(saida);
   mkdirSync(dest, { recursive: true });
   const res = { pptx: join(dest, `${nome}.pptx`), html: join(dest, `${nome}-html`), pdf: join(dest, `${nome}.pdf`) };
-  copyFileSync(pptx, res.pptx);
-  copyFileSync(pdf, res.pdf);
-  rmSync(res.html, { recursive: true, force: true });
-  cpSync(html, res.html, { recursive: true });
-  rmSync(out, { recursive: true, force: true });
+  let alvo = '';
+  try {
+    for (const [de, para] of [[pptx, res.pptx], [pdf, res.pdf]]) { alvo = para; copyFileSync(de, para); }
+    alvo = res.html;
+    rmSync(res.html, { recursive: true, force: true });
+    cpSync(html, res.html, { recursive: true });
+  } catch (e) {
+    falha(`não consegui gravar ${alvo}: feche-o no PowerPoint ou no leitor de PDF e rode de novo (${e.code ?? e.message})`);
+  }
+  limpar(out);
   return res;
 }

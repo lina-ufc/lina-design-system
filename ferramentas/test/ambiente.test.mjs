@@ -1,6 +1,9 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { acharPrograma, acharSoffice, acharPython, instalacao, instalacaoJunta } from '../_ambiente.mjs';
+import { acharPrograma, acharSoffice, acharPython, instalacao, instalacaoJunta, rodar } from '../_ambiente.mjs';
 
 test('acharPrograma acha node no PATH', () => {
   assert.notEqual(acharPrograma('node'), null);
@@ -20,6 +23,25 @@ test('acharSoffice sem PATH nem locais é null', () => {
 
 test('acharPython sem PATH é null', () => {
   assert.equal(acharPython({ path: '' }), null);
+});
+
+test('acharPrograma no win32 ignora o script sem extensão', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-'));
+  const antes = process.env.PATHEXT;
+  try {
+    process.env.PATHEXT = '.EXE;.cmd';
+    writeFileSync(join(dir, 'npm'), '#!/bin/sh');
+    assert.equal(acharPrograma('npm', { path: dir, plataforma: 'win32' }), null);
+    writeFileSync(join(dir, 'npm.cmd'), '');
+    assert.equal(acharPrograma('npm', { path: dir, plataforma: 'win32' }), join(dir, 'npm.cmd'));
+  } finally {
+    if (antes === undefined) delete process.env.PATHEXT; else process.env.PATHEXT = antes;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('rodar mostra o erro de programa inexistente', () => {
+  assert.match(rodar('/nao/existe/xyz', []).stderr, /ENOENT/);
 });
 
 test('instalacao por plataforma', () => {

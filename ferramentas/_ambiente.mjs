@@ -5,9 +5,10 @@ import { delimiter, join } from 'node:path';
 
 const ehArquivo = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
 
-export function acharPrograma(nome, { path = process.env.PATH ?? '', locais = [] } = {}) {
-  const exts = process.platform === 'win32'
-    ? ['', ...(process.env.PATHEXT ?? '.EXE;.CMD;.BAT;.COM').split(';').filter(Boolean)]
+export function acharPrograma(nome, { path = process.env.PATH ?? '', locais = [], plataforma = process.platform } = {}) {
+  // No Windows só as extensões de PATHEXT: `npm` sem extensão é um script bash, não roda.
+  const exts = plataforma === 'win32'
+    ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT;.COM').split(';').filter(Boolean)
     : [''];
   for (const dir of path.split(delimiter).filter(Boolean))
     for (const ext of exts) {
@@ -20,7 +21,7 @@ export function acharPrograma(nome, { path = process.env.PATH ?? '', locais = []
 export function rodar(cmd, args, opts = {}) {
   const shell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(cmd);
   const r = spawnSync(shell ? `"${cmd}"` : cmd, args, { encoding: 'utf8', shell, ...opts });
-  return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+  return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: `${r.stderr ?? ''}${r.error ? `${r.error.message}\n` : ''}` };
 }
 
 export function acharPython(opts) {
