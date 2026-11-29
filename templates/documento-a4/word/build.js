@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const A = (f) => path.join(__dirname, f);
 const ROOT = (f) => path.join(__dirname, '../../..', f);
+const OUT = process.env.OUT ? path.resolve(process.env.OUT) : A('out'); // pasta de saída; nada relativo ao cwd
 
 // ---------- medidas: 1 px do HTML = 15 twips = 0,75 pt ----------
 const px = (n) => Math.round(n * 15);          // px para twips
@@ -558,7 +559,7 @@ const FONTES = [
 
 async function main() {
   const a = await ativos();
-  fs.mkdirSync(A('out'), { recursive: true });
+  fs.mkdirSync(OUT, { recursive: true });
   for (const t of Object.values(MODELOS)) {
     const cab = (txt) => new Header({ children: [new Paragraph({ style: 'LINACabecalho', children: [a.logo(54), new TextRun({ children: [new Tab(), txt], style: 'LINAMono' })] })] });
     const rodape = () => new Footer({ children: [new Paragraph({ style: 'LINARodape', children: [new TextRun({ children: [t.rodape || 'LInA · UFC', new Tab(), PageNumber.CURRENT, ...(t.total ? [' / ', PageNumber.TOTAL_PAGES] : [])] })] })] });
@@ -586,8 +587,8 @@ async function main() {
       sections,
     });
     const buf = await Packer.toBuffer(doc);
-    fs.writeFileSync(A(`out/LINA-${t.arq}-exemplo.docx`), pos(buf, false));
-    fs.writeFileSync(A(`out/LINA-${t.arq}.dotx`), pos(buf, true));
+    fs.writeFileSync(path.join(OUT, `LINA-${t.arq}-exemplo.docx`), pos(buf, false));
+    fs.writeFileSync(path.join(OUT, `LINA-${t.arq}.dotx`), pos(buf, true));
   }
 }
 main().catch((e) => { console.error(e); process.exit(1); });

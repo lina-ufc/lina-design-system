@@ -17,7 +17,24 @@ async function partes(dados) {
       for (const [n, b] of await partes(buf)) m.set(`${nome}!${n}`, b);
     else m.set(nome, buf);
   }
+  desofuscarFontes(m);
   return m;
+}
+
+// Fontes embutidas (.odttf) são ofuscadas com um GUID aleatório (fontKey em fontTable.xml) a cada build:
+// desofusca os 32 primeiros bytes e tira o fontKey do XML, para comparar só o conteúdo.
+function desofuscarFontes(m) {
+  const tab = m.get('word/fontTable.xml'), rels = m.get('word/_rels/fontTable.xml.rels');
+  if (!tab || !rels) return;
+  const alvo = {};
+  for (const [, id, t] of rels.toString().matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g)) alvo[id] = t;
+  const xml = tab.toString();
+  for (const [, id, chave] of xml.matchAll(/r:id="([^"]+)"[^>]*w:fontKey="\{([^}]+)\}"/g)) {
+    const k = Buffer.from(chave.replace(/-/g, ''), 'hex').reverse(), n = 'word/' + alvo[id];
+    const f = Buffer.from(m.get(n)); for (let i = 0; i < 32; i++) f[i] ^= k[i % 16];
+    m.set(n, f);
+  }
+  m.set('word/fontTable.xml', Buffer.from(xml.replace(/w:fontKey="[^"]*"/g, '')));
 }
 
 export async function diferencas(a, b) {
