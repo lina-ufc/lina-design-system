@@ -1,0 +1,39 @@
+// versao: lê a versão instalada (plugin.json) e compara com a publicada no GitHub.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const URL_PADRAO = 'https://raw.githubusercontent.com/lina-ufc/lina-design-system/main/plugin.json';
+
+export const ATUALIZAR = {
+  'Claude Code': '/plugin marketplace update lina-design-system',
+  Codex: 'codex plugin marketplace add lina-ufc/lina-design-system',
+  'Antigravity CLI': 'agy plugin install https://github.com/lina-ufc/lina-design-system',
+};
+
+export const versaoInstalada = () =>
+  JSON.parse(readFileSync(fileURLToPath(new URL('../plugin.json', import.meta.url)), 'utf8')).version;
+
+// semver X.Y.Z; pré-release fora do escopo.
+export function compararVersoes(a, b) {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+
+export async function versaoPublicada({ url = process.env.LINA_VERSAO_URL ?? URL_PADRAO, tempo = 2000 } = {}) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(tempo) });
+    if (!r.ok) return null;
+    const v = (await r.json()).version;
+    return /^\d+\.\d+\.\d+$/.test(v) ? v : null;
+  } catch { return null; }
+}
+
+// ponytail: só Claude Code tem variável documentada; Codex e Antigravity caem na lista geral.
+export const agenteDetectado = (env = process.env) => (env.CLAUDE_PLUGIN_ROOT ? 'Claude Code' : null);
+
+export function mensagemAtualizacao(nova, agente) {
+  const frase = `lina-design-system ${nova} disponível.`;
+  if (agente) return [`${frase} Para atualizar no ${agente}: ${ATUALIZAR[agente]}`];
+  return [`${frase} Para atualizar:`, ...Object.entries(ATUALIZAR).map(([a, c]) => `  ${a}: ${c}`)];
+}

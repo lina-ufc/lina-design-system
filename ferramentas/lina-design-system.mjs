@@ -10,6 +10,7 @@ import { catalogoLayouts, gerarDeck } from './_deck.mjs';
 import { listarComponentes } from './_componentes.mjs';
 import { gerarDocumento } from './_documento.mjs';
 import { conferir } from './_conferir.mjs';
+import { agenteDetectado, compararVersoes, mensagemAtualizacao, versaoInstalada, versaoPublicada } from './_versao.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
 
@@ -165,6 +166,22 @@ async function conferirCmd(args) {
   process.exitCode = r.problemas.length ? 1 : 0;
 }
 
+const AJUDA_VERSAO = `lina-design-system versao
+
+Mostra a versão instalada e avisa se há uma nova publicada, com o comando para atualizar.
+Sem rede, só diz que não conseguiu ver. Sai sempre com 0.
+`;
+
+async function versao() {
+  const atual = versaoInstalada();
+  const nova = await versaoPublicada();
+  const linhas = [`lina-design-system ${atual}`];
+  if (nova === null) linhas.push('não consegui ver a versão publicada (sem rede?)');
+  else if (compararVersoes(nova, atual) > 0) linhas.push(...mensagemAtualizacao(nova, agenteDetectado()));
+  else linhas.push('está na versão mais nova');
+  process.stdout.write(`${linhas.join('\n')}\n`);
+}
+
 // cores, textura, imagem: repassam os argumentos à ferramenta (mesma pasta atual, mesmo código de saída).
 const ferramenta = (arq) => fileURLToPath(new URL(`./${arq}`, import.meta.url));
 // A ajuda é a linha "// Uso:" do topo da ferramenta, lida do arquivo, com o nome do comando no lugar do node.
@@ -182,6 +199,7 @@ const SUBCOMANDOS = {
   deck: { ajuda: AJUDA_DECK, rodar: deck },
   documento: { ajuda: AJUDA_DOCUMENTO, rodar: documento },
   conferir: { ajuda: AJUDA_CONFERIR, rodar: conferirCmd },
+  versao: { ajuda: AJUDA_VERSAO, rodar: versao },
   cores: { ajuda: 'lina-design-system cores\n\nLista as cores da paleta LINA (nomes aceitos em --colors e --tones).\n', rodar: repassar('textura.mjs', ['--list-colors']) },
   textura: { ajuda: usoDe('textura.mjs'), rodar: repassar('textura.mjs') },
   imagem: { ajuda: usoDe('imagem.mjs'), rodar: repassar('imagem.mjs') },
