@@ -272,7 +272,8 @@ print(f'{len(CAPS)} capítulos ({", ".join(pagina_de(c) for c in CAPS)}); {len(E
 # ---- llms.txt ----
 BASE = 'https://lina-ufc.github.io/lina-design-system/'
 AGENTES = [
-    ('SKILL.md', 'Índice por assunto: onde está cada regra do sistema.'),
+    ('skills/lina-design-system/SKILL.md', 'Índice por assunto: onde está cada regra do sistema.'),
+    ('AGENTS.md', 'Porta de entrada para agentes sem plugin.'),
     ('tokens/lina.tokens.json', 'Cores e tokens em JSON, gerado de assets/lina-palette.js.'),
     ('assets/lina-palette.js', 'Fonte única da paleta.'),
     ('sistema.json', 'Índice do site: capítulos e entradas.'),

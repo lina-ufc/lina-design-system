@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const raiz = (p) => new URL(`../../${p}`, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(raiz(p), 'utf8'));
@@ -29,4 +29,31 @@ test('entrada do marketplace aponta para a raiz e não leva versão', () => {
   const [e] = json('.claude-plugin/marketplace.json').plugins;
   assert.equal(e.source, './');
   assert.equal('version' in e, false);
+});
+
+const SKILL = 'skills/lina-design-system/SKILL.md';
+
+test('SKILL.md saiu da raiz e a skill tem o nome do plugin', () => {
+  assert.equal(existsSync(raiz('SKILL.md')), false);
+  const fm = readFileSync(raiz(SKILL), 'utf8').match(/^---\n([\s\S]*?)\n---/)[1];
+  assert.match(fm, /^name: lina-design-system$/m);
+});
+
+test('caminhos citados entre crases em SKILL.md e AGENTS.md existem', () => {
+  const ehCaminho = (t) => !/[\s*<$]/.test(t)
+    && (/^[\w.-]+(\/[\w.@-]+)+$/.test(t) || /\.(md|js|mjs|html|json|css|py)$/.test(t));
+  const quebrados = [];
+  for (const arq of [SKILL, 'AGENTS.md']) {
+    const texto = readFileSync(raiz(arq), 'utf8').replace(/```[\s\S]*?```/g, '');
+    for (const [, t] of texto.matchAll(/`([^`\n]+)`/g)) {
+      if (ehCaminho(t) && !existsSync(raiz(t.split('#')[0]))) quebrados.push(`${arq}: ${t}`);
+    }
+  }
+  assert.deepEqual(quebrados, []);
+});
+
+test('AGENTS.md cita comando, CLAUDE.md e recursos.html', () => {
+  const t = readFileSync(raiz('AGENTS.md'), 'utf8');
+  for (const s of ['lina-design-system.mjs', 'CLAUDE.md', 'recursos.html']) assert.ok(t.includes(s), s);
+  assert.ok(t.split('\n').length <= 60);
 });

@@ -23,7 +23,7 @@ Estas regras favorecem cautela. Em tarefa trivial, usar bom senso.
    `node_modules/`. Build: `sh templates/apresentacao/potx/make.sh`. Versões: `CHANGELOG.md`
    de cada template e tag `apresentacao-vX.Y.Z` (release e site pelo GitHub Actions).
 2. Ler `memoria/README.md` (índice) e abrir só as memórias relevantes à tarefa.
-3. Marca e regras visuais: `SKILL.md` e `README.md`. Template de apresentação:
+3. Marca e regras visuais: `skills/lina-design-system/SKILL.md` e `README.md`. Template de apresentação:
    `templates/apresentacao/README.md`. Não repetir essas regras aqui.
 4. Tarefa nova sem critério claro: perguntar antes de começar (ver §2).
 
