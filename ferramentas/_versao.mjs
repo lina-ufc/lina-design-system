@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 const URL_PADRAO = 'https://raw.githubusercontent.com/lina-ufc/lina-design-system/main/plugin.json';
 
 export const ATUALIZAR = {
-  'Claude Code': '/plugin marketplace update lina-design-system',
-  Codex: 'codex plugin marketplace add lina-ufc/lina-design-system',
+  'Claude Code': 'claude plugin marketplace update lina-design-system && claude plugin update lina-design-system@lina-design-system',
+  Codex: 'codex plugin marketplace upgrade lina-design-system && codex plugin add lina-design-system@lina-design-system',
   'Antigravity CLI': 'agy plugin install https://github.com/lina-ufc/lina-design-system',
 };
 
@@ -31,8 +31,12 @@ export async function versaoPublicada({ url = process.env.LINA_VERSAO_URL ?? URL
   } catch { return null; }
 }
 
-// ponytail: só Claude Code tem variável documentada; Codex e Antigravity caem na lista geral.
-export const agenteDetectado = (env = process.env) => (env.CLAUDE_PLUGIN_ROOT ? 'Claude Code' : null);
+// Variáveis não documentadas, observadas em 2026-11-29.
+export const agenteDetectado = (env = process.env) =>
+  env.ANTIGRAVITY_AGENT ? 'Antigravity CLI'
+    : env.CODEX_THREAD_ID || env.CODEX_CI ? 'Codex'
+    : env.CLAUDECODE || env.CLAUDE_PLUGIN_ROOT ? 'Claude Code'
+    : null;
 
 export function mensagemAtualizacao(nova, agente) {
   const frase = `lina-design-system ${nova} disponível.`;

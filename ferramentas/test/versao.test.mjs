@@ -6,14 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compararVersoes, versaoInstalada } from '../_versao.mjs';
+import { agenteDetectado, compararVersoes, versaoInstalada } from '../_versao.mjs';
 
 const bin = fileURLToPath(new URL('../lina-design-system.mjs', import.meta.url));
 // async: o servidor vive neste processo, spawnSync travaria a resposta.
 // Cada chamada ganha arquivo de controle novo; sem LINA_VERSAO_ARQUIVO o teste tocaria o arquivo real.
 const arq = () => join(mkdtempSync(join(tmpdir(), 'lina-ver-')), 'controle.json');
 const run = (env, ...args) => new Promise((ok) => {
-  const p = spawn(process.execPath, [bin, ...args], { env: { ...process.env, CLAUDE_PLUGIN_ROOT: '', LINA_SEM_AVISO: '', LINA_VERSAO_ARQUIVO: arq(), ...env } });
+  const p = spawn(process.execPath, [bin, ...args], { env: { ...process.env, CLAUDE_PLUGIN_ROOT: '', CLAUDECODE: '', CODEX_THREAD_ID: '', CODEX_CI: '', ANTIGRAVITY_AGENT: '', LINA_SEM_AVISO: '', LINA_VERSAO_ARQUIVO: arq(), ...env } });
   let stdout = '', stderr = '';
   p.stdout.on('data', (d) => (stdout += d));
   p.stderr.on('data', (d) => (stderr += d));
@@ -39,13 +39,29 @@ test('versao com publicada maior lista os três comandos', async () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, new RegExp(`lina-design-system ${versaoInstalada()}`));
   assert.match(r.stdout, /9\.9\.9 disponível/);
-  for (const c of ['/plugin marketplace update', 'codex plugin marketplace add', 'agy plugin install']) assert.match(r.stdout, new RegExp(c));
+  for (const c of ['claude plugin marketplace update', 'codex plugin marketplace upgrade', 'agy plugin install']) assert.match(r.stdout, new RegExp(c));
 });
 
 test('versao no Claude Code mostra só o comando dele', async () => {
   const r = await run({ LINA_VERSAO_URL: url, CLAUDE_PLUGIN_ROOT: '/x' }, 'versao');
-  assert.match(r.stdout, /Para atualizar no Claude Code: \/plugin marketplace update/);
+  assert.match(r.stdout, /Para atualizar no Claude Code: claude plugin marketplace update lina-design-system/);
   assert.doesNotMatch(r.stdout, /codex|agy/);
+});
+
+test('versao no Codex mostra só o comando dele', async () => {
+  corpo = '{"version":"9.9.9"}';
+  const r = await run({ LINA_VERSAO_URL: url, CODEX_THREAD_ID: 'x' }, 'versao');
+  assert.match(r.stdout, /Para atualizar no Codex: codex plugin marketplace upgrade/);
+  assert.doesNotMatch(r.stdout, /claude|agy/);
+});
+
+test('agenteDetectado segue a ordem Antigravity, Codex, Claude Code', () => {
+  assert.equal(agenteDetectado({ CLAUDECODE: '1', CODEX_THREAD_ID: 'x' }), 'Codex');
+  assert.equal(agenteDetectado({ CLAUDECODE: '1', ANTIGRAVITY_AGENT: '1' }), 'Antigravity CLI');
+  assert.equal(agenteDetectado({ CODEX_CI: '1' }), 'Codex');
+  assert.equal(agenteDetectado({ CLAUDECODE: '1' }), 'Claude Code');
+  assert.equal(agenteDetectado({ CLAUDE_PLUGIN_ROOT: '/x' }), 'Claude Code');
+  assert.equal(agenteDetectado({}), null);
 });
 
 test('versao igual diz mais nova', async () => {
