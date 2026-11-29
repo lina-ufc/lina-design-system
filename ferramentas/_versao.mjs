@@ -1,5 +1,7 @@
 // versao: lê a versão instalada (plugin.json) e compara com a publicada no GitHub.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const URL_PADRAO = 'https://raw.githubusercontent.com/lina-ufc/lina-design-system/main/plugin.json';
@@ -36,4 +38,14 @@ export function mensagemAtualizacao(nova, agente) {
   const frase = `lina-design-system ${nova} disponível.`;
   if (agente) return [`${frase} Para atualizar no ${agente}: ${ATUALIZAR[agente]}`];
   return [`${frase} Para atualizar:`, ...Object.entries(ATUALIZAR).map(([a, c]) => `  ${a}: ${c}`)];
+}
+
+// Consulta no máximo uma vez por dia; devolve as linhas do aviso ou []. Nunca lança.
+export async function avisoDiario({ arquivo = process.env.LINA_VERSAO_ARQUIVO ?? join(tmpdir(), 'lina-design-system-versao.json'), agora = Date.now(), ...opcoes } = {}) {
+  try {
+    if (agora - JSON.parse(readFileSync(arquivo, 'utf8')).consultadoEm < 24 * 3600 * 1000) return [];
+  } catch { /* sem arquivo ou ilegível: consulta */ }
+  const nova = await versaoPublicada(opcoes);
+  try { writeFileSync(arquivo, JSON.stringify({ consultadoEm: agora })); } catch { /* sem aviso uma vez a mais */ }
+  return nova && compararVersoes(nova, versaoInstalada()) > 0 ? mensagemAtualizacao(nova, agenteDetectado()) : [];
 }

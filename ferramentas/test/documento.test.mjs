@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+process.env.LINA_SEM_AVISO = '1'; // nenhum teste consulta a rede nem grava o controle real
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

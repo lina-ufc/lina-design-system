@@ -3,12 +3,17 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { compararVersoes, versaoInstalada } from '../_versao.mjs';
 
 const bin = fileURLToPath(new URL('../lina-design-system.mjs', import.meta.url));
 // async: o servidor vive neste processo, spawnSync travaria a resposta.
+// Cada chamada ganha arquivo de controle novo; sem LINA_VERSAO_ARQUIVO o teste tocaria o arquivo real.
+const arq = () => join(mkdtempSync(join(tmpdir(), 'lina-ver-')), 'controle.json');
 const run = (env, ...args) => new Promise((ok) => {
-  const p = spawn(process.execPath, [bin, ...args], { env: { ...process.env, CLAUDE_PLUGIN_ROOT: '', ...env } });
+  const p = spawn(process.execPath, [bin, ...args], { env: { ...process.env, CLAUDE_PLUGIN_ROOT: '', LINA_SEM_AVISO: '', LINA_VERSAO_ARQUIVO: arq(), ...env } });
   let stdout = '', stderr = '';
   p.stdout.on('data', (d) => (stdout += d));
   p.stderr.on('data', (d) => (stderr += d));
@@ -16,7 +21,8 @@ const run = (env, ...args) => new Promise((ok) => {
 });
 
 let corpo = '{"version":"9.9.9"}';
-const srv = createServer((_, res) => res.end(corpo));
+let pedidos = 0;
+const srv = createServer((_, res) => { pedidos++; res.end(corpo); });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
 const url = `http://127.0.0.1:${srv.address().port}/`;
 after(() => srv.close());
@@ -53,4 +59,58 @@ test('versao sem rede sai 0', async () => {
   const r = await run({ LINA_VERSAO_URL: 'http://127.0.0.1:1/' }, 'versao');
   assert.equal(r.status, 0);
   assert.match(r.stdout, /sem rede\?/);
+});
+
+test('aviso diário: layouts com versão nova avisa no stderr e deixa o stdout em JSON', async () => {
+  corpo = '{"version":"9.9.9"}';
+  const r = await run({ LINA_VERSAO_URL: url }, 'layouts', '--formato', 'json');
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(Array.isArray(JSON.parse(r.stdout)));
+  assert.match(r.stderr, /9\.9\.9 disponível/);
+});
+
+test('aviso diário: segunda chamada no mesmo dia não consulta', async () => {
+  corpo = '{"version":"9.9.9"}';
+  const env = { LINA_VERSAO_URL: url, LINA_VERSAO_ARQUIVO: arq() };
+  pedidos = 0;
+  const a = await run(env, 'layouts');
+  assert.match(a.stderr, /9\.9\.9 disponível/);
+  const b = await run(env, 'layouts');
+  assert.equal(pedidos, 1);
+  assert.equal(b.stderr, '');
+});
+
+test('aviso diário: versao e --help não avisam nem consultam', async () => {
+  pedidos = 0;
+  const h = await run({ LINA_VERSAO_URL: url }, 'layouts', '--help');
+  assert.equal(h.stderr, '');
+  await run({ LINA_VERSAO_URL: url }, 'versao');
+  assert.equal(pedidos, 1); // só a consulta do próprio versao
+});
+
+test('aviso diário: LINA_SEM_AVISO=1 desliga', async () => {
+  pedidos = 0;
+  const r = await run({ LINA_VERSAO_URL: url, LINA_SEM_AVISO: '1' }, 'layouts');
+  assert.equal(r.stderr, '');
+  assert.equal(pedidos, 0);
+});
+
+test('aviso diário: servidor mudo não atrasa além do tempo-limite nem avisa', async () => {
+  const mudo = createServer(() => {});
+  await new Promise((ok) => mudo.listen(0, '127.0.0.1', ok));
+  const t = Date.now();
+  const r = await run({ LINA_VERSAO_URL: `http://127.0.0.1:${mudo.address().port}/` }, 'layouts');
+  mudo.closeAllConnections();
+  mudo.close();
+  assert.equal(r.status, 0);
+  assert.equal(r.stderr, '');
+  assert.ok(Date.now() - t < 4000, `demorou ${Date.now() - t} ms`);
+});
+
+test('aviso diário: porta fechada não avisa e mantém o código do subcomando', async () => {
+  const r = await run({ LINA_VERSAO_URL: 'http://127.0.0.1:1/' }, 'layouts', '--formato', 'xml');
+  assert.equal(r.status, 2);
+  const ok = await run({ LINA_VERSAO_URL: 'http://127.0.0.1:1/' }, 'layouts');
+  assert.equal(ok.status, 0);
+  assert.equal(ok.stderr, '');
 });

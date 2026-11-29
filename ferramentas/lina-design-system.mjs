@@ -10,7 +10,7 @@ import { catalogoLayouts, gerarDeck } from './_deck.mjs';
 import { listarComponentes } from './_componentes.mjs';
 import { gerarDocumento } from './_documento.mjs';
 import { conferir } from './_conferir.mjs';
-import { agenteDetectado, compararVersoes, mensagemAtualizacao, versaoInstalada, versaoPublicada } from './_versao.mjs';
+import { agenteDetectado, avisoDiario, compararVersoes, mensagemAtualizacao, versaoInstalada, versaoPublicada } from './_versao.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
 
@@ -229,4 +229,10 @@ const [nome, ...resto] = process.argv.slice(2);
 if (!nome || nome === '--help' || nome === '-h') process.stdout.write(AJUDA);
 else if (!Object.hasOwn(SUBCOMANDOS, nome)) fail(`subcomando '${nome}' não existe. Veja lina-design-system --help`);
 else if (resto.includes('--help')) process.stdout.write(SUBCOMANDOS[nome].ajuda);
-else await SUBCOMANDOS[nome].rodar(resto);
+else {
+  // A consulta corre junto com o subcomando; o aviso sai no fim, só em stderr. Erro (2) não avisa.
+  const aviso = nome === 'versao' || process.env.LINA_SEM_AVISO ? null : avisoDiario();
+  await SUBCOMANDOS[nome].rodar(resto);
+  const linhas = process.exitCode === 2 ? [] : (await aviso) ?? [];
+  if (linhas.length) process.stderr.write(`\n${linhas.join('\n')}\n`);
+}
