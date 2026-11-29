@@ -558,7 +558,7 @@
   {
    "cap": "recursos",
    "nome": "Ferramentas",
-   "sub": "Gerador de padrões, filtro de pontilhado e editor de células",
+   "sub": "Gerador de padrões, filtro de pontilhado, editor de células e comando lina-design-system",
    "secao": "capitulos/recursos/3-ferramentas.html"
   }
  ]

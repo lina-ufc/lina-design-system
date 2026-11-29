@@ -1,7 +1,29 @@
 <h2>Ferramentas</h2>
-<p class="lead">Três ferramentas rodam no próprio site e entregam SVG; cada uma tem página própria.</p>
+<p class="lead">Três ferramentas rodam no próprio site e entregam SVG; cada uma tem página própria. O comando lina-design-system faz o mesmo e mais, para quem usa um agente.</p>
 <dl class="spec">
   <dt>Gerador de padrões</dt><dd>Pontilhado, dispersão e campo nas cores da paleta, em <a href="gerador-de-padroes.html">página própria</a>.</dd>
   <dt>Filtro de pontilhado</dt><dd>Converte uma foto em pontilhado, dispersão ou campo, com uma cor por faixa de tom, sem que ela saia do navegador, em <a href="filtro-de-pontilhado.html">página própria</a>.</dd>
   <dt>Editor de células</dt><dd>Monta formas com células e traça os cantos, em <a href="editor-de-celulas.html">página própria</a>.</dd>
 </dl>
+<h3 id="comando">Comando lina-design-system</h3>
+<p class="p">O agente roda o comando por você; quase ninguém precisa digitar. O detalhe de cada subcomando aparece com <code class="mono">--help</code>. Fora do agente, rode com o Node a partir da pasta do plugin:</p>
+<pre class="mono" tabindex="0"><code>node &lt;plugin&gt;/ferramentas/lina-design-system.mjs &lt;subcomando&gt;</code></pre>
+<dl class="spec">
+  <dt><code class="mono">ambiente</code></dt><dd>Confere se os programas necessários estão instalados e mostra o comando para instalar o que falta.</dd>
+  <dt><code class="mono">layouts</code></dt><dd>Lista os layouts do template de apresentação, com a quantidade de itens e os espaços a preencher.</dd>
+  <dt><code class="mono">componentes</code></dt><dd>Lista os componentes do deck com a regra, o que fazer, o que evitar e como pedir cada um.</dd>
+  <dt><code class="mono">iniciar</code></dt><dd>Cria um arquivo de deck ou de documento (relatório, artigo ou POP) para editar. Não sobrescreve arquivo existente.</dd>
+  <dt><code class="mono">deck</code></dt><dd>Gera o <span class="mono">.pptx</span>, a pasta <span class="mono">-html/</span> e o <span class="mono">.pdf</span> a partir do arquivo do deck. Imagem distorcida faz o comando falhar.</dd>
+  <dt><code class="mono">documento</code></dt><dd>Gera o <span class="mono">.docx</span> e o <span class="mono">.pdf</span> a partir do arquivo do documento.</dd>
+  <dt><code class="mono">conferir</code></dt><dd>Confere um <span class="mono">.pptx</span>, <span class="mono">.docx</span> ou <span class="mono">.pdf</span>: avisa de imagem distorcida e grava uma PNG por página para você olhar.</dd>
+  <dt><code class="mono">versao</code></dt><dd>Mostra a versão instalada e, havendo uma nova, o comando para atualizar.</dd>
+  <dt><code class="mono">cores</code></dt><dd>Lista as cores da paleta e os nomes aceitos em <span class="mono">--colors</span> e <span class="mono">--tones</span>.</dd>
+  <dt><code class="mono">textura</code></dt><dd>Gera um padrão em SVG, igual ao do gerador de padrões. A mesma entrada gera sempre o mesmo SVG.</dd>
+  <dt><code class="mono">imagem</code></dt><dd>Converte uma foto em SVG pontilhado, igual ao filtro de pontilhado.</dd>
+</dl>
+<h4>Exemplos</h4>
+<p class="p">Gerar uma textura. Modos: <span class="mono">dither</span>, <span class="mono">scatter</span> e <span class="mono">field</span>. A primeira cor é o fundo.</p>
+<pre class="mono" tabindex="0"><code>lina-design-system textura --mode scatter --seed 3 --width 1080 --height 1350 --cells 36 --colors ferro,areia,creme --out textura.svg</code></pre>
+<p class="p">Gerar uma imagem pontilhada. Cores por faixa de tom em <span class="mono">--tones</span> (escuros, médios, claros; <span class="mono">none</span> é transparente).</p>
+<pre class="mono" tabindex="0"><code>lina-design-system imagem foto.jpg --mode dither --tones ferro,ferro,creme --width 1080 --out imagem.svg</code></pre>
+<p class="cap">Combinação de cor inválida sai com código 2 e a regra em português. Veja os nomes de cor com <span class="mono">lina-design-system cores</span>.</p>

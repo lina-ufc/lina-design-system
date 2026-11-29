@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { instalacao } from '../_ambiente.mjs';
 import { ATUALIZAR } from '../_versao.mjs';
@@ -49,4 +50,29 @@ test('h3 com id, na ordem', () => {
 test('comandos da equipe ficam fora', () => {
   assert.ok(!texto.includes('make.sh'));
   assert.ok(!texto.includes('ferramentas/textura.mjs'));
+});
+
+// 12.3: referência do comando e ferramentas do navegador.
+const htmlFerr = readFileSync(fileURLToPath(new URL('../../capitulos/recursos/3-ferramentas.html', import.meta.url)), 'utf8');
+
+test('12.3: dt de #comando são os subcomandos de --help', () => {
+  const ajuda = execFileSync('node', [fileURLToPath(new URL('../lina-design-system.mjs', import.meta.url)), '--help'],
+    { encoding: 'utf8', env: { ...process.env, LINA_SEM_AVISO: '1' } });
+  const bloco = ajuda.split('Subcomandos:')[1].split('\n\n')[0];
+  const nomes = [...bloco.matchAll(/^ +(\S+)$/gm)].map((m) => m[1]);
+  assert.ok(nomes.length >= 11);
+  const secao = htmlFerr.split('id="comando"')[1];
+  assert.ok(secao, 'h3 id="comando"');
+  const dts = [...secao.matchAll(/<dt><code[^>]*>([^<]+)<\/code><\/dt>/g)].map((m) => m[1]);
+  assert.deepEqual([...dts].sort(), [...nomes].sort());
+});
+
+test('12.3: mantém as três ferramentas do navegador', () => {
+  for (const f of ['gerador-de-padroes.html', 'filtro-de-pontilhado.html', 'editor-de-celulas.html'])
+    assert.ok(htmlFerr.includes(f), f);
+});
+
+test('12.3: exemplos de textura e imagem com o comando novo', () => {
+  assert.ok(htmlFerr.includes('lina-design-system textura --mode'));
+  assert.ok(htmlFerr.includes('lina-design-system imagem foto.jpg --mode'));
 });
