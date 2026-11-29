@@ -130,3 +130,31 @@ test('iniciar documento sem --modelo ou com modelo inválido sai 2', () => {
 test('ajuda geral cita o roteiro do documento', () => {
   assert.match(run('--help').stdout, /iniciar documento/);
 });
+
+test('cores repassa textura --list-colors', () => {
+  const r = run('cores');
+  const ref = spawnSync(process.execPath, [fileURLToPath(new URL('../textura.mjs', import.meta.url)), '--list-colors'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.length > 0);
+  assert.equal(r.stdout, ref.stdout);
+});
+
+test('textura grava o --out na pasta atual', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-tex-'));
+  try {
+    const r = spawnSync(process.execPath, [bin, 'textura', '--mode', 'field', '--seed', '7', '--width', '100', '--height', '100', '--cells', '10', '--colors', 'creme,ferro', '--out', 't.svg'], { cwd: dir, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(join(dir, 't.svg')));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('imagem com foto inexistente sai 2', () => {
+  const r = run('imagem', 'nao-existe.jpg', '--tones', 'ferro,ferro,creme');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /foto não encontrada/);
+});
+
+test('textura --help e imagem --help mostram o Uso da ferramenta', () => {
+  assert.match(run('textura', '--help').stdout, /--mode/);
+  assert.match(run('imagem', '--help').stdout, /dither/);
+});

@@ -4,6 +4,7 @@ import { acharPrograma, acharPython, acharSoffice, instalacao, instalacaoJunta, 
 import { fail } from './_carregar.mjs';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { catalogoLayouts, gerarDeck } from './_deck.mjs';
 import { listarComponentes } from './_componentes.mjs';
@@ -145,6 +146,14 @@ async function documento(args) {
   process.stdout.write(`${r.docx}\n${r.pdf}\n`);
 }
 
+// cores, textura, imagem: repassam os argumentos à ferramenta (mesma pasta atual, mesmo código de saída).
+const ferramenta = (arq) => fileURLToPath(new URL(`./${arq}`, import.meta.url));
+// A ajuda é a linha "// Uso:" do topo da ferramenta, lida do arquivo, com o nome do comando no lugar do node.
+const usoDe = (arq) => `${readFileSync(ferramenta(arq), 'utf8').match(/^\/\/ Uso: (.*)$/m)[1].replace(/^node ferramentas\/(\w+)\.mjs/, 'lina-design-system $1')}\n`;
+function repassar(arq, fixos = []) {
+  return (args) => { process.exitCode = spawnSync(process.execPath, [ferramenta(arq), ...fixos, ...args], { stdio: 'inherit' }).status ?? 1; };
+}
+
 // nome → { ajuda, rodar }.
 const SUBCOMANDOS = {
   ambiente: { ajuda: AJUDA_AMBIENTE, rodar: ambiente },
@@ -153,6 +162,9 @@ const SUBCOMANDOS = {
   iniciar: { ajuda: AJUDA_INICIAR, rodar: iniciar },
   deck: { ajuda: AJUDA_DECK, rodar: deck },
   documento: { ajuda: AJUDA_DOCUMENTO, rodar: documento },
+  cores: { ajuda: 'lina-design-system cores\n\nLista as cores da paleta LINA (nomes aceitos em --colors e --tones).\n', rodar: repassar('textura.mjs', ['--list-colors']) },
+  textura: { ajuda: usoDe('textura.mjs'), rodar: repassar('textura.mjs') },
+  imagem: { ajuda: usoDe('imagem.mjs'), rodar: repassar('imagem.mjs') },
 };
 
 const AJUDA = `lina-design-system: ferramentas do plugin LINA Design System.
