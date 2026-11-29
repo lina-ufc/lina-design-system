@@ -11,6 +11,7 @@ Este arquivo é um índice: diz onde está cada regra, não a repete. Os valores
 Rode: `node "${CLAUDE_PLUGIN_ROOT}/ferramentas/lina-design-system.mjs" <subcomando>`. Se `${CLAUDE_PLUGIN_ROOT}` aparecer literal (Codex, Antigravity, clone), a raiz do plugin é a pasta dois níveis acima deste arquivo.
 
 - Roteiro: `ambiente`, `iniciar deck|documento`, editar o arquivo do aluno, `deck` ou `documento`, `conferir` e olhar as PNG. As saídas ficam na pasta atual do aluno. Nunca edite arquivos do plugin.
+- Gere só pelos subcomandos `deck` e `documento`; não copie o gerador nem monte o arquivo à mão. A primeira execução instala dependências dentro do plugin (precisa de rede e de escrita); se a sandbox negar, peça aprovação ao aluno para rodar fora dela.
 - `--help` de cada subcomando é a referência. `layouts`, `componentes` e `cores` dão as listas.
 - Se o comando imprimir no stderr aviso de versão nova, conte ao aluno.
 - Instalação e atualização do plugin: https://lina-ufc.github.io/lina-design-system/recursos.html
