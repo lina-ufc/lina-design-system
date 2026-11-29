@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04 não escrito.
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04 escrito (5 tarefas), em execução.
 
 Índice: [`README.md`](README.md).
 
@@ -15,14 +15,14 @@
 
 ## Resumo
 
-`[██████████]` 100% — 18 de 18 tarefas escritas (planos 01-03).
+`[████████░░]` 78% — 18 de 23 tarefas escritas (planos 01-04).
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
 | 03 — conferir-e-versao | `[██████████]` | 5/5 | Completo em 2026-11-29 |
-| 04 — plugin | `[░░░░░░░░░░]` | — | Não escrito; pode ser escrito agora |
+| 04 — plugin | `[░░░░░░░░░░]` | 0/5 | Em execução |
 | 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
 
 ## Plano 01 — comando-e-deck
@@ -87,6 +87,16 @@ Verificação rodada:
 - Para o plano 04: variável de ambiente de Codex/Antigravity (e `CLAUDECODE`) para `agenteDetectado`; id winget `oschwartz10612.Poppler` e PATH depois da instalação; `rodar` com `shell: true` sem aspas em `.cmd`; teste do caminho wordcraft-cli; testes com programa falso em sh pulam no Windows.
 - Ledger: [`records/03-conferir-e-versao-ledger.md`](records/03-conferir-e-versao-ledger.md).
 
+## Plano 04 — plugin
+
+`[░░░░░░░░░░]` 0% — 0 de 5 tarefas.
+
+- [ ] **Tarefa 1** — manifestos, versão única e `CHANGELOG.md`
+- [ ] **Tarefa 2** — skill `lina-design-system` e `AGENTS.md`
+- [ ] **Tarefa 3** — detecção do agente e comandos de atualização
+- [ ] **Tarefa 4** — fumaça e job `windows-latest`
+- [ ] **Tarefa 5** — instalação real nos três agentes
+
 ## Estado herdado
 
 - Base: `655150d` (main).
@@ -114,3 +124,4 @@ Verificação rodada:
 - 2026-11-29 — plano 03: tarefa 4 feita e revisada (`9a07522`).
 - 2026-11-29 — plano 03: tarefa 5 feita e revisada (`9404d85`).
 - 2026-11-29 — plano 03: revisão final — 2 importantes e 4 menores corrigidos (`315b85b`); re-revisão limpa. Plano 03 completo.
+- 2026-11-29 — plano 04 escrito: [`04-plugin.md`](04-plugin.md) (5 tarefas).
