@@ -1,21 +1,64 @@
 <h2>Para agentes</h2>
-<p class="lead">Arquivos que um agente de IA deve ler e comandos que ele pode rodar, todos publicados na raiz do site.</p>
-<h3>Arquivos</h3>
+<p class="lead">O plugin lina-design-system ensina um agente de IA a gerar apresentações, documentos e imagens com a marca do LInA. Esta seção reúne tudo: instalar, usar e atualizar.</p>
+<p class="p">O plugin funciona no Claude Code, no Codex e no Antigravity CLI. Quem usa outro agente pode clonar o repositório e abrir o agente na pasta. Para gerar as peças, o computador precisa de Node, Python 3, LibreOffice e Git.</p>
+<h3 id="instalar">Instalar</h3>
+<h4>Antes de instalar</h4>
+<p class="p">No Windows, abra o PowerShell e rode:</p>
+<pre class="mono" tabindex="0"><code>winget install OpenJS.NodeJS.LTS Python.Python.3.13 TheDocumentFoundation.LibreOffice Git.Git</code></pre>
+<p class="p">No macOS (com Homebrew):</p>
+<pre class="mono" tabindex="0"><code>brew install node python git
+brew install --cask libreoffice</code></pre>
+<p class="p">No Linux (Debian e Ubuntu):</p>
+<pre class="mono" tabindex="0"><code>sudo apt install nodejs npm python3 libreoffice git</code></pre>
+<p class="p">Depois da instalação, confira com <code class="mono">lina-design-system ambiente</code>. Ele lista o que falta e o comando para instalar.</p>
+<h4>Claude Code</h4>
+<p class="p">Digite na sessão do Claude Code:</p>
+<pre class="mono" tabindex="0"><code>/plugin marketplace add lina-ufc/lina-design-system
+/plugin install lina-design-system@lina-design-system</code></pre>
+<h4>Codex</h4>
+<p class="p">Rode no terminal:</p>
+<pre class="mono" tabindex="0"><code>codex plugin marketplace add lina-ufc/lina-design-system
+codex plugin add lina-design-system@lina-design-system</code></pre>
+<h4>Antigravity CLI</h4>
+<pre class="mono" tabindex="0"><code>agy plugin install https://github.com/lina-ufc/lina-design-system</code></pre>
+<h4>Outros agentes</h4>
+<p class="p">Clone o repositório e abra o agente dentro da pasta. Ele lê o <a href="AGENTS.md">AGENTS.md</a> e segue as instruções de lá.</p>
+<pre class="mono" tabindex="0"><code>git clone https://github.com/lina-ufc/lina-design-system</code></pre>
+<h3 id="usar">Usar</h3>
+<p class="p">Abra o agente na pasta onde quer os arquivos e peça em português. Exemplos:</p>
+<ul class="regras">
+  <li>Faça uma apresentação de 8 slides sobre o projeto de pesquisa do LInA, com a marca do laboratório.</li>
+  <li>Monte um relatório técnico sobre o levantamento de campo, com resumo, método e resultados.</li>
+  <li>Escreva um POP para a limpeza dos equipamentos do laboratório.</li>
+</ul>
+<p class="p">Cada pedido gera arquivos na pasta onde o agente foi aberto:</p>
 <dl class="spec">
+  <dt>Apresentação</dt><dd>Um arquivo <span class="mono">.pptx</span>, uma pasta <span class="mono">-html/</span> que abre offline no navegador e um <span class="mono">.pdf</span>.</dd>
+  <dt>Relatório e POP</dt><dd>Um arquivo <span class="mono">.docx</span> e um <span class="mono">.pdf</span>.</dd>
+</dl>
+<p class="cap">Em agentes com sandbox, como o Codex, o agente pede permissão para rodar a geração fora dela.</p>
+<h3 id="atualizar">Atualizar</h3>
+<p class="p">O plugin avisa uma vez por dia, quando um comando dele roda, que há versão nova. O aviso traz os comandos do agente em uso. Rode um por vez, na ordem.</p>
+<h4>Claude Code</h4>
+<pre class="mono" tabindex="0"><code>claude plugin marketplace update lina-design-system
+claude plugin update lina-design-system@lina-design-system</code></pre>
+<p class="p">Para o Claude Code atualizar sozinho, ligue o auto-update em <span class="mono">/plugin</span>, Marketplaces, lina-design-system.</p>
+<h4>Codex</h4>
+<pre class="mono" tabindex="0"><code>codex plugin marketplace upgrade lina-design-system
+codex plugin add lina-design-system@lina-design-system</code></pre>
+<h4>Antigravity CLI</h4>
+<pre class="mono" tabindex="0"><code>agy plugin install https://github.com/lina-ufc/lina-design-system</code></pre>
+<h3 id="para-o-agente">Para o agente</h3>
+<p class="p">Arquivos que o agente lê e comandos que ele roda. Todos estão na raiz do site.</p>
+<dl class="spec">
+  <dt><a href="AGENTS.md">AGENTS.md</a></dt><dd>Regras que mais quebram e como gerar as peças.</dd>
   <dt><a href="skills/lina-design-system/SKILL.md">skills/lina-design-system/SKILL.md</a></dt><dd>Índice por assunto: onde está cada regra do sistema.</dd>
   <dt><a href="llms.txt">llms.txt</a></dt><dd>Lista de todas as seções do site, com link e uma linha de descrição.</dd>
   <dt><a href="tokens/lina.tokens.json">tokens/lina.tokens.json</a></dt><dd>Cores em formato DTCG, gerado de <span class="mono">assets/lina-palette.js</span>.</dd>
   <dt><a href="assets/lina-palette.js">assets/lina-palette.js</a></dt><dd>Fonte única dos valores de cor.</dd>
   <dt><a href="sistema.json">sistema.json</a></dt><dd>Catálogo do site: capítulos, partes e seções.</dd>
 </dl>
-<h3>Comandos</h3>
-<dl class="spec">
-  <dt>Ver combinações de cor válidas</dt><dd><code class="mono">node ferramentas/textura.mjs --list-colors</code>. Rode antes de gerar um padrão ou uma imagem.</dd>
-  <dt>Gerar uma textura</dt><dd><code class="mono">node ferramentas/textura.mjs --mode scatter --seed 3 --width 1080 --height 1350 --cells 36 --colors ferro,areia,creme --out textura.svg</code>. Modos: <span class="mono">dither</span>, <span class="mono">scatter</span> e <span class="mono">field</span>. A primeira cor é o fundo.</dd>
-  <dt>Gerar uma imagem pontilhada</dt><dd><code class="mono">node ferramentas/imagem.mjs foto.png --mode dither --tones ferro,ferro,creme --width 1080 --out imagem.svg</code>. Modos: <span class="mono">dither</span>, <span class="mono">scatter</span> e <span class="mono">field</span>. Cores por faixa de tom em <span class="mono">--tones</span> (escuros,médios,claros; <span class="mono">none</span> é transparente).</dd>
-  <dt>Regerar os tokens</dt><dd><code class="mono">node ferramentas/tokens.mjs</code>. Com <span class="mono">--check</span>, só confere se o arquivo está em dia.</dd>
-  <dt>Gerar a apresentação</dt><dd><code class="mono">sh templates/apresentacao/potx/make.sh</code></dd>
-  <dt>Gerar o documento A4</dt><dd><code class="mono">sh templates/documento-a4/make.sh</code></dd>
-  <dt>Gerar o site</dt><dd><code class="mono">python3 sistema.py</code></dd>
-</dl>
-<p class="cap">Combinação de cor inválida sai com código 2 e a regra em português. A mesma entrada gera sempre o mesmo SVG.</p>
+<p class="p">Regerar os tokens de cor:</p>
+<pre class="mono" tabindex="0"><code>node ferramentas/tokens.mjs</code></pre>
+<p class="p">Com <span class="mono">--check</span>, só confere se o arquivo está em dia:</p>
+<pre class="mono" tabindex="0"><code>node ferramentas/tokens.mjs --check</code></pre>

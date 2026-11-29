@@ -62,6 +62,9 @@ main.capitulo{position:relative;padding:var(--cell) calc(var(--cell) * 1.5) calc
 .capitulo>section>h2:first-of-type+*{margin-top:var(--cell-half)}
 .capitulo h3{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ferro);margin:32px 0 4px}
 .capitulo h4{margin:0}
+#s-para-agentes h4{margin:20px 0 4px;font-size:17px;font-weight:700}
+.capitulo pre.mono{margin:0 0 var(--cell-half);padding:14px 16px;max-width:960px;box-sizing:border-box;background:var(--nata);border-radius:var(--radius-xl);overflow-x:auto;font-size:13px;line-height:1.6}
+.capitulo pre.mono,.capitulo pre.mono *{overflow-wrap:normal;white-space:pre}
 .capitulo .p,.capitulo .desc,.capitulo .lead{font-size:17px;line-height:1.55;max-width:52ch;margin:0 0 var(--cell-half);text-wrap:pretty} /* 52ch em Outfit 17 px rende ~70 caracteres por linha */
 .k{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 .cap{font-size:12.5px;line-height:1.4}
