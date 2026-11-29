@@ -55,7 +55,7 @@ Fragmentos em `capitulos/componentes`, um por componente (declaração, tabela, 
 
 `capitulos/templates`.
 - Apresentação: `templates/apresentacao/README.md` (layouts, regras, como gerar). Versões em `templates/apresentacao/CHANGELOG.md`.
-- Documento A4 (relatório, artigo, POP; Word, LaTeX e HTML): Versões em `templates/documento-a4/CHANGELOG.md`.
+- Documento A4 (relatório, artigo, POP; Word, LaTeX e HTML): versões em `templates/documento-a4/CHANGELOG.md`.
 - O aluno gera com `deck` e `documento`; `make.sh` e as tags de versão são da equipe.
 
 ## Gerar padrões e imagens
