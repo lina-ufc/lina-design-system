@@ -13,7 +13,7 @@ Rode: `node "${CLAUDE_PLUGIN_ROOT}/ferramentas/lina-design-system.mjs" <subcoman
 - Roteiro: `ambiente`, `iniciar deck|documento`, editar o arquivo do aluno, `deck` ou `documento`, `conferir` e olhar as PNG. As saídas ficam na pasta atual do aluno. Nunca edite arquivos do plugin.
 - `--help` de cada subcomando é a referência. `layouts`, `componentes` e `cores` dão as listas.
 - Se o comando imprimir no stderr aviso de versão nova, conte ao aluno.
-- Instalação e atualização do plugin: `recursos.html`.
+- Instalação e atualização do plugin: https://lina-ufc.github.io/lina-design-system/recursos.html
 
 ## Princípios, grid e recursos
 
@@ -63,9 +63,9 @@ Texturas e imagens pontilhadas saem como SVG pelo comando `lina-design-system` (
 
 ```sh
 # textura 4:5 em trio (modos: dither, scatter, field)
-lina-design-system textura --mode scatter --seed 3 --width 1080 --height 1350 --cells 36 --colors ferro,areia,creme --out textura.svg
+node "${CLAUDE_PLUGIN_ROOT}/ferramentas/lina-design-system.mjs" textura --mode scatter --seed 3 --width 1080 --height 1350 --cells 36 --colors ferro,areia,creme --out textura.svg
 # foto pontilhada (modos: dither, scatter, field; tones = escuros,médios,claros)
-lina-design-system imagem assets/logos-institutions/funcap/funcap-horizontal-cor.png --mode dither --tones ferro,ferro,creme --width 1080 --out imagem.svg
+node "${CLAUDE_PLUGIN_ROOT}/ferramentas/lina-design-system.mjs" imagem assets/logos-institutions/funcap/funcap-horizontal-cor.png --mode dither --tones ferro,ferro,creme --width 1080 --out imagem.svg
 ```
 
 Flags da textura: `--mode --seed --width --height --cells --colors --blank --steps --quarter --clump --grain --stretch --accent --pinholes --edges`. Da imagem: `--mode --tones --width --detail --brightness --contrast --midtones --cutoff --smooth --invert`; `--tones` leva três itens (escuros, médios, claros), cada um cor ou `none` (transparente); claros é o fundo; só escuros e médios podem repetir a cor; `--colors` antigo vira aviso e é convertido. A mesma entrada gera sempre o mesmo SVG. Em HTML, carregue `assets/lina-geometry.js`, depois `assets/lina-palette.js` e `assets/lina-texture.js` ou `assets/lina-image.js`, e chame `LinaTexture.render(params)` ou `LinaImage.render(imageData, params)`, com `imageData = {width, height, data}` (RGBA). Parâmetros numéricos de ajuste são frações de 0 a 1; a altura da imagem segue a proporção da foto.

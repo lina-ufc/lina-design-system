@@ -99,7 +99,7 @@ Checagens padrão deste projeto:
 ## 7. Skills de design
 
 Usar sempre que a tarefa for de design, se a skill estiver instalada. As regras do LINA
-(`SKILL.md`, `README.md`) vencem: a skill orienta método e revisão, não estilo. Não usar
+(`skills/lina-design-system/SKILL.md`, `README.md`) vencem: a skill orienta método e revisão, não estilo. Não usar
 skills que impõem estética própria (`design-taste-frontend`, `taste-design`).
 
 | Tarefa | Skill |
