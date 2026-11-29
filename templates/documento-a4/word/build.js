@@ -301,22 +301,35 @@ const grade = (estilo, larg, gap, linhasCel, extra = {}) => {
 };
 
 // ---------- Relatório ----------
-function relatorio(a) {
-  const capa = [
+// Capa do Relatório a partir de meta: titulo (obrigatório), subtitulo, rotulo, instituicao, local, data, laboratorio, lema,
+// departamento, universidade, codigo, versao. Campo ausente: a linha some. versao entra como "v. <versao>".
+const META_EXEMPLO = {
+  titulo: 'Relatório anual de atividades 2026', subtitulo: 'Pesquisa, ensino e extensão do Laboratório de Modelagem da Informação',
+  instituicao: 'LInA · UFC', local: 'Fortaleza', data: '2026',
+  laboratorio: 'Laboratório de Modelagem da Informação', lema: 'Arte · Arquitetura · Ambiente',
+  departamento: 'Departamento de Arquitetura, Urbanismo e Design', universidade: 'Universidade Federal do Ceará',
+  codigo: 'REL-2026-01', versao: '1.0',
+};
+function capaRelatorio(a, m) {
+  const ls = (...itens) => itens.filter(Boolean);
+  return [
     tabela('LINAMetadados', [px(150), TW - px(150)], [new TableRow({ children: [
       cel(px(150), new Paragraph({ children: [a.logo(150)] })),
-      cel(TW - px(150), new Paragraph({ style: 'LINAMonoDireita', children: linhas(['LInA · UFC', 'Fortaleza, 2026']) })),
+      cel(TW - px(150), new Paragraph({ style: 'LINAMonoDireita', children: linhas(ls(m.instituicao, ls(m.local, m.data).join(', '))) })),
     ] })]),
-    par('LINARotulo', 'Relatório institucional'),
-    par('LINATitulo', 'Relatório anual de atividades 2026'),
-    par('LINASubtitulo', 'Pesquisa, ensino e extensão do Laboratório de Modelagem da Informação'),
+    par('LINARotulo', m.rotulo || 'Relatório institucional'),
+    par('LINATitulo', m.titulo),
+    ...(m.subtitulo ? [par('LINASubtitulo', m.subtitulo)] : []),
     grade('LINAMetadadosFio', [198, 198], 24, [[
-      [new Paragraph({ style: 'LINAMeta', children: [r('Laboratório de Modelagem da Informação', 'LINADestaque'), r('Arte · Arquitetura · Ambiente', null, 1)] })],
-      [new Paragraph({ style: 'LINAMeta', children: linhas(['Departamento de Arquitetura, Urbanismo e Design', 'Universidade Federal do Ceará']) })],
-      [new Paragraph({ style: 'LINAMetaDireita', children: linhas(['REL-2026-01', 'v. 1.0']) })],
+      [new Paragraph({ style: 'LINAMeta', children: ls(m.laboratorio && [m.laboratorio, 'LINADestaque'], m.lema && [m.lema, null]).map(([t, e], i) => r(t, e, i)) })],
+      [new Paragraph({ style: 'LINAMeta', children: linhas(ls(m.departamento, m.universidade)) })],
+      [new Paragraph({ style: 'LINAMetaDireita', children: linhas(ls(m.codigo, m.versao && `v. ${m.versao}`)) })],
     ]]),
     quebra(),
   ];
+}
+function relatorio(a) {
+  const capa = capaRelatorio(a, META_EXEMPLO);
   const nomes = (rot, ...ns) => [new Paragraph({ style: 'LINAEquipe', children: [r(rot, 'LINARotuloMeta'), ...ns.map((n) => r(n, null, 1))] })];
   const indicador = (nome) => new TableRow({ children: [
     cel(TW - 2 * px(90), par(undefined, nome)), cel(px(90), par('LINANumero', '—')), cel(px(90), par('LINANumero', '—')),
@@ -547,6 +560,68 @@ function pop() {
 }
 MODELOS.pop.conteudo = pop;
 
+// ---------- peças do documento do aluno ----------
+// Cada peça devolve Paragraph/Table (ou array deles). Figuras e tabelas com título numeram sozinhas.
+function pecas(a, dir) {
+  let nFig = 0, nTab = 0;
+  const p = {
+    secao: (t) => par('LINASecao', t),
+    subsecao: (t) => par('LINASubsecao', t),
+    paragrafo: (t) => par('LINACorpo', t),
+    lista: (itens) => itens.map((t) => par('LINALista', t)),
+    nota: (t) => par('LINANota', t),
+    tabela: ({ titulo, cab, linhas: ls, fonte, nota }) => {
+      const w = Math.floor(TW / cab.length), cols = cab.map((_, i) => (i ? w : TW - w * (cab.length - 1)));
+      const linha = (cs, head) => new TableRow({ tableHeader: head, children: cs.map((t, i) => cel(cols[i], par(undefined, t))) });
+      return [
+        ...(titulo ? [par('LINATituloTabela', `Tabela ${++nTab}. ${titulo}`)] : []),
+        tabela('LINATabela', cols, [linha(cab, true), ...ls.map((l) => linha(l))], { tableLook: { firstRow: true, noHBand: true, noVBand: true } }),
+        ...(fonte ? [par('LINANota', r(`Fonte: ${fonte}`, 'LINAFonte'))] : []),
+        ...(nota ? [par('LINANota', nota)] : []),
+        ...(fonte || nota ? [] : [quebra()]),
+      ];
+    },
+    figura: (caminho, legenda, { fonte, largura = Math.floor(TWPX) } = {}) => {
+      const arq = path.resolve(dir, caminho);
+      if (!fs.existsSync(arq)) throw new Error(`imagem '${caminho}' não existe (caminho relativo à pasta do documento)`);
+      const n = ++nFig; // numera já: a leitura da imagem é assíncrona
+      return sharp(arq).metadata().then(({ width, height, format }) => {
+        const jpg = format === 'jpeg';
+        return Promise.resolve(jpg || format === 'png' ? fs.readFileSync(arq) : sharp(arq).png().toBuffer()).then((data) => [
+          new Paragraph({ style: 'LINAFigura', children: [new ImageRun({
+            type: jpg ? 'jpg' : 'png', data, transformation: { width: largura, height: Math.round((largura * height) / width) },
+            altText: { name: legenda, description: legenda, title: legenda },
+          })] }),
+          par('LINALegenda', r(`Figura ${n}.`, 'LINADestaque'), ` ${legenda}`, ...(fonte ? [' ', r(`Fonte: ${fonte}`, 'LINAFonte')] : [])),
+        ]);
+      });
+    },
+    referencias: (itens) => [par('LINASecaoAfastada', 'Referências'), ...itens.map((t) => par('LINAReferencia', t))],
+  };
+  return new Proxy(p, { get: (o, k) => {
+    if (typeof k !== 'string' || Object.hasOwn(o, k)) return o[k];
+    throw new Error(`peça '${k}' não existe; peças: ${Object.keys(o).join(', ')}`);
+  } });
+}
+
+// Documento do aluno: DOC=<arquivo.js> gera só <OUT>/documento.docx. Módulo: { modelo, meta, conteudo(p) }.
+async function doDocumento(a) {
+  const doc = path.resolve(process.env.DOC), mod = require(doc);
+  if (!['relatorio', 'artigo', 'pop'].includes(mod.modelo)) throw new Error(`modelo '${mod.modelo}' não existe; use relatorio, artigo ou pop`);
+  if (mod.modelo !== 'relatorio') throw new Error(`modelo '${mod.modelo}' ainda não está disponível; use relatorio`);
+  const meta = mod.meta || {};
+  if (!meta.titulo) throw new Error('meta.titulo é obrigatório');
+  const t = { ...MODELOS.relatorio, ref: meta.codigo ? `${meta.codigo} · ${meta.titulo}` : meta.titulo, arq: meta.titulo };
+  // peças podem ser assíncronas (figura lê a imagem): resolve tudo, achata
+  const corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc)))).flat(Infinity))).flat(Infinity);
+  const secoes = [
+    { page: { size: PG.size, margin: { top: px(72), bottom: px(72), left: MX, right: MX } }, children: capaRelatorio(a, meta) },
+    { type: SectionType.NEXT_PAGE, children: corpo },
+  ];
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'documento.docx'), pos(await empacotar(a, t, secoes), false));
+}
+
 // ---------- montagem ----------
 const fonte = (f) => fs.readFileSync(ROOT('assets/fonts/' + f));
 const FONTES = [
@@ -557,36 +632,42 @@ const FONTES = [
   { name: F.mono, data: fonte('JetBrainsMono-Regular.ttf'), bold: fonte('JetBrainsMono-Bold.ttf') },
 ];
 
+// Monta o Document do modelo t com as seções dadas e devolve o buffer do .docx.
+async function empacotar(a, t, conteudo) {
+  const cab = (txt) => new Header({ children: [new Paragraph({ style: 'LINACabecalho', children: [a.logo(54), new TextRun({ children: [new Tab(), txt], style: 'LINAMono' })] })] });
+  const rodape = () => new Footer({ children: [new Paragraph({ style: 'LINARodape', children: [new TextRun({ children: [t.rodape || 'LInA · UFC', new Tab(), PageNumber.CURRENT, ...(t.total ? [' / ', PageNumber.TOTAL_PAGES] : [])] })] })] });
+  // conteudo: as seções; a de índice t.cabSecao leva cabeçalho e rodapé, as seguintes herdam (a numeração
+  // continua). Relatório: a 0 é a capa, sem eles, e conta como página 1. t.primeira: cabeçalho próprio da 1ª página.
+  const sections = conteudo.map(({ children, page, ...props }, i) => ({
+    properties: { page: page || pg(t), ...props, ...(t.primeira && i === t.cabSecao && { titlePage: true }) },
+    children,
+    ...(i === t.cabSecao && {
+      headers: { default: cab(t.ref), ...(t.primeira && { first: cab(t.primeira) }) },
+      footers: { default: rodape(), ...(t.primeira && { first: rodape() }) },
+    }),
+  }));
+  const doc = new Document({
+    creator: 'LInA · UFC', title: `LInA · ${t.arq}`, description: 'Modelo Word do Documento A4 (LInA Design System)',
+    fonts: FONTES, hyphenation: { autoHyphenation: true },
+    styles: {
+      default: { document: { run: { font: F.light, size: hp(15), color: C.umbro, language: LANG } } },
+      paragraphStyles: estilosP(t), characterStyles: estilosC,
+    },
+    numbering: { config: [{ reference: 'lista', levels: [{
+      level: 0, format: LevelFormat.BULLET, text: '\u25A1', alignment: AlignmentType.LEFT,
+      style: { paragraph: { indent: { left: px(24), hanging: px(24) } }, run: { font: F.mono, size: hp(15) } },
+    }] }] },
+    sections,
+  });
+  return Packer.toBuffer(doc);
+}
+
 async function main() {
   const a = await ativos();
+  if (process.env.DOC) return doDocumento(a);
   fs.mkdirSync(OUT, { recursive: true });
   for (const t of Object.values(MODELOS)) {
-    const cab = (txt) => new Header({ children: [new Paragraph({ style: 'LINACabecalho', children: [a.logo(54), new TextRun({ children: [new Tab(), txt], style: 'LINAMono' })] })] });
-    const rodape = () => new Footer({ children: [new Paragraph({ style: 'LINARodape', children: [new TextRun({ children: [t.rodape || 'LInA · UFC', new Tab(), PageNumber.CURRENT, ...(t.total ? [' / ', PageNumber.TOTAL_PAGES] : [])] })] })] });
-    // conteudo() devolve as seções; a de índice t.cabSecao leva cabeçalho e rodapé, as seguintes herdam (a numeração
-    // continua). Relatório: a 0 é a capa, sem eles, e conta como página 1. t.primeira: cabeçalho próprio da 1ª página.
-    const sections = t.conteudo(a).map(({ children, page, ...props }, i) => ({
-      properties: { page: page || pg(t), ...props, ...(t.primeira && i === t.cabSecao && { titlePage: true }) },
-      children,
-      ...(i === t.cabSecao && {
-        headers: { default: cab(t.ref), ...(t.primeira && { first: cab(t.primeira) }) },
-        footers: { default: rodape(), ...(t.primeira && { first: rodape() }) },
-      }),
-    }));
-    const doc = new Document({
-      creator: 'LInA · UFC', title: `LInA · ${t.arq}`, description: 'Modelo Word do Documento A4 (LInA Design System)',
-      fonts: FONTES, hyphenation: { autoHyphenation: true },
-      styles: {
-        default: { document: { run: { font: F.light, size: hp(15), color: C.umbro, language: LANG } } },
-        paragraphStyles: estilosP(t), characterStyles: estilosC,
-      },
-      numbering: { config: [{ reference: 'lista', levels: [{
-        level: 0, format: LevelFormat.BULLET, text: '\u25A1', alignment: AlignmentType.LEFT,
-        style: { paragraph: { indent: { left: px(24), hanging: px(24) } }, run: { font: F.mono, size: hp(15) } },
-      }] }] },
-      sections,
-    });
-    const buf = await Packer.toBuffer(doc);
+    const buf = await empacotar(a, t, t.conteudo(a));
     fs.writeFileSync(path.join(OUT, `LINA-${t.arq}-exemplo.docx`), pos(buf, false));
     fs.writeFileSync(path.join(OUT, `LINA-${t.arq}.dotx`), pos(buf, true));
   }
