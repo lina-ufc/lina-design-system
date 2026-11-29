@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5/5 tarefas, revisão final pendente.
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03: 5 tarefas feitas e revisadas; concluído (`11ea936..315b85b`). Plano 04 não escrito.
 
 Índice: [`README.md`](README.md).
 
@@ -15,14 +15,14 @@
 
 ## Resumo
 
-`[██████████]` 100% — 13 de 13 tarefas escritas (planos 01-02).
+`[██████████]` 100% — 18 de 18 tarefas escritas (planos 01-03).
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
-| 03 — conferir-e-versao | `[██████████]` | 5/5 | Tarefas feitas; revisão final pendente |
-| 04 — plugin | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 03 terminar |
+| 03 — conferir-e-versao | `[██████████]` | 5/5 | Completo em 2026-11-29 |
+| 04 — plugin | `[░░░░░░░░░░]` | — | Não escrito; pode ser escrito agora |
 | 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
 
 ## Plano 01 — comando-e-deck
@@ -78,6 +78,15 @@ Verificação rodada:
 - [x] **Tarefa 4** — `plugin.json` e `versao` (`9a07522`)
 - [x] **Tarefa 5** — aviso diário de versão nova (`9404d85`)
 
+Verificação rodada:
+- Suíte `node --test 'ferramentas/test/*.test.mjs'`: 197/197, sem rede real.
+- `make.sh`: `distorcidas: 0`, validate PASSED.
+- `conferir` no exemplo `.pptx`: PNG geradas e olhadas.
+- Revisão final (opus): 2 importantes (aviso perdido quando o subcomando trava o laço; arquivo corrompido com pilha) e 4 menores, corrigidos em `315b85b`; re-revisão limpa.
+- Decisão: aviso consulta depois do subcomando, não junto (até 2 s a mais, uma vez por dia, com rede lenta).
+- Para o plano 04: variável de ambiente de Codex/Antigravity (e `CLAUDECODE`) para `agenteDetectado`; id winget `oschwartz10612.Poppler` e PATH depois da instalação; `rodar` com `shell: true` sem aspas em `.cmd`; teste do caminho wordcraft-cli; testes com programa falso em sh pulam no Windows.
+- Ledger: [`records/03-conferir-e-versao-ledger.md`](records/03-conferir-e-versao-ledger.md).
+
 ## Estado herdado
 
 - Base: `655150d` (main).
@@ -104,3 +113,4 @@ Verificação rodada:
 - 2026-11-29 — plano 03: tarefa 3 feita e revisada; teste sem render corrigido na revisão (`2fdcf32..17a69c7`).
 - 2026-11-29 — plano 03: tarefa 4 feita e revisada (`9a07522`).
 - 2026-11-29 — plano 03: tarefa 5 feita e revisada (`9404d85`).
+- 2026-11-29 — plano 03: revisão final — 2 importantes e 4 menores corrigidos (`315b85b`); re-revisão limpa. Plano 03 completo.
