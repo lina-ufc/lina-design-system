@@ -1,0 +1,51 @@
+// Procura os programas que o plugin usa e diz como instalar o que falta.
+import { spawnSync } from 'node:child_process';
+import { existsSync, statSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
+
+const ehArquivo = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
+
+export function acharPrograma(nome, { path = process.env.PATH ?? '', locais = [] } = {}) {
+  const exts = process.platform === 'win32'
+    ? ['', ...(process.env.PATHEXT ?? '.EXE;.CMD;.BAT;.COM').split(';').filter(Boolean)]
+    : [''];
+  for (const dir of path.split(delimiter).filter(Boolean))
+    for (const ext of exts) {
+      const p = join(dir, nome + ext);
+      if (ehArquivo(p)) return p;
+    }
+  return locais.find(existsSync) ?? null;
+}
+
+export function rodar(cmd, args, opts = {}) {
+  const shell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(cmd);
+  const r = spawnSync(cmd, args, { encoding: 'utf8', shell, ...opts });
+  return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+}
+
+export function acharPython(opts) {
+  for (const [nome, args] of [['python3', []], ['python', []], ['py', ['-3']]]) {
+    const cmd = acharPrograma(nome, opts);
+    if (!cmd) continue;
+    const r = rodar(cmd, [...args, '--version']);
+    if (r.status === 0 && /^Python 3/.test(r.stdout + r.stderr)) return { cmd, args };
+  }
+  return null;
+}
+
+const LOCAIS_SOFFICE = [
+  'C:\\Program Files\\LibreOffice\\program\\soffice.exe',
+  '/Applications/LibreOffice.app/Contents/MacOS/soffice',
+];
+
+export const acharSoffice = (opts = {}) => acharPrograma('soffice', { locais: LOCAIS_SOFFICE, ...opts });
+
+const INSTALACAO = {
+  node: { win32: 'winget install OpenJS.NodeJS.LTS', darwin: 'brew install node', linux: 'sudo apt install nodejs' },
+  python: { win32: 'winget install Python.Python.3.13', darwin: 'brew install python', linux: 'sudo apt install python3' },
+  libreoffice: { win32: 'winget install TheDocumentFoundation.LibreOffice', darwin: 'brew install --cask libreoffice', linux: 'sudo apt install libreoffice' },
+  git: { win32: 'winget install Git.Git', darwin: 'brew install git', linux: 'sudo apt install git' },
+};
+
+export const instalacao = (programa, plataforma = process.platform) =>
+  INSTALACAO[programa][plataforma] ?? INSTALACAO[programa].linux;

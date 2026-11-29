@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// lina-design-system <subcomando> [args]: despacho dos subcomandos do plugin.
+import { acharPrograma, acharPython, acharSoffice, instalacao, rodar } from './_ambiente.mjs';
+import { fail } from './_carregar.mjs';
+
+const AJUDA_AMBIENTE = `lina-design-system ambiente
+
+Confere os programas que o plugin usa (Node, Python 3, LibreOffice, Git; opcionais
+wordcraft-cli e pdftoppm) e mostra o comando de instalação do que falta.
+Sai com 0 se tudo obrigatório existe, 2 se não.
+`;
+
+function ambiente() {
+  const python = acharPython();
+  const versao = (cmd, args) => rodar(cmd, args).stdout.trim().split('\n')[0];
+  const obrigatorios = [
+    ['Node', 'node', process.version],
+    ['Python 3', 'python', python && versao(python.cmd, [...python.args, '--version'])],
+    ['LibreOffice', 'libreoffice', acharSoffice()],
+    ['Git', 'git', acharPrograma('git')],
+  ];
+  const opcionais = [['wordcraft-cli', acharPrograma('wordcraft-cli')], ['pdftoppm', acharPrograma('pdftoppm')]];
+  const faltam = [];
+  for (const [nome, chave, achou] of obrigatorios) {
+    process.stdout.write(`${nome}: ${achou ? `ok (${achou})` : 'falta'}\n`);
+    if (!achou) faltam.push(chave);
+  }
+  for (const [nome, achou] of opcionais) process.stdout.write(`${nome} (opcional): ${achou ? 'ok' : 'falta'}\n`);
+  for (const chave of faltam) process.stdout.write(`Instalar ${chave}: ${instalacao(chave)}\n`);
+  if (process.platform === 'win32' && faltam.length > 1)
+    process.stdout.write(`Tudo de uma vez: ${faltam.map((c) => instalacao(c)).join('; ')}\n`);
+  process.exitCode = faltam.length ? 2 : 0;
+}
+
+// nome → { ajuda, rodar }. Tarefas seguintes acrescentam layouts, iniciar deck e deck.
+const SUBCOMANDOS = {
+  ambiente: { ajuda: AJUDA_AMBIENTE, rodar: ambiente },
+};
+
+const AJUDA = `lina-design-system: ferramentas do plugin LINA Design System.
+
+Roteiro de um deck:
+  1. lina-design-system ambiente        confere os programas
+  2. lina-design-system iniciar deck    cria o arquivo do deck
+  3. edite o arquivo do deck
+  4. lina-design-system deck            gera .pptx, pasta -html e .pdf
+
+Subcomandos:
+${Object.keys(SUBCOMANDOS).map((n) => `  ${n}`).join('\n')}
+
+Cada subcomando aceita --help.
+`;
+
+const [nome, ...resto] = process.argv.slice(2);
+if (!nome || nome === '--help' || nome === '-h') process.stdout.write(AJUDA);
+else if (!SUBCOMANDOS[nome]) fail(`subcomando '${nome}' não existe. Veja lina-design-system --help`);
+else if (resto.includes('--help')) process.stdout.write(SUBCOMANDOS[nome].ajuda);
+else SUBCOMANDOS[nome].rodar(resto);
