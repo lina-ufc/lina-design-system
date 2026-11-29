@@ -74,13 +74,13 @@ Transformar tarefa em meta verificável:
 
 Exemplos:
 - "Mudar cor X" — trocar o token, regerar, renderizar a página e conferir o contraste.
-- "Novo layout" — gerar, `validate.py`, `aspect.py`, renderizar e mostrar o PNG.
+- "Novo layout" — gerar, `validate.py`, `ferramentas/_aspecto.mjs`, renderizar e mostrar o PNG.
 - "Corrigir página do site" — `sistema.py` sem link quebrado; abrir no navegador e no celular.
 
 Critério forte permite seguir sozinho; critério fraco ("fazer funcionar") exige perguntar o tempo todo.
 
 Checagens padrão deste projeto:
-- `aspect.py` deve imprimir `distorcidas: 0` (nunca distorcer imagem).
+- `ferramentas/_aspecto.mjs` deve imprimir `distorcidas: 0` (nunca distorcer imagem).
 - `templates/apresentacao/potx/vendor/office/validate.py` passa.
 - Renderizar páginas (`pdftoppm`) e olhar antes de dizer que está pronto.
 

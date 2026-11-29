@@ -37,7 +37,7 @@ Regras:
 - Apresentação sem divisão em seções: sem slides de abertura de seção e sem rótulo (mini-título) nos slides; deixe o espaço do rótulo vazio.
 - Rodapé: só o título abreviado do trabalho.
 - Fundo dos slides de conteúdo: branco. Capa, abertura de seção e encerramento usam ferro com a trama.
-- Imagens nunca são distorcidas. O `sizing: 'cover'` do pptxgenjs estica a imagem se `w`/`h` não tiverem a proporção dela; recorte antes (sharp) ou passe a proporção real. `make.sh` roda `potx/aspect.py`, que falha se alguma imagem do .pptx estiver deformada.
+- Imagens nunca são distorcidas. O `sizing: 'cover'` do pptxgenjs estica a imagem se `w`/`h` não tiverem a proporção dela; recorte antes (sharp) ou passe a proporção real. `make.sh` roda `ferramentas/_aspecto.mjs`, que falha se alguma imagem do .pptx estiver deformada.
 - Trama: célula de 12 desenhada a 1324 px de largura (a escala do deck HTML visto em tela de notebook), exportada em PNG para o .pptx.
 - No deck HTML a trama é animada: `html.js` põe o componente `<lina-dither-field>` (`assets/lina-dither-field.js`, com `lina-geometry.js`) por cima do PNG nas capas, seções e encerramentos, com a mesma receita de `potx/render.html` e `design-width="1324"` para manter a escala. O PNG fica como reserva; com movimento reduzido no sistema, o campo fica parado.
 
