@@ -4,7 +4,8 @@ import { acharPrograma, acharPython, acharSoffice, instalacao, instalacaoJunta, 
 import { fail } from './_carregar.mjs';
 import { copyFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { catalogoLayouts } from './_deck.mjs';
+import { parseArgs } from 'node:util';
+import { catalogoLayouts, gerarDeck } from './_deck.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
 
@@ -67,11 +68,28 @@ function iniciar([tipo, nome = 'apresentacao']) {
   process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system deck ${destino}\n`);
 }
 
-// nome → { ajuda, rodar }. Tarefas seguintes acrescentam deck.
+const AJUDA_DECK = `lina-design-system deck <arquivo> [--rodape TEXTO] [--saida PASTA]
+
+Gera <nome>.pptx, <nome>-html/ (abre offline) e <nome>.pdf a partir do arquivo do deck,
+na pasta atual ou em --saida. Imagem distorcida faz o comando falhar.
+Precisa de Python 3 e LibreOffice (veja: lina-design-system ambiente).
+`;
+
+async function deck(args) {
+  let v;
+  try { v = parseArgs({ args, allowPositionals: true, options: { rodape: { type: 'string' }, saida: { type: 'string', default: '.' } } }); }
+  catch (e) { fail(`${e.message.replace(/\. To specify.*/, '')}. Veja: lina-design-system deck --help`); }
+  if (v.positionals.length !== 1) fail('use: lina-design-system deck <arquivo> [--rodape TEXTO] [--saida PASTA]');
+  const r = await gerarDeck({ arquivo: v.positionals[0], saida: v.values.saida, rodape: v.values.rodape });
+  process.stdout.write(`${r.pptx}\n${r.html}\n${r.pdf}\n`);
+}
+
+// nome → { ajuda, rodar }.
 const SUBCOMANDOS = {
   ambiente: { ajuda: AJUDA_AMBIENTE, rodar: ambiente },
   layouts: { ajuda: AJUDA_LAYOUTS, rodar: layouts },
   iniciar: { ajuda: AJUDA_INICIAR, rodar: iniciar },
+  deck: { ajuda: AJUDA_DECK, rodar: deck },
 };
 
 const AJUDA = `lina-design-system: ferramentas do plugin LINA Design System.
@@ -92,4 +110,4 @@ const [nome, ...resto] = process.argv.slice(2);
 if (!nome || nome === '--help' || nome === '-h') process.stdout.write(AJUDA);
 else if (!Object.hasOwn(SUBCOMANDOS, nome)) fail(`subcomando '${nome}' não existe. Veja lina-design-system --help`);
 else if (resto.includes('--help')) process.stdout.write(SUBCOMANDOS[nome].ajuda);
-else SUBCOMANDOS[nome].rodar(resto);
+else await SUBCOMANDOS[nome].rodar(resto);

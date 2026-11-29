@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { acharPython, acharSoffice } from '../_ambiente.mjs';
+import { distorcidas } from '../_aspecto.mjs';
+
+const JSZip = createRequire(new URL('../../templates/apresentacao/potx/package.json', import.meta.url))('jszip');
+const bin = fileURLToPath(new URL('../lina-design-system.mjs', import.meta.url));
+const raiz = fileURLToPath(new URL('../../', import.meta.url));
+const skip = !acharSoffice() || !acharPython() ? 'sem LibreOffice ou Python 3' : false;
+const TEMPO = { timeout: 600000 };
+
+const novaPasta = () => mkdtempSync(join(tmpdir(), 'lina-pasta com espaço ç-'));
+const roda = (cwd, args, env = process.env) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', cwd, env });
+const iniciar = (dir, nome = 'aula') => {
+  const r = roda(dir, ['iniciar', 'deck', nome]);
+  assert.equal(r.status, 0, r.stderr);
+  return join(dir, `${nome}.deck.js`);
+};
+
+test('deck mínimo gera três saídas', { skip, ...TEMPO }, async () => {
+  const dir = novaPasta();
+  try {
+    iniciar(dir);
+    const r = roda(dir, ['deck', 'aula.deck.js']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /aula\.pptx/);
+    assert.match(r.stdout, /aula\.pdf/);
+    assert.match(r.stdout, /aula-html/);
+    const z = await JSZip.loadAsync(readFileSync(join(dir, 'aula.pptx')));
+    assert.equal(Object.keys(z.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).length, 6);
+    assert.equal(readFileSync(join(dir, 'aula.pdf')).subarray(0, 4).toString(), '%PDF');
+    assert.ok(existsSync(join(dir, 'aula-html', 'aula.html')));
+    for (const f of ['deck-stage.js', 'support.js', 'fonts.css', 'apresentador.js', 'transicao.js', 'lina-geometry.js',
+      'lina-dither-field.js', 'vendor/react.production.min.js', 'fonts/Outfit-Light.ttf', 'fonts/OFL.txt'])
+      assert.ok(existsSync(join(dir, 'aula-html', f)), f);
+    assert.deepEqual(await distorcidas(join(dir, 'aula.pptx')), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('imagem relativa ao deck', { skip, ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    const arq = iniciar(dir);
+    copyFileSync(join(raiz, 'assets/logos-institutions/funcap/funcap-horizontal-cor.png'), join(dir, 'foto.png'));
+    const src = readFileSync(arq, 'utf8');
+    assert.ok(src.includes("A('gen/provisoria.png')"));
+    writeFileSync(arq, src.replace("A('gen/provisoria.png')", "'foto.png'"));
+    const r = roda(dir, ['deck', 'aula.deck.js']);
+    assert.equal(r.status, 0, r.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('layout inexistente', { skip, ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    writeFileSync(join(dir, 'ruim.deck.js'), "module.exports = ({ s }) => { s('9.9 Nada', {}); };\n");
+    const r = roda(dir, ['deck', 'ruim.deck.js']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /não existe/);
+    assert.match(r.stderr, /lina-design-system layouts/);
+    assert.doesNotMatch(r.stderr, /at /);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('gerar de novo limpa o HTML', { skip, ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    iniciar(dir);
+    assert.equal(roda(dir, ['deck', 'aula.deck.js']).status, 0);
+    writeFileSync(join(dir, 'aula-html', 'velho.png'), 'x');
+    const r = roda(dir, ['deck', 'aula.deck.js']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(!existsSync(join(dir, 'aula-html', 'velho.png')));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('sem pdftoppm', { skip: skip || (process.platform === 'win32' && 'Windows'), ...TEMPO }, () => {
+  const dir = novaPasta();
+  try {
+    iniciar(dir);
+    // PATH só com atalhos para node, Python e soffice: dir próprio, sem pdftoppm.
+    const bins = join(dir, 'bins');
+    mkdirSync(bins);
+    const py = acharPython().cmd;
+    for (const [nome, alvo] of [['node', process.execPath], ['python3', py], ['soffice', acharSoffice()]])
+      symlinkSync(alvo, join(bins, nome));
+    const r = roda(dir, ['deck', 'aula.deck.js'], { ...process.env, PATH: bins });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /Sem pdftoppm/);
+    assert.ok(existsSync(join(dir, 'aula-html', 'aula.html')));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('dois decks ao mesmo tempo', { skip, ...TEMPO }, async () => {
+  const a = novaPasta(), b = novaPasta();
+  try {
+    iniciar(a); iniciar(b);
+    const codigo = (cwd) => new Promise((ok) => spawn(process.execPath, [bin, 'deck', 'aula.deck.js'], { cwd, stdio: 'ignore' }).on('close', ok));
+    assert.deepEqual(await Promise.all([codigo(a), codigo(b)]), [0, 0]);
+    assert.ok(existsSync(join(a, 'aula.pdf')) && existsSync(join(b, 'aula.pdf')));
+  } finally { rmSync(a, { recursive: true, force: true }); rmSync(b, { recursive: true, force: true }); }
+});

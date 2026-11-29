@@ -1,12 +1,15 @@
 // Ponte entre o plugin e o gerador de apresentação (templates/apresentacao/potx).
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { acharPrograma, rodar } from './_ambiente.mjs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { acharPrograma, acharPython, acharSoffice, instalacao, rodar } from './_ambiente.mjs';
+import { distorcidas } from './_aspecto.mjs';
 import { fail } from './_carregar.mjs';
 
 const GERADOR = fileURLToPath(new URL('../templates/apresentacao/potx/', import.meta.url));
+const TEMPLATE = join(GERADOR, '..');
+const ASSETS = fileURLToPath(new URL('../assets/', import.meta.url));
 
 // Instala as dependências do gerador (npm ci) se faltar node_modules.
 export function garantirDependencias() {
@@ -28,4 +31,79 @@ export function catalogoLayouts() {
     if (r.status !== 0) fail(`não consegui ler os layouts do gerador:\n${r.stderr || r.stdout}`);
     return JSON.parse(readFileSync(arq, 'utf8'));
   } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Gera <nome>.pptx, <nome>.pdf e <nome>-html/ em `saida` a partir do módulo de deck `arquivo`.
+export async function gerarDeck({ arquivo, saida, rodape }) {
+  const deck = resolve(arquivo);
+  if (!existsSync(deck)) fail(`${arquivo} não existe. Crie um com: lina-design-system iniciar deck`);
+  const nome = basename(deck).replace(/(\.deck)?\.js$/, '');
+  const python = acharPython(), soffice = acharSoffice();
+  if (!python) fail(`Python 3 não encontrado. Instale: ${instalacao('python')}`);
+  if (!soffice) fail(`LibreOffice não encontrado (gera o PDF). Instale: ${instalacao('libreoffice')}`);
+  garantirDependencias();
+
+  const out = mkdtempSync(join(tmpdir(), 'lina-deck-'));
+  const falha = (msg) => { rmSync(out, { recursive: true, force: true }); fail(msg); };
+  // Python no Windows lê arquivo em cp1252 se não houver UTF-8 forçado.
+  const env = { ...process.env, PYTHONUTF8: '1', OUT: out, DECK: deck };
+  const py = (script, args, e = env) => rodar(python.cmd, [...python.args, script, ...args], { cwd: GERADOR, env: e });
+  const pptx = join(out, 'LINA-Apresentacao.pptx');
+
+  let r = rodar(process.execPath, [join(GERADOR, 'build.js')], { cwd: dirname(deck), env });
+  if (r.status !== 0) {
+    const msg = r.stderr.match(/^Error: (.*)$/m)?.[1];
+    if (msg && /não existe|não é espaço de/.test(msg)) falha(`${msg}\nVeja os layouts com: lina-design-system layouts`);
+    falha(`o gerador falhou:\n${r.stderr || r.stdout}`);
+  }
+  r = rodar(process.execPath, [join(GERADOR, 'vendor/apply_theme.js'), pptx, 'theme.json'],
+    { cwd: GERADOR, env: { ...env, NODE_PATH: join(GERADOR, 'node_modules') } });
+  if (r.status !== 0) falha(`apply_theme falhou:\n${r.stderr || r.stdout}`);
+  r = py('post.py', [pptx], { ...env, LINA_FONTS: join(ASSETS, 'fonts'), ...(rodape && { FOOT: rodape }) });
+  if (r.status !== 0) falha(`post.py falhou:\n${r.stderr || r.stdout}`);
+
+  const ruins = await distorcidas(pptx);
+  process.stdout.write(`distorcidas: ${ruins.length}\n`);
+  if (ruins.length)
+    falha(`imagem distorcida (proporção do quadro diferente da imagem):\n${ruins.map((d) => `  ${d.parte} ${d.imagem}`).join('\n')}\nUse a imagem na proporção do espaço ou deixe o layout recortá-la.`);
+
+  // Perfil próprio do LibreOffice: dois decks ao mesmo tempo não disputam o perfil padrão.
+  const perfil = pathToFileURL(join(out, 'perfil')).href;
+  r = rodar(soffice, ['--headless', `-env:UserInstallation=${perfil}`, '--convert-to', 'pdf', '--outdir', out, pptx]);
+  const pdf = join(out, 'LINA-Apresentacao.pdf');
+  if (r.status !== 0 || !existsSync(pdf)) falha(`LibreOffice não gerou o PDF:\n${r.stderr || r.stdout}`);
+
+  // Pasta HTML: mesma lista de make.sh e downloads/empacotar.py.
+  const html = join(out, `${nome}-html`);
+  mkdirSync(join(html, 'img'), { recursive: true });
+  mkdirSync(join(html, 'vendor'));
+  mkdirSync(join(html, 'fonts'));
+  const dc = join(html, `${nome}.html`);
+  copyFileSync(join(out, 'html', 'Apresentacao.dc.html'), dc);
+  const usadas = new Set([...readFileSync(dc, 'utf8').matchAll(/img\/[^"')\s]+/g)].map((m) => m[0]));
+  for (const i of usadas) copyFileSync(join(out, 'html', i), join(html, i));
+  for (const f of ['deck-stage.js', 'support.js']) copyFileSync(join(TEMPLATE, f), join(html, f));
+  for (const f of ['react.production.min.js', 'react-dom.production.min.js']) copyFileSync(join(TEMPLATE, 'vendor', f), join(html, 'vendor', f));
+  for (const f of ['fonts.css', 'apresentador.js', 'transicao.js']) copyFileSync(join(GERADOR, f), join(html, f));
+  for (const f of ['lina-geometry.js', 'lina-dither-field.js']) copyFileSync(join(ASSETS, f), join(html, f));
+  for (const f of ['Outfit-Light.ttf', 'Outfit-Medium.ttf', 'Outfit-ExtraBold.ttf', 'JetBrainsMono-Regular.ttf', 'STIXTwoMath.otf',
+    'OFL.txt', 'OFL-JetBrainsMono.txt', 'OFL-STIXTwoMath.txt']) copyFileSync(join(ASSETS, 'fonts', f), join(html, 'fonts', f));
+  r = py('embed-deck-stage.py', [dc, join(html, 'deck-stage.js')]);
+  if (r.status !== 0) falha(`embed-deck-stage falhou:\n${r.stderr || r.stdout}`);
+  const pdftoppm = acharPrograma('pdftoppm');
+  if (pdftoppm) {
+    mkdirSync(join(html, 'img', 'miniaturas'));
+    r = rodar(pdftoppm, ['-jpeg', '-scale-to', '960', pdf, join(html, 'img', 'miniaturas', 's')]);
+    if (r.status !== 0) falha(`pdftoppm falhou:\n${r.stderr}`);
+  } else process.stderr.write('Sem pdftoppm: deck HTML sem miniaturas no modo apresentador.\n');
+
+  const dest = resolve(saida);
+  mkdirSync(dest, { recursive: true });
+  const res = { pptx: join(dest, `${nome}.pptx`), html: join(dest, `${nome}-html`), pdf: join(dest, `${nome}.pdf`) };
+  copyFileSync(pptx, res.pptx);
+  copyFileSync(pdf, res.pdf);
+  rmSync(res.html, { recursive: true, force: true });
+  cpSync(html, res.html, { recursive: true });
+  rmSync(out, { recursive: true, force: true });
+  return res;
 }
