@@ -45,6 +45,7 @@ const INSTALACAO = {
   node: { win32: 'winget install OpenJS.NodeJS.LTS', darwin: 'brew install node', linux: 'sudo apt install nodejs' },
   python: { win32: 'winget install Python.Python.3.13', darwin: 'brew install python', linux: 'sudo apt install python3' },
   libreoffice: { win32: 'winget install TheDocumentFoundation.LibreOffice', darwin: 'brew install --cask libreoffice', linux: 'sudo apt install libreoffice' },
+  poppler: { win32: 'winget install oschwartz10612.Poppler', darwin: 'brew install poppler', linux: 'sudo apt install poppler-utils' },
   git: { win32: 'winget install Git.Git', darwin: 'brew install git', linux: 'sudo apt install git' },
 };
 

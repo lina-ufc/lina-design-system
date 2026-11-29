@@ -29,6 +29,16 @@ export function garantirDependencias(gerador = GERADOR) {
 // Windows pode segurar a pasta por instantes (antivírus, indexador): tenta de novo e, se falhar, deixa para o SO.
 export const limpar = (dir) => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch {} };
 
+// Converte `arquivo` (pptx, docx) em PDF dentro de `pasta` pelo LibreOffice; devolve o caminho do PDF.
+// Perfil próprio: duas conversões ao mesmo tempo não disputam o perfil padrão.
+export function pdfPeloLibreOffice(soffice, arquivo, pasta) {
+  const perfil = pathToFileURL(join(pasta, 'perfil')).href;
+  const r = rodar(soffice, ['--headless', `-env:UserInstallation=${perfil}`, '--convert-to', 'pdf', '--outdir', pasta, arquivo]);
+  const pdf = join(pasta, `${basename(arquivo).replace(/\.\w+$/, '')}.pdf`);
+  if (r.status !== 0 || !existsSync(pdf)) throw new Error(`LibreOffice não gerou o PDF:\n${r.stderr || r.stdout}`);
+  return pdf;
+}
+
 // Catálogo do gerador: { layouts: [{ nome, faixa?, unidade?, padrao?, espacos }], componentes: string[] }. Modo catálogo do build.js; não gera ativos.
 export function catalogo() {
   garantirDependencias();
@@ -77,11 +87,8 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
   if (ruins.length)
     falha(`imagem distorcida (proporção do quadro diferente da imagem):\n${ruins.map((d) => `  ${d.parte} ${d.imagem}`).join('\n')}\nUse a imagem na proporção do espaço ou deixe o layout recortá-la.`);
 
-  // Perfil próprio do LibreOffice: dois decks ao mesmo tempo não disputam o perfil padrão.
-  const perfil = pathToFileURL(join(out, 'perfil')).href;
-  r = rodar(soffice, ['--headless', `-env:UserInstallation=${perfil}`, '--convert-to', 'pdf', '--outdir', out, pptx]);
-  const pdf = join(out, 'LINA-Apresentacao.pdf');
-  if (r.status !== 0 || !existsSync(pdf)) falha(`LibreOffice não gerou o PDF:\n${r.stderr || r.stdout}`);
+  let pdf;
+  try { pdf = pdfPeloLibreOffice(soffice, pptx, out); } catch (e) { falha(e.message); }
 
   // Pasta HTML: mesma lista de make.sh e downloads/empacotar.py.
   const html = join(out, `${nome}-html`);

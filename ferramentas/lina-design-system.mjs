@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import { catalogoLayouts, gerarDeck } from './_deck.mjs';
 import { listarComponentes } from './_componentes.mjs';
 import { gerarDocumento } from './_documento.mjs';
+import { conferir } from './_conferir.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
 
@@ -146,6 +147,24 @@ async function documento(args) {
   process.stdout.write(`${r.docx}\n${r.pdf}\n`);
 }
 
+const AJUDA_CONFERIR = `lina-design-system conferir <arquivo> [--saida PASTA]
+
+Confere um .pptx, .docx ou .pdf: avisa de imagem distorcida (.pptx e .docx) e grava uma PNG
+por página (50 dpi) numa pasta temporária ou em --saida; os caminhos saem um por linha.
+Sai com 1 se achar problema. Páginas precisam de pdftoppm (veja: lina-design-system ambiente).
+`;
+
+async function conferirCmd(args) {
+  let v;
+  try { v = parseArgs({ args, allowPositionals: true, options: { saida: { type: 'string' } } }); }
+  catch (e) { fail(`${e.message.replace(/\. To specify.*/, '')}. Veja: lina-design-system conferir --help`); }
+  if (v.positionals.length !== 1) fail('use: lina-design-system conferir <arquivo> [--saida PASTA]');
+  const r = await conferir(v.positionals[0], { saida: v.values.saida });
+  const linhas = [...r.problemas.map((p) => `Problema: ${p}`), ...(r.aviso ? [r.aviso] : []), ...r.paginas];
+  if (linhas.length) process.stdout.write(`${linhas.join('\n')}\n`);
+  process.exitCode = r.problemas.length ? 1 : 0;
+}
+
 // cores, textura, imagem: repassam os argumentos à ferramenta (mesma pasta atual, mesmo código de saída).
 const ferramenta = (arq) => fileURLToPath(new URL(`./${arq}`, import.meta.url));
 // A ajuda é a linha "// Uso:" do topo da ferramenta, lida do arquivo, com o nome do comando no lugar do node.
@@ -162,6 +181,7 @@ const SUBCOMANDOS = {
   iniciar: { ajuda: AJUDA_INICIAR, rodar: iniciar },
   deck: { ajuda: AJUDA_DECK, rodar: deck },
   documento: { ajuda: AJUDA_DOCUMENTO, rodar: documento },
+  conferir: { ajuda: AJUDA_CONFERIR, rodar: conferirCmd },
   cores: { ajuda: 'lina-design-system cores\n\nLista as cores da paleta LINA (nomes aceitos em --colors e --tones).\n', rodar: repassar('textura.mjs', ['--list-colors']) },
   textura: { ajuda: usoDe('textura.mjs'), rodar: repassar('textura.mjs') },
   imagem: { ajuda: usoDe('imagem.mjs'), rodar: repassar('imagem.mjs') },
