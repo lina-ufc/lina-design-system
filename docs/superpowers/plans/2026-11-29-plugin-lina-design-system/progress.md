@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03 escrito (5 tarefas), não executado.
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03 em execução (1/5).
 
 Índice: [`README.md`](README.md).
 
@@ -21,7 +21,7 @@
 | --- | --- | --- | --- |
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
-| 03 — conferir-e-versao | `[░░░░░░░░░░]` | 0/5 | Escrito em 2026-11-29; não iniciado |
+| 03 — conferir-e-versao | `[██░░░░░░░░]` | 1/5 | Em execução |
 | 04 — plugin | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 03 terminar |
 | 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
 
@@ -68,6 +68,16 @@ Verificação rodada:
 - Pendências menores: webp/tiff com rotação EXIF declarado png (`build.js:652`); LibreOffice ignora `keepNext` no equilíbrio de colunas (Word respeita).
 - Ledger: [`records/02-documento-ledger.md`](records/02-documento-ledger.md).
 
+## Plano 03 — conferir-e-versao
+
+`[██░░░░░░░░]` 20% — 1 de 5 tarefas.
+
+- [x] **Tarefa 1** — `cores`, `textura` e `imagem` pelo comando (`11ea936`)
+- [ ] **Tarefa 2** — distorção em `.docx`
+- [ ] **Tarefa 3** — `conferir`
+- [ ] **Tarefa 4** — `plugin.json` e `versao`
+- [ ] **Tarefa 5** — aviso diário de versão nova
+
 ## Estado herdado
 
 - Base: `655150d` (main).
@@ -89,3 +99,4 @@ Verificação rodada:
 - 2026-11-29 — plano 02: tarefas 1-6 feitas e revisadas (`b4472ca..743d21e`).
 - 2026-11-29 — plano 02: revisão final — 5 importantes corrigidos (`f152daa`); Relatório do aluno em 2 colunas (`910974d`). Plano 02 completo.
 - 2026-11-29 — plano 03 escrito: [`03-conferir-e-versao.md`](03-conferir-e-versao.md) (5 tarefas).
+- 2026-11-29 — plano 03: tarefa 1 feita e revisada (`11ea936`).
