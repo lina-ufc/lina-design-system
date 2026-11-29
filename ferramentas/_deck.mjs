@@ -66,7 +66,8 @@ export async function gerarDeck({ arquivo, saida, rodape }) {
   const out = mkdtempSync(join(tmpdir(), 'lina-deck-'));
   const falha = (msg) => { limpar(out); fail(msg); };
   // Python no Windows lê arquivo em cp1252 se não houver UTF-8 forçado.
-  const env = { ...process.env, PYTHONUTF8: '1', OUT: out, DECK: deck, ...(rodape && { FOOT: rodape }) };
+  // GEN dentro de `out`: ativos gerados (ícones, provisórias) não vão para o plugin, que pode ser só leitura.
+  const env = { ...process.env, PYTHONUTF8: '1', OUT: out, GEN: join(out, 'gen'), DECK: deck, ...(rodape && { FOOT: rodape }) };
   const py = (script, args, e = env) => rodar(python.cmd, [...python.args, script, ...args], { cwd: GERADOR, env: e });
   const pptx = join(out, 'LINA-Apresentacao.pptx');
 

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 process.env.LINA_SEM_AVISO = '1'; // nenhum teste consulta a rede nem grava o controle real
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -41,6 +41,28 @@ test('deck mínimo gera três saídas', { skip, ...TEMPO }, async () => {
       'lina-dither-field.js', 'vendor/react.production.min.js', 'fonts/Outfit-Light.ttf', 'fonts/OFL.txt'])
       assert.ok(existsSync(join(dir, 'aula-html', f)), f);
     assert.deepEqual(await distorcidas(join(dir, 'aula.pptx')), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Foto de uma pasta (arquivos e subpastas com mtime e tamanho), sem node_modules.
+const foto = (dir, rel = '') => !existsSync(dir) ? ['(ausente)'] : readdirSync(dir).filter((n) => n !== 'node_modules').sort().flatMap((n) => {
+  const p = join(dir, n), s = statSync(p);
+  return [`${rel}${n} ${s.mtimeMs} ${s.isDirectory() ? 'dir' : s.size}`, ...(s.isDirectory() ? foto(p, `${rel}${n}/`) : [])];
+});
+
+test('deck e documento não gravam no plugin (só node_modules)', { skip, ...TEMPO }, () => {
+  const pastas = ['templates/apresentacao/potx', 'templates/documento-a4/word'].map((p) => join(raiz, p));
+  const dir = novaPasta();
+  try {
+    // Dependências antes da foto: a primeira execução grava node_modules (fora da comparação).
+    iniciar(dir);
+    assert.equal(roda(dir, ['iniciar', 'documento', 'rel', '--modelo', 'relatorio']).status, 0);
+    for (const a of [['deck', 'aula.deck.js'], ['documento', 'rel.documento.js']]) {
+      const antes = pastas.map((p) => foto(p));
+      const r = roda(dir, a);
+      assert.equal(r.status, 0, r.stderr);
+      assert.deepEqual(pastas.map((p) => foto(p)), antes, `${a[0]} gravou dentro do plugin`);
+    }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

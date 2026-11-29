@@ -7,6 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const A = (f) => path.join(__dirname, f);
 const OUT = process.env.OUT ? path.resolve(process.env.OUT) : A('out'); // pasta de saída; nada relativo ao cwd
+const GEN = process.env.GEN ? path.resolve(process.env.GEN) : A('gen'); // ativos gerados (PNG); GEN fora do plugin quando só leitura
+const GP = (f) => path.join(GEN, f);
 const { resolve, pad, contido } = require('./param.js');
 
 const X = (px) => px / 144;   // px para polegadas
@@ -37,12 +39,12 @@ const TRAT = [ // [rótulo, peso, ladrilho, traço, plano do duotone]
   [['Claro', 'regular', C.damasco, C.ferro], ['Simples', 'regular', null, C.ferro]],
   [['Quente', 'duotone', C.creme, C.ferro, C.damasco], ['Terra', 'duotone', C.creme, C.umbro, C.areia], ['Frio', 'duotone', C.creme, C.turquesaFundo, C.turquesa], ['Painel', 'duotone', C.damasco, C.ferro, C.creme]],
   [['Capa', 'duotone', C.ferro, C.creme, C.ferroFundo], ['Dado', 'duotone', C.turquesa, '14322E', C.creme], ['Noturno', 'duotone', C.umbro, C.areia, C.ferroFundo]]];
-const bibPng = (t, n) => A(`gen/bib-${t[0].toLowerCase()}-${n}.png`);
+const bibPng = (t, n) => GP(`bib-${t[0].toLowerCase()}-${n}.png`);
 const ICONS = ['atom','building-2','landmark','sprout','scan-line','map','ruler','layers','database','cpu','users','camera','drafting-compass','box','radar','chart-line','bell','monitor','library','bot','scan-search','glasses'];
 async function assets() {
-  fs.mkdirSync(A('gen'), { recursive: true });
+  fs.mkdirSync(GEN, { recursive: true });
   for (const n of ICONS) for (const [tag, color] of [['ferro', '#' + C.ferro], ['creme', '#' + C.creme]]) {
-    const out = A(`gen/${n}-${tag}.png`);
+    const out = GP(`${n}-${tag}.png`);
     if (fs.existsSync(out)) continue;
     const svg = fs.readFileSync(path.join(PH, `${PH_NOME[n] || n}.svg`), 'utf8').replace(/currentColor/g, color);
     await sharp(Buffer.from(svg), { density: 1200 }).resize(256, 256).png().toFile(out);
@@ -58,12 +60,12 @@ async function assets() {
   }
   // Imagem provisória: nata com hachura de fio forte (como o espaço vazio do deck HTML).
   const hatch = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="28" stroke="#${C.fioForte}" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#${C.nata}"/><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
-  await sharp(Buffer.from(hatch(1600, 1000))).png().toFile(A('gen/provisoria.png'));
-  for (const r of [150, 133, 75, 100]) await sharp(Buffer.from(hatch(1200, Math.round(120000 / r)))).png().toFile(A(`gen/prov-${r}.png`)); // proporção r/100 (largura/altura)
+  await sharp(Buffer.from(hatch(1600, 1000))).png().toFile(GP('provisoria.png'));
+  for (const r of [150, 133, 75, 100]) await sharp(Buffer.from(hatch(1200, Math.round(120000 / r)))).png().toFile(GP(`prov-${r}.png`)); // proporção r/100 (largura/altura)
   // Seta ferro do 5.3 · antes e depois (traço de 14 px, pontas redondas), desenhada aqui para o .pptx e o HTML saírem iguais.
-  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160"><g fill="none" stroke="#${C.ferro}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M16 80H224M156 24L224 80L156 136"/></g></svg>`)).png().toFile(A('gen/seta-ferro.png'));
+  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160"><g fill="none" stroke="#${C.ferro}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M16 80H224M156 24L224 80L156 136"/></g></svg>`)).png().toFile(GP('seta-ferro.png'));
   // Espaço de logo de parceiro (3:1): retângulo creme vazado, como o da capa.
-  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="837" height="279"><rect x="3" y="3" width="831" height="273" fill="none" stroke="#${C.creme}" stroke-width="6" stroke-dasharray="24 14"/><text x="418.5" y="150" text-anchor="middle" font-family="JetBrains Mono" font-size="54" fill="#${C.creme}">Logo parceiro</text></svg>`)).png().toFile(A('gen/logo-parceiro.png'));
+  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="837" height="279"><rect x="3" y="3" width="831" height="273" fill="none" stroke="#${C.creme}" stroke-width="6" stroke-dasharray="24 14"/><text x="418.5" y="150" text-anchor="middle" font-family="JetBrains Mono" font-size="54" fill="#${C.creme}">Logo parceiro</text></svg>`)).png().toFile(GP('logo-parceiro.png'));
 }
 
 // ---------- peças de layout ----------
@@ -128,7 +130,7 @@ const comp = {
     { align: 'center', valign: 'middle', fontFace: F.mono, fontSize: P(s * 0.4), color: C.creme }, pad(i)),
   // Ícone ferro sobre damasco; creme sobre ferro, turquesa fundo ou umbro. Só ícones de ICONS (PNG em gen/).
   tileIcone(sl, x, y, s, icone, cor = C.damasco) {
-    const f = A(`gen/${icone}-${[C.ferro, C.turquesaFundo, C.umbro].includes(cor) ? 'creme' : 'ferro'}.png`);
+    const f = GP(`${icone}-${[C.ferro, C.turquesaFundo, C.umbro].includes(cor) ? 'creme' : 'ferro'}.png`);
     if (!fs.existsSync(f)) throw new Error(`tileIcone: ícone '${icone}' sem PNG; use um de ICONS`);
     forma(sl, 'roundRect', [x, y, s, s], cor, s / 4);
     sl.addImage({ path: f, x: X(x + s * 0.22), y: X(y + s * 0.22), w: X(s * 0.56), h: X(s * 0.56) });
@@ -488,7 +490,7 @@ function defineLayouts() {
     ...[0, 7].flatMap((c, i) => [ rule(col(c)[0], CT + 40, col(0, 5)[1], C.ferro, 3),
       ph(`Número ${i + 1}`, 'body', [col(c)[0], CT + 70, col(0, 5)[1], 170], { fontFace: F.bold, fontSize: P(140), color: C.ferro, valign: 'bottom', lineSpacingMultiple: 0.9 }, '00'),
       ph(`Rótulo ${i + 1}`, 'body', [col(c)[0], CT + 270, col(0, 5)[1], 50], S.sub, i ? 'Depois' : 'Antes') ]),
-    { image: { path: A('gen/seta-ferro.png'), x: X(W / 2 - 60), y: X(CT + 130), w: X(120), h: X(80) } },
+    { image: { path: GP('seta-ferro.png'), x: X(W / 2 - 60), y: X(CT + 130), w: X(120), h: X(80) } },
     ph('Nota', 'body', [M, CT + 336, col(0, 8)[1], CB - CT - 336], { ...S.body, fontSize: P(24) }, 'Recorte, unidade, fonte.') ]);
 
   layout('5.4 Comparação', [ ...header(),
@@ -539,25 +541,25 @@ function defineLayouts() {
 
 // ---------- slides de exemplo ----------
 async function examples() {
-  const IMG = A('gen/provisoria.png');
-  const icon = (n, tag) => A(`gen/${n}-${tag}.png`);
+  const IMG = GP('provisoria.png');
+  const icon = (n, tag) => GP(`${n}-${tag}.png`);
   // s() só registra: os layouts usados são definidos depois (flushLayouts) e os slides criados em criaSlides.
   // fill.notas: notas do apresentador (\n separa parágrafos); sai do fill antes da checagem de espaços.
   const s = (m, { notas, ...fill } = {}, extra) => {
     const r = !ALIAS[m] && PEND.some((x) => x[0] === m) ? { base: m, name: m, fill } : resolve(m, fill, FAM, ALIAS);
     SLIDES.push({ ...r, notas, extra });
   };
-  const PROV = (r) => ({ img: A(`gen/prov-${r}.png`), alt: 'Imagem provisória' }); // provisória na proporção r/100 (largura/altura)
+  const PROV = (r) => ({ img: GP(`prov-${r}.png`), alt: 'Imagem provisória' }); // provisória na proporção r/100 (largura/altura)
   const ic = (n, tag, box = [0, 0, 0, 0]) => ({ img: icon(n, tag), box: { x: X(box[0]), y: X(box[1]), w: X(box[2]), h: X(box[3]) } });
   // Decks antigos (lib.js do Vision) contam e anotam `pres.slides`; os slides só nascem depois do deck, então devolve registros que guardam a nota.
   const presDeck = new Proxy(pres, { get: (t, k) => k === 'slides' ? SLIDES.map((r) => ({ addNotes: (x) => { r.notas = x; } })) : typeof t[k] === 'function' ? t[k].bind(t) : t[k] });
   // Outro deck com os mesmos layouts: DECK=arquivo.js node build.js (o módulo recebe as peças e monta os slides).
-  if (process.env.DECK) return require(path.resolve(process.env.DECK))({ pres: presDeck, s, ic, icon, A, C, F, P, X, col, row, CT, CB, TY, M, W, G, FW, FOOT_Y, sharp, FAM, pad, comp, opcoes });
+  if (process.env.DECK) return require(path.resolve(process.env.DECK))({ pres: presDeck, s, ic, icon, A: (f) => (/^gen\//.test(f) ? GP(f.slice(4)) : A(f)), C, F, P, X, col, row, CT, CB, TY, M, W, G, FW, FOOT_Y, sharp, FAM, pad, comp, opcoes });
 
   opcoes.transicoes = true; // o deck de exemplo mostra as transições
   const EV = 'Seminário de pesquisa · 15 · 10 · 2026', TT = 'Título do trabalho em até três linhas, com subtítulo após dois-pontos';
   const AUTORES = ['Ana Beatriz Lima', 'Carlos Eduardo Rocha', 'Daniela Moura', 'Eduardo Pinheiro', 'Fernanda Sales', 'Gabriel Nogueira'];
-  const logo = () => ({ img: A('gen/logo-parceiro.png'), alt: 'Logo do parceiro (provisório)' }); // sem box: ocupa o espaço de logo do layout (capa ou encerramento)
+  const logo = () => ({ img: GP('logo-parceiro.png'), alt: 'Logo do parceiro (provisório)' }); // sem box: ocupa o espaço de logo do layout (capa ou encerramento)
   const PARTES = ['Contexto e problema', 'Método', 'Levantamento', 'Resultados', 'Discussão', 'Conclusões', 'Trabalhos futuros', 'Referências', 'Anexo A', 'Anexo B', 'Anexo C', 'Anexo D', 'Anexo E', 'Anexo F', 'Anexo G', 'Anexo H', 'Anexo I', 'Anexo J'];
   const sumario = (n) => ({ 'Rótulo': 'Sumário', 'Título': 'O que vamos ver',
     itens: PARTES.slice(0, n).map((t) => (n <= 5 ? { Item: t, Descrição: 'Uma linha sobre esta parte' } : t)) });
@@ -608,7 +610,7 @@ async function examples() {
     txt(sl, 'Tiles de ícone e de número.', [col(8)[0], CT + 112, col(0, 4)[1], 60], S.cap);
     comp.numeroSeta(sl, [col(8)[0], CT + 176, col(0, 4)[1], 130], '4,2', '1,1', 'antes → depois');
     const fig = [M, row(3)[0], col(0, 4)[1], 360];
-    sl.addImage({ path: A('gen/provisoria.png'), altText: 'Imagem provisória', x: X(fig[0]), y: X(fig[1]), w: X(fig[2]), h: X(fig[3]) });
+    sl.addImage({ path: GP('provisoria.png'), altText: 'Imagem provisória', x: X(fig[0]), y: X(fig[1]), w: X(fig[2]), h: X(fig[3]) });
     comp.legenda(sl, fig, 'Fonte: autor, ano. Legenda colada à figura.');
     comp.legendaCores(sl, col(5)[0], row(3)[0] + 330, [[C.ferro, 'Foco'], [C.turquesaFundo, 'Resultado'], [C.umbro, 'Referência']]);
     ['Primeiro ponto da lista', 'Segundo ponto, mais longo, que quebra a linha e mostra o recuo', 'Terceiro ponto'].forEach((t, i) => comp.marcador(sl, col(5)[0], row(3)[0] + 4 + i * 100, t, col(0, 7)[1]));
@@ -698,14 +700,14 @@ const novo = (v) => v && typeof v === 'object' && !Array.isArray(v) && ((v.img &
 const hash = (...a) => require('crypto').createHash('md5').update(a.join('|')).digest('hex').slice(0, 10);
 const dimensoes = async (f) => { const m = await sharp(f).metadata(); return (m.orientation || 1) > 4 ? [m.height, m.width] : [m.width, m.height]; };
 async function cobre(f, w, h, posicao = 'centre') {
-  const out = A(`gen/cover-${hash(f, fs.statSync(f).mtimeMs, w, h, posicao)}${/\.jpe?g$/i.test(f) ? '.jpg' : '.png'}`);
+  const out = GP(`cover-${hash(f, fs.statSync(f).mtimeMs, w, h, posicao)}${/\.jpe?g$/i.test(f) ? '.jpg' : '.png'}`);
   if (!fs.existsSync(out)) await sharp(f).rotate().resize(w, h, { fit: 'cover', position: posicao }).toFile(out);
   return out;
 }
 // Imagem inteira na caixa já contida [x, y, w, h], em 2×; cantos de 22 quando não sangra (mesma regra do post.py).
 async function inteira(f, [x, y, w, h]) {
   const [pw, ph] = [Math.round(w * 2), Math.round(h * 2)], r = x <= 0 || y <= 0 || x + w >= W - 1 || Math.min(w, h) <= 120 ? 0 : R * 2;
-  const out = A(`gen/fit-${hash(f, fs.statSync(f).mtimeMs, pw, ph, r)}.png`);
+  const out = GP(`fit-${hash(f, fs.statSync(f).mtimeMs, pw, ph, r)}.png`);
   if (!fs.existsSync(out)) {
     let im = sharp(f).rotate().resize(pw, ph, { fit: 'fill' });
     if (r) im = im.composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}"><rect width="${pw}" height="${ph}" rx="${r}"/></svg>`), blend: 'dest-in' }]);
