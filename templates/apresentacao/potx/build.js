@@ -768,7 +768,7 @@ function criaSlides() {
 }
 
 (async () => {
-  if (process.env.CATALOGO) { // modo catálogo: lista layouts e espaços em JSON; não gera ativos nem arquivos do deck
+  if (process.env.CATALOGO) { // modo catálogo: lista layouts, espaços e peças (comp.*) em JSON; não gera ativos nem arquivos do deck
     defineLayouts();
     const espacos = (objs, o = {}) => [...(o.foot === false ? [] : footer(o.bar)), ...objs].flatMap((x) => x.placeholder ? [x.placeholder.options.name] : []);
     const cat = [...Object.entries(FAM).map(([nome, f]) => {
@@ -776,7 +776,7 @@ function criaSlides() {
       return { nome, ...(f.faixa && { faixa: f.faixa, unidade: f.unidade, padrao: n }), espacos: espacos(f.build(n), f.opts && f.opts(n)) };
     }), ...PEND.map(([nome, objs, o]) => ({ nome, espacos: espacos(objs, o) }))]
       .sort((a, b) => num(a.nome)[0] - num(b.nome)[0] || num(a.nome)[1] - num(b.nome)[1]);
-    fs.writeFileSync(path.resolve(process.env.CATALOGO), JSON.stringify(cat));
+    fs.writeFileSync(path.resolve(process.env.CATALOGO), JSON.stringify({ layouts: cat, componentes: Object.keys(comp) }));
     return;
   }
   fs.mkdirSync(OUT, { recursive: true });

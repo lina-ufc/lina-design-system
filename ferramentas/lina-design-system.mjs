@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catalogoLayouts, gerarDeck } from './_deck.mjs';
+import { listarComponentes } from './_componentes.mjs';
 import { gerarDocumento } from './_documento.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
@@ -53,6 +54,29 @@ function layouts(args) {
   const faixa = (l) => (l.faixa ? `${l.faixa[0]}–${l.faixa[1]} ${l.unidade}` : '');
   const lf = Math.max(...cat.map((l) => faixa(l).length));
   for (const l of cat) process.stdout.write(`${l.nome.padEnd(larg)}  ${faixa(l).padEnd(lf)}  ${l.espacos.join(', ')}\n`);
+}
+
+const AJUDA_COMPONENTES = `lina-design-system componentes [--formato texto|json]
+
+Lista os componentes do deck (comp.*) com as regras das páginas do site: regra, faça,
+não faça e como pedir no slide, no Word e no LaTeX. Lido do gerador e do site.
+`;
+
+function componentes(args) {
+  const i = args.indexOf('--formato');
+  const formato = i < 0 ? 'texto' : args[i + 1];
+  if (!['texto', 'json'].includes(formato)) fail(`--formato aceita texto ou json, veio "${formato ?? ''}".`);
+  const r = listarComponentes();
+  if (formato === 'json') return process.stdout.write(`${JSON.stringify(r, null, 2)}\n`);
+  const POR = { slide: 'Slide', word: 'Word', latex: 'LaTeX' };
+  for (const c of r.componentes) {
+    const l = [`${c.titulo}${c.comp.length ? ` (${c.comp.map((n) => `comp.${n}`).join(', ')})` : ''}`, `  Regra: ${c.regra}`];
+    for (const t of c.faca) l.push(`  Faça: ${t}`);
+    for (const t of c.naoFaca) l.push(`  Não faça: ${t}`);
+    for (const [k, rot] of Object.entries(POR)) if (c.comoPedir[k]) l.push(`  Como pedir, ${rot}: ${c.comoPedir[k]}`);
+    process.stdout.write(`${l.join('\n')}\n\n`);
+  }
+  if (r.semPagina.length) process.stdout.write(`Sem página no site: ${r.semPagina.join(', ')}\n`);
 }
 
 const AJUDA_INICIAR = `lina-design-system iniciar deck [nome]
@@ -125,6 +149,7 @@ async function documento(args) {
 const SUBCOMANDOS = {
   ambiente: { ajuda: AJUDA_AMBIENTE, rodar: ambiente },
   layouts: { ajuda: AJUDA_LAYOUTS, rodar: layouts },
+  componentes: { ajuda: AJUDA_COMPONENTES, rodar: componentes },
   iniciar: { ajuda: AJUDA_INICIAR, rodar: iniciar },
   deck: { ajuda: AJUDA_DECK, rodar: deck },
   documento: { ajuda: AJUDA_DOCUMENTO, rodar: documento },

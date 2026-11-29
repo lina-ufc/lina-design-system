@@ -29,8 +29,8 @@ export function garantirDependencias(gerador = GERADOR) {
 // Windows pode segurar a pasta por instantes (antivírus, indexador): tenta de novo e, se falhar, deixa para o SO.
 export const limpar = (dir) => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch {} };
 
-// Layouts do gerador: [{ nome, faixa?, unidade?, padrao?, espacos }]. Modo catálogo do build.js; não gera ativos.
-export function catalogoLayouts() {
+// Catálogo do gerador: { layouts: [{ nome, faixa?, unidade?, padrao?, espacos }], componentes: string[] }. Modo catálogo do build.js; não gera ativos.
+export function catalogo() {
   garantirDependencias();
   const dir = mkdtempSync(join(tmpdir(), 'lina-'));
   const arq = join(dir, 'catalogo.json');
@@ -40,6 +40,8 @@ export function catalogoLayouts() {
   if (cat === null) fail(`não consegui ler os layouts do gerador:\n${r.stderr || r.stdout}`);
   return JSON.parse(cat);
 }
+
+export const catalogoLayouts = () => catalogo().layouts;
 
 // Gera <nome>.pptx, <nome>.pdf e <nome>-html/ em `saida` a partir do módulo de deck `arquivo`.
 export async function gerarDeck({ arquivo, saida, rodape }) {
