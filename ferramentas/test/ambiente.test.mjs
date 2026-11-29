@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { acharPrograma, acharSoffice, acharPython, instalacao, instalacaoJunta, rodar } from '../_ambiente.mjs';
+import { acharPrograma, acharSoffice, acharPython, instalacao, instalacaoJunta, rodar, argumentoCmd } from '../_ambiente.mjs';
 
 test('acharPrograma acha node no PATH', () => {
   assert.notEqual(acharPrograma('node'), null);
@@ -53,4 +53,10 @@ test('instalacao por plataforma', () => {
 test('instalacaoJunta: linha única do winget', () => {
   assert.equal(instalacaoJunta(['node', 'python', 'libreoffice', 'git']),
     'winget install OpenJS.NodeJS.LTS Python.Python.3.13 TheDocumentFoundation.LibreOffice Git.Git');
+});
+
+test('argumentoCmd só põe aspas quando precisa', () => {
+  assert.equal(argumentoCmd('a'), 'a');
+  assert.equal(argumentoCmd('pasta ç/aula final.pptx'), '"pasta ç/aula final.pptx"');
+  assert.equal(argumentoCmd('a&b'), '"a&b"');
 });

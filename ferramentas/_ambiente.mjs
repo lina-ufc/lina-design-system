@@ -18,9 +18,13 @@ export function acharPrograma(nome, { path = process.env.PATH ?? '', locais = []
   return locais.find(existsSync) ?? null;
 }
 
+// Aspas só onde o cmd.exe precisa (espaço, & | < > ^ ( ) %). Aspa dobrada interna: `"` vira `""`.
+// ponytail: `%VAR%` expande mesmo entre aspas no cmd.exe; nome de arquivo com `%` fica fora do alcance.
+export const argumentoCmd = (a) => (a === '' || /[\s&|<>^()%"]/.test(a) ? `"${a.replaceAll('"', '""')}"` : a);
+
 export function rodar(cmd, args, opts = {}) {
   const shell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(cmd);
-  const r = spawnSync(shell ? `"${cmd}"` : cmd, args, { encoding: 'utf8', shell, ...opts });
+  const r = spawnSync(shell ? `"${cmd}"` : cmd, shell ? args.map(argumentoCmd) : args, { encoding: 'utf8', shell, ...opts });
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: `${r.stderr ?? ''}${r.error ? `${r.error.message}\n` : ''}` };
 }
 
