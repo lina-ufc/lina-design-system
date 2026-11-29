@@ -399,6 +399,7 @@ const META_ARTIGO = {
 function capaArtigo(a, m) {
   const SUP = '¹²³⁴⁵⁶⁷⁸⁹';
   const afs = [...new Set(m.autores.map((x) => x.afiliacao).filter(Boolean))];
+  if (afs.length > 9) throw new Error('meta.autores: no máximo 9 afiliações distintas');
   const idx = (x) => (x.afiliacao ? SUP[afs.indexOf(x.afiliacao)] : '');
   const res = [m.resumo && ['Resumo', m.resumo], m.palavrasChave?.length && ['Palavras-chave', m.palavrasChave.join('; ')]].filter(Boolean);
   return [
@@ -644,8 +645,8 @@ function pecas(a, dir, altMax) {
         ]));
       });
     },
-    passos: (itens) => [passos(...itens.map((t, i) => [String(i + 1).padStart(2, '0'), t])), par('LINAQuebraGrande')],
-    atencao: (t) => [atencao(t), quebra()],
+    passos: (itens) => largo([passos(...itens.map((t, i) => [String(i + 1).padStart(2, '0'), t])), par('LINAQuebraGrande')]),
+    atencao: (t) => largo([atencao(t), par('LINAQuebraGrande')]),
     referencias: (itens) => [par('LINASecaoAfastada', 'Referências'), ...itens.map((t) => par('LINAReferencia', t))],
   };
   return new Proxy(p, { get: (o, k) => {

@@ -145,6 +145,10 @@ test('artigo sem autores', () => falha(
   `module.exports = { modelo: 'artigo', meta: { titulo: 'T' }, conteudo: () => [] };`,
   'meta.autores é obrigatório'));
 
+test('artigo com mais de 9 afiliações', () => falha(
+  `module.exports = { modelo: 'artigo', meta: { titulo: 'T', autores: Array.from({ length: 10 }, (_, i) => ({ nome: 'A B' + i, afiliacao: 'U' + i })) }, conteudo: () => [] };`,
+  'meta.autores: no máximo 9 afiliações distintas'));
+
 test('figura alta cabe na página', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lina-alta-'));
   try {
