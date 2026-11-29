@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02 escrito (6 tarefas), não executado.
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02: 6 tarefas feitas e revisadas; concluído (`b4472ca..910974d`). Plano 03 escrito (5 tarefas), não executado.
 
 Índice: [`README.md`](README.md).
 
@@ -15,13 +15,13 @@
 
 ## Resumo
 
-`[██████████]` 100% — 7 de 7 tarefas escritas.
+`[██████████]` 100% — 13 de 13 tarefas escritas (planos 01-02).
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
-| 02 — documento | `[░░░░░░░░░░]` | 0/6 | Escrito em 2026-11-29; não iniciado |
-| 03 — conferir-e-versao | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 02 terminar |
+| 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
+| 03 — conferir-e-versao | `[░░░░░░░░░░]` | 0/5 | Escrito em 2026-11-29; não iniciado |
 | 04 — plugin | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 03 terminar |
 | 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
 
@@ -46,6 +46,28 @@ Verificação rodada:
 - Não testado no Windows de verdade: fica para o job `windows-latest` do plano 04.
 - Ledger: [`records/01-comando-e-deck-ledger.md`](records/01-comando-e-deck-ledger.md).
 
+## Plano 02 — documento
+
+`[██████████]` 100% — 6 de 6 tarefas.
+
+- [x] **Tarefa 1** — `OUT` no gerador Word (`6d4ed32`)
+- [x] **Tarefa 2** — gancho `DOC=` e peças, Relatório (`143a341`)
+- [x] **Tarefa 3** — Artigo e POP (`5462564..6eeb3ac`)
+- [x] **Tarefa 4** — exemplos e `iniciar documento` (`869964c`)
+- [x] **Tarefa 5** — `documento`: `.docx` e PDF (`dff2486..7534adc`)
+- [x] **Tarefa 6** — `componentes` (`743d21e`)
+
+Verificação rodada:
+- Suíte `node --test 'ferramentas/test/*.test.mjs'`: 157/157.
+- `make.sh` do Word e do deck + comparador contra as bases: 0 diferenças (comparador agora normaliza fontes ofuscadas).
+- `validate.py` passa nos `.docx` gerados; renders dos três exemplos olhados.
+- `npm ci` do gerador Word sem `node_modules` testado em cópia: ok.
+- Revisão final do conjunto (opus): 5 importantes + menores, corrigidos em `f152daa`; re-revisão limpa.
+- Decisão do usuário: Relatório do aluno em 2 colunas, como o modelo (`910974d`); render conferido.
+- Verificação final do controlador: suíte 169/169; `make.sh` do Word + comparador 0 nos seis.
+- Pendências menores: webp/tiff com rotação EXIF declarado png (`build.js:652`); LibreOffice ignora `keepNext` no equilíbrio de colunas (Word respeita).
+- Ledger: [`records/02-documento-ledger.md`](records/02-documento-ledger.md).
+
 ## Estado herdado
 
 - Base: `655150d` (main).
@@ -64,3 +86,6 @@ Verificação rodada:
 - 2026-11-29 — plano 01: tarefas 1-7 feitas e revisadas (tarefa 7: rodapé do HTML corrigido na revisão).
 - 2026-11-29 — plano 01: revisão final do conjunto — 1 crítico (npm sem extensão no Windows) e 4 importantes, corrigidos em `cb04e86`; re-revisão limpa. Plano 01 completo. Ledger: [`records/01-comando-e-deck-ledger.md`](records/01-comando-e-deck-ledger.md).
 - 2026-11-29 — plano 02 escrito: [`02-documento.md`](02-documento.md) (6 tarefas).
+- 2026-11-29 — plano 02: tarefas 1-6 feitas e revisadas (`b4472ca..743d21e`).
+- 2026-11-29 — plano 02: revisão final — 5 importantes corrigidos (`f152daa`); Relatório do aluno em 2 colunas (`910974d`). Plano 02 completo.
+- 2026-11-29 — plano 03 escrito: [`03-conferir-e-versao.md`](03-conferir-e-versao.md) (5 tarefas).
