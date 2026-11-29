@@ -1,6 +1,6 @@
 # Plugin lina-design-system — Progresso da implementação
 
-**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02 não escrito.
+**Última atualização:** 2026-11-29. Branch `main`, commits locais sem push. Plano 01: 7 tarefas feitas e revisadas; concluído (`655150d..cb04e86`). Plano 02 escrito (6 tarefas), não executado.
 
 Índice: [`README.md`](README.md).
 
@@ -20,7 +20,7 @@
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
-| 02 — documento | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 01 terminar |
+| 02 — documento | `[░░░░░░░░░░]` | 0/6 | Escrito em 2026-11-29; não iniciado |
 | 03 — conferir-e-versao | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 02 terminar |
 | 04 — plugin | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 03 terminar |
 | 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
@@ -63,3 +63,4 @@ Verificação rodada:
 - 2026-11-29 — spec aprovada; conjunto criado; plano 01 escrito.
 - 2026-11-29 — plano 01: tarefas 1-7 feitas e revisadas (tarefa 7: rodapé do HTML corrigido na revisão).
 - 2026-11-29 — plano 01: revisão final do conjunto — 1 crítico (npm sem extensão no Windows) e 4 importantes, corrigidos em `cb04e86`; re-revisão limpa. Plano 01 completo. Ledger: [`records/01-comando-e-deck-ledger.md`](records/01-comando-e-deck-ledger.md).
+- 2026-11-29 — plano 02 escrito: [`02-documento.md`](02-documento.md) (6 tarefas).
