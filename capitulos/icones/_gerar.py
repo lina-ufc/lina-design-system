@@ -95,7 +95,15 @@ F['6-arquivos'] = f'''<h2>Arquivos e regras</h2>
 <p class="p">Para o duotone em duas cores, a camada de 20% (<span class="mono">opacity="0.2"</span>) recebe a segunda cor com opacidade 1. No PowerPoint: inserir o SVG, converter em forma e pintar a camada clara.</p>'''
 
 F['7-baixar-icones'] = '''<h2>Baixar</h2>
-<div class="dl"><a href="downloads/LINA-Icones.zip" download><b>Ícones · .zip</b><span class="p" style="margin:0">Os ícones Phosphor usados pelo LINA nos seis pesos, em SVG, com a licença MIT.</span><span class="mono cap">LINA-Icones.zip · 66 kB</span></a></div>'''
+<p class="p">Os ícones são do Phosphor. Baixar sempre da fonte original, que traz o conjunto completo e as versões novas.</p>
+<div class="dl"><a href="https://phosphoricons.com" target="_blank" rel="noopener"><b>Phosphor · site</b><span class="p" style="margin:0">Buscar um ícone e baixar em SVG ou PNG, em qualquer dos seis pesos.</span><span class="mono cap">phosphoricons.com</span></a><a href="https://github.com/phosphor-icons/core" target="_blank" rel="noopener"><b>Phosphor · repositório</b><span class="p" style="margin:0">Todos os ícones em SVG nos seis pesos, com a licença MIT.</span><span class="mono cap">GitHub</span></a></div>
+<h3>Como usar</h3>
+<ol class="passos p">
+<li>Buscar em inglês no <a href="https://phosphoricons.com" target="_blank" rel="noopener">phosphoricons.com</a> (<span class="mono">chart</span>, <span class="mono">users</span>, <span class="mono">map</span>).</li>
+<li>Escolher o peso no menu do topo da página, pelo tamanho em que o ícone vai aparecer (<a href="icones.html#s-pesos">9.2</a>). Um peso só na peça inteira.</li>
+<li>Clicar no ícone e baixar em SVG. Se o programa não aceitar SVG, baixar em PNG, antes trocando no seletor de cor do site pelo código da cor da paleta (<a href="cores.html#s-paleta-principal">3.1</a>) e aumentando o tamanho para o dobro do que será usado.</li>
+<li>No slide ou documento: inserir o SVG e pintar com a cor da paleta, no tratamento escolhido para a peça (<a href="icones.html#s-tratamentos">9.5</a>). Para o duotone em duas cores, ver <a href="icones.html#s-arquivos">9.6</a>.</li>
+</ol>'''
 
 for nome, html in F.items():
     open(os.path.join(AQUI, nome + '.html'), 'w').write(html + '\n')

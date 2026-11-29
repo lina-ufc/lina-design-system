@@ -17,9 +17,8 @@ comuns = ['lina-geometry.js', 'lina-dither-field.js']  # ficam em assets/, o dec
 zipar('LINA-Apresentacao-HTML.zip', [(os.path.join(T, f), 'LINA-Apresentacao-HTML/' + f) for f in base + usados]
       + [(os.path.join(R, 'assets', f), 'LINA-Apresentacao-HTML/' + f) for f in comuns])
 
-# Fontes (Outfit e JetBrains Mono, OFL) e ícones (Phosphor nos seis pesos, MIT), um pacote cada:
-# cada um é baixado na página do seu capítulo (5 Tipografia, 6 Ícones).
-for nome, pasta in [('LINA-Fontes', 'assets/fonts'), ('LINA-Icones', 'assets/icons/phosphor')]:
+# Fontes (Outfit e JetBrains Mono, OFL), baixadas no capítulo 5 Tipografia. Ícones: link para o Phosphor no capítulo 6.
+for nome, pasta in [('LINA-Fontes', 'assets/fonts')]:
     fi = []
     for raiz, _, fs in os.walk(os.path.join(R, pasta)):
         for f in fs:
