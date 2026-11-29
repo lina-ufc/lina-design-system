@@ -6,6 +6,7 @@ const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
 const A = (f) => path.join(__dirname, f);
+const OUT = process.env.OUT ? path.resolve(process.env.OUT) : A('out'); // pasta de saída; nada relativo ao cwd
 const { resolve, pad, contido } = require('./param.js');
 
 const X = (px) => px / 144;   // px para polegadas
@@ -172,7 +173,7 @@ const layout = (...a) => PEND.push(a);
 const num = (n) => n.split(' ')[0].split('.').map(Number);
 // Famílias paramétricas (param.js): FAM[base] constrói o layout para N itens; ALIAS traduz nomes antigos.
 const FAM = {}, SLIDES = [];
-// Opções do deck; o módulo DECK pode mudá-las. Vão para out/opcoes.json (post.py lê lang) e para o html.js.
+// Opções do deck; o módulo DECK pode mudá-las (rodape: texto do rodapé). Vão para OUT/opcoes.json (post.py lê lang e rodape) e para o html.js.
 const opcoes = { lang: 'pt-BR', transicoes: false };
 const renomeia = (f, re, novo) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k.replace(re, novo), v]));
 const semChave = (f, re) => Object.fromEntries(Object.entries(f).filter(([k]) => !re.test(k)));
@@ -767,12 +768,13 @@ function criaSlides() {
 }
 
 (async () => {
+  fs.mkdirSync(OUT, { recursive: true });
   await assets();
   defineLayouts();
   await examples();
-  fs.writeFileSync(A('out/opcoes.json'), JSON.stringify(opcoes));
+  fs.writeFileSync(path.join(OUT, 'opcoes.json'), JSON.stringify(opcoes));
   flushLayouts(); await prepara(); criaSlides();
-  fs.writeFileSync(A('out/layouts.json'), JSON.stringify(LAYOUTS));
-  console.log('html', require('./html.js')({ layouts: HTML_LAYOUTS, slides: HTML_SLIDES, out: A('out/html/Apresentacao.dc.html'), opcoes, C, F, W, FOOT_Y, M, R }), 'slides');
-  console.log(await pres.writeFile({ fileName: A('out/LINA-Apresentacao.pptx') }));
+  fs.writeFileSync(path.join(OUT, 'layouts.json'), JSON.stringify(LAYOUTS));
+  console.log('html', require('./html.js')({ layouts: HTML_LAYOUTS, slides: HTML_SLIDES, out: path.join(OUT, 'html', 'Apresentacao.dc.html'), opcoes, C, F, W, FOOT_Y, M, R }), 'slides');
+  console.log(await pres.writeFile({ fileName: path.join(OUT, 'LINA-Apresentacao.pptx') }));
 })();

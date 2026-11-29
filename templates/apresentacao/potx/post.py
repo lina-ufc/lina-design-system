@@ -1,15 +1,17 @@
 """Pós-processa o .pptx do pptxgenjs: restaura tipos de espaço (imagem, tabela), dá nomes legíveis,
 arredonda cantos das imagens que não sangram, cria o espaço de rodapé (Inserir › Cabeçalho e Rodapé)
-e grava a versão .potx. Uso: python3 post.py out/LINA-Apresentacao.pptx"""
+e grava a versão .potx. Uso: python3 post.py out/LINA-Apresentacao.pptx (layouts.json e opcoes.json na mesma pasta)"""
 import posixpath, json, re, sys, zipfile
 from xml.sax.saxutils import escape
 
 SRC = sys.argv[1]
 W, FOOT_Y, R = 1920, 996, 22
 EMU = 6350  # por px de referência (1 px = 1/144 pol)
-FOOT_TEXT = __import__('os').environ.get('FOOT', 'Título abreviado do trabalho')
-LAYOUTS = {l['name']: l for l in json.load(open('out/layouts.json'))}
-LANG = (json.load(open('out/opcoes.json')) if __import__('os').path.exists('out/opcoes.json') else {}).get('lang', 'pt-BR')  # idioma do deck (build.js: opcoes.lang)
+PASTA = __import__('os').path.dirname(__import__('os').path.abspath(SRC))  # layouts.json e opcoes.json ficam junto do pptx
+LAYOUTS = {l['name']: l for l in json.load(open(PASTA + '/layouts.json'))}
+OPCOES = json.load(open(PASTA + '/opcoes.json')) if __import__('os').path.exists(PASTA + '/opcoes.json') else {}
+LANG = OPCOES.get('lang', 'pt-BR')  # idioma do deck (build.js: opcoes.lang)
+FOOT_TEXT = __import__('os').environ.get('FOOT') or OPCOES.get('rodape') or 'Título abreviado do trabalho'
 
 FTR = ('<p:sp><p:nvSpPr><p:cNvPr id="{id}" name="Rodapé"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>'
        '<p:nvPr><p:ph type="ftr" sz="quarter" idx="11"/></p:nvPr></p:nvSpPr><p:spPr>{xfrm}</p:spPr>'

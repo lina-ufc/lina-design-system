@@ -122,7 +122,7 @@ Nome antigo sem equivalente (`1.1 Abertura · logo`, `4.3` com imagem à esquerd
 
 ## Gerador
 
-Um deck próprio usa o gerador assim: `DECK=meu-deck.js FOOT="Título abreviado" node build.js`; o módulo recebe `{ pres, s, comp, opcoes, … }` e monta os slides.
+Um deck próprio usa o gerador assim: `DECK=meu-deck.js FOOT="Título abreviado" node build.js` (`OUT=pasta` muda a saída; `opcoes.rodape` no módulo troca o `FOOT`); o módulo recebe `{ pres, s, comp, opcoes, … }` e monta os slides.
 
 - `s('<layout>', fill, extra)`: `fill` preenche por nome de espaço; `itens: [...]` dá os N itens (texto ou objeto com os campos, por exemplo `{ Nome, Cargo }`) e escolhe a variação; `notas: '…'` guarda as notas do apresentador (`\n` separa parágrafos); `extra(sl)` desenha por cima (`sl.addText`, `sl.addImage`, `sl.html` para marcação só do HTML, `pptOnly: true` para imagem só do .pptx). Chave de `fill` que não é espaço do layout dá erro.
 - Imagem no `fill`: `{ img, modo?: 'cover' | 'fit', posicao?, alt? }`. `cover` recorta na proporção da caixa e preenche; `fit` mostra a imagem inteira, centrada, sem recorte. `alt` vira o texto alternativo. O formato antigo `{ img, box }` segue valendo.
