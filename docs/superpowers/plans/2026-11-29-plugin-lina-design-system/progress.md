@@ -22,7 +22,7 @@
 | 01 — comando-e-deck | `[██████████]` | 7/7 | Completo em 2026-11-29 |
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
 | 03 — conferir-e-versao | `[██████████]` | 5/5 | Completo em 2026-11-29 |
-| 04 — plugin | `[░░░░░░░░░░]` | 0/5 | Em execução |
+| 04 — plugin | `[██░░░░░░░░]` | 1/5 | Em execução |
 | 05 — site | `[░░░░░░░░░░]` | — | Não escrito. Escrito quando o 04 terminar |
 
 ## Plano 01 — comando-e-deck
@@ -89,9 +89,9 @@ Verificação rodada:
 
 ## Plano 04 — plugin
 
-`[░░░░░░░░░░]` 0% — 0 de 5 tarefas.
+`[██░░░░░░░░]` 20% — 1 de 5 tarefas.
 
-- [ ] **Tarefa 1** — manifestos, versão única e `CHANGELOG.md`
+- [x] **Tarefa 1** — manifestos, versão única e `CHANGELOG.md` (`aa2a3d7`)
 - [ ] **Tarefa 2** — skill `lina-design-system` e `AGENTS.md`
 - [ ] **Tarefa 3** — detecção do agente e comandos de atualização
 - [ ] **Tarefa 4** — fumaça e job `windows-latest`
@@ -125,3 +125,4 @@ Verificação rodada:
 - 2026-11-29 — plano 03: tarefa 5 feita e revisada (`9404d85`).
 - 2026-11-29 — plano 03: revisão final — 2 importantes e 4 menores corrigidos (`315b85b`); re-revisão limpa. Plano 03 completo.
 - 2026-11-29 — plano 04 escrito: [`04-plugin.md`](04-plugin.md) (5 tarefas).
+- 2026-11-29 — plano 04: tarefa 1 feita e revisada (`aa2a3d7`).
