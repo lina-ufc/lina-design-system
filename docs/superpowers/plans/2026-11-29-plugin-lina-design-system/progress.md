@@ -15,7 +15,7 @@
 
 ## Resumo
 
-`[█████████░]` 89% — 25 de 28 tarefas escritas (planos 01-05).
+`[█████████░]` 93% — 26 de 28 tarefas escritas (planos 01-05).
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@
 | 02 — documento | `[██████████]` | 6/6 | Completo em 2026-11-29 |
 | 03 — conferir-e-versao | `[██████████]` | 5/5 | Completo em 2026-11-29 |
 | 04 — plugin | `[██████████]` | 5/5 | Completo em 2026-11-29 |
-| 05 — site | `[████░░░░░░]` | 2/5 | Em execução; Task 5 depende de push |
+| 05 — site | `[██████░░░░]` | 3/5 | Em execução; Task 5 depende de push |
 
 ## Plano 01 — comando-e-deck
 
@@ -110,11 +110,11 @@ Verificação rodada:
 
 ## Plano 05 — site
 
-`[████░░░░░░]` 40% — 2 de 5 tarefas.
+`[██████░░░░]` 60% — 3 de 5 tarefas.
 
 - [x] **Tarefa 1** — seção 12.2 "Para agentes" (`b835cae`)
 - [x] **Tarefa 2** — seção 12.3 com a referência do comando (`6c84454`)
-- [ ] **Tarefa 3** — README, `llms.txt`, skill e `AGENTS.md` apontam para a página
+- [x] **Tarefa 3** — README, `llms.txt`, skill e `AGENTS.md` apontam para a página (`32e12c5`)
 - [ ] **Tarefa 4** — `deck` sem escrita no plugin
 - [ ] **Tarefa 5** — instalação a partir do GitHub e página publicada (depois do push)
 
@@ -154,3 +154,4 @@ Verificação rodada:
 - 2026-11-29 — plano 05 escrito: [`05-site.md`](05-site.md) (5 tarefas).
 - 2026-11-29 — plano 05: tarefa 1 feita e revisada (`b835cae`).
 - 2026-11-29 — plano 05: tarefa 2 feita e revisada (`6c84454`).
+- 2026-11-29 — plano 05: tarefa 3 feita e revisada (`32e12c5`).
