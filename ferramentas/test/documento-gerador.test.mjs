@@ -232,3 +232,18 @@ test('figura mais larga que a útil é limitada', async () => {
     assert.ok(cx <= 642 * 9525, `largura ${cx}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('relatório do aluno: texto em 2 colunas, figura e tabela em seção de 1 coluna', async () => {
+  const g = gera(`module.exports = { ${modelo}, conteudo: (p) => [
+    p.secao('Um'), p.paragrafo('Texto.'),
+    p.tabela({ titulo: 'Valores', cab: ['A', 'B'], linhas: [['1', '2']] }),
+    p.paragrafo('Depois.'),
+  ] };`);
+  try {
+    assert.equal(g.status, 0, g.stderr);
+    const xml = await (await JSZip.loadAsync(readFileSync(join(g.out, 'documento.docx')))).file('word/document.xml').async('string');
+    const cols = [...xml.matchAll(/<w:sectPr[\s\S]*?<\/w:sectPr>/g)].map((m) => /<w:cols [^>]*w:num="2"/.test(m[0]));
+    // capa, texto, tabela, texto, equilíbrio
+    assert.deepEqual(cols, [false, true, false, true, false]);
+  } finally { limpa(g); }
+});

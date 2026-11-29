@@ -26,7 +26,7 @@ module.exports = {
     const IMAGEM = '__PLUGIN__/templates/apresentacao/potx/trama-capa.png';
     return [
       p.secao('1 · Apresentação'), // título de seção
-      p.paragrafo('Este relatório resume as atividades do ano. O texto é fictício e serve só de modelo: apague e escreva o seu.'),
+      p.paragrafo('Este relatório resume as atividades do ano. O texto é fictício e serve só de modelo: apague e escreva o seu. O texto corre em duas colunas; tabela e figura ocupam a largura da página, como neste modelo.'),
       p.subsecao('1.1 · Linhas de pesquisa'), // título de subseção
       p.lista(['Primeira linha, em uma frase curta.', 'Segunda linha, em uma frase curta.', 'Terceira linha, em uma frase curta.']),
       p.secao('2 · Resultados'),
@@ -37,7 +37,7 @@ module.exports = {
         linhas: [['Artigos', '8', '11'], ['Capítulos', '3', '4'], ['Orientações', '12', '14']],
         fonte: 'dados fictícios',
       }),
-      p.figura(IMAGEM, 'Legenda da figura, em uma frase.', { fonte: 'LInA, 2026' }), // { fonte } é opcional
+      p.figura(IMAGEM, 'Legenda da figura, em uma frase.', { fonte: 'LInA, 2026', largura: 440 }), // { fonte, largura } são opcionais; largura em px
       p.nota('Nota: texto de apoio, em corpo menor, para observações que não cabem no parágrafo.'),
       p.referencias([
         'SOBRENOME, Nome. Título do livro. Cidade: Editora, 2020.',

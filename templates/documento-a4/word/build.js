@@ -689,24 +689,24 @@ async function doDocumento(a) {
   const altMax = Math.floor((PAGE_H - pg(t).margin.top - PG.margin.bottom) / 15) - 100; // 100 px: espaço acima e legenda
   // peças podem ser assíncronas (figura lê a imagem): resolve tudo, achata
   const corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc), altMax))).flat(Infinity))).flat(Infinity);
-  let secoes;
-  if (mod.modelo === 'relatorio') {
-    secoes = [
-      { page: { size: PG.size, margin: { top: px(72), bottom: px(72), left: MX, right: MX } }, children: capaRelatorio(a, meta) },
-      { type: SectionType.NEXT_PAGE, children: corpo },
-    ];
-  } else if (mod.modelo === 'artigo') {
-    // texto em duas colunas; figura e tabela (LARGO) interrompem em seção de 1 coluna; a última leva uma seção de 1 coluna que equilibra as colunas
+  // texto em duas colunas; figura e tabela (LARGO) interrompem em seção de 1 coluna; a última leva uma seção de 1 coluna que equilibra as colunas
+  const duasColunas = (capa, tipo1) => {
     const grupos = [];
     for (const b of corpo) {
       const l = LARGO.has(b), u = grupos.at(-1);
       if (u?.l === l) u.children.push(b); else grupos.push({ l, children: [b] });
     }
-    secoes = [
-      { children: capaArtigo(a, meta) },
+    return [
+      capa,
       ...grupos.map(({ l, children }) => ({ type: SectionType.CONTINUOUS, ...(l ? {} : { column: COL2 }), children })),
       ...(grupos.at(-1)?.l ? [] : [{ type: SectionType.CONTINUOUS, children: [quebra()] }]),
-    ];
+    ].map((s, i) => (i === 1 ? { ...s, type: tipo1 } : s));
+  };
+  let secoes;
+  if (mod.modelo === 'relatorio') {
+    secoes = duasColunas({ page: { size: PG.size, margin: { top: px(72), bottom: px(72), left: MX, right: MX } }, children: capaRelatorio(a, meta) }, SectionType.NEXT_PAGE);
+  } else if (mod.modelo === 'artigo') {
+    secoes = duasColunas({ children: capaArtigo(a, meta) }, SectionType.CONTINUOUS);
   } else {
     secoes = [{ children: [...capaPop(a, meta), ...corpo, ...fimPop(meta)] }];
   }
