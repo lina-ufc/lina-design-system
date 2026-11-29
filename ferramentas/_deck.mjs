@@ -12,8 +12,9 @@ const TEMPLATE = join(GERADOR, '..');
 const ASSETS = fileURLToPath(new URL('../assets/', import.meta.url));
 
 // Instala as dependências do gerador (npm ci) se faltar node_modules (ou se o npm ci anterior foi interrompido).
-export function garantirDependencias() {
-  if (existsSync(join(GERADOR, 'node_modules', '.package-lock.json'))) return;
+// `gerador`: pasta com package.json; padrão, o gerador de apresentação.
+export function garantirDependencias(gerador = GERADOR) {
+  if (existsSync(join(gerador, 'node_modules', '.package-lock.json'))) return;
   process.stderr.write('Instalando dependências do gerador (só na primeira vez)…\n');
   // npm-cli.js pelo próprio node: sem shell (Windows) e sem depender do PATH.
   const bin = dirname(process.execPath);
@@ -21,12 +22,12 @@ export function garantirDependencias() {
   const npm = cli ? null : acharPrograma('npm');
   if (!cli && !npm) fail('npm não encontrado. Instale o Node (veja lina-design-system ambiente).');
   const args = ['ci', '--no-audit', '--no-fund'];
-  const r = cli ? rodar(process.execPath, [cli, ...args], { cwd: GERADOR }) : rodar(npm, args, { cwd: GERADOR });
+  const r = cli ? rodar(process.execPath, [cli, ...args], { cwd: gerador }) : rodar(npm, args, { cwd: gerador });
   if (r.status !== 0) fail(`npm ci falhou no gerador:\n${r.stderr || r.stdout}`);
 }
 
 // Windows pode segurar a pasta por instantes (antivírus, indexador): tenta de novo e, se falhar, deixa para o SO.
-const limpar = (dir) => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch {} };
+export const limpar = (dir) => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch {} };
 
 // Layouts do gerador: [{ nome, faixa?, unidade?, padrao?, espacos }]. Modo catálogo do build.js; não gera ativos.
 export function catalogoLayouts() {

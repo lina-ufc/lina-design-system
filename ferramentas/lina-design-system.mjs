@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catalogoLayouts, gerarDeck } from './_deck.mjs';
+import { gerarDocumento } from './_documento.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
 
@@ -104,12 +105,29 @@ async function deck(args) {
   process.stdout.write(`${r.pptx}\n${r.html}\n${r.pdf}\n`);
 }
 
+const AJUDA_DOCUMENTO = `lina-design-system documento <arquivo> [--saida PASTA]
+
+Gera <nome>.docx e <nome>.pdf a partir do arquivo do documento (relatório, artigo ou POP),
+na pasta atual ou em --saida. O PDF sai pelo wordcraft-cli ou, sem ele, pelo LibreOffice
+(veja: lina-design-system ambiente).
+`;
+
+async function documento(args) {
+  let v;
+  try { v = parseArgs({ args, allowPositionals: true, options: { saida: { type: 'string', default: '.' } } }); }
+  catch (e) { fail(`${e.message.replace(/\. To specify.*/, '')}. Veja: lina-design-system documento --help`); }
+  if (v.positionals.length !== 1) fail('use: lina-design-system documento <arquivo> [--saida PASTA]');
+  const r = await gerarDocumento({ arquivo: v.positionals[0], saida: v.values.saida });
+  process.stdout.write(`${r.docx}\n${r.pdf}\n`);
+}
+
 // nome → { ajuda, rodar }.
 const SUBCOMANDOS = {
   ambiente: { ajuda: AJUDA_AMBIENTE, rodar: ambiente },
   layouts: { ajuda: AJUDA_LAYOUTS, rodar: layouts },
   iniciar: { ajuda: AJUDA_INICIAR, rodar: iniciar },
   deck: { ajuda: AJUDA_DECK, rodar: deck },
+  documento: { ajuda: AJUDA_DOCUMENTO, rodar: documento },
 };
 
 const AJUDA = `lina-design-system: ferramentas do plugin LINA Design System.
