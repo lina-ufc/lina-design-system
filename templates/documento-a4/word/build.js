@@ -387,6 +387,33 @@ function relatorio(a) {
 MODELOS.relatorio.conteudo = relatorio;
 
 // ---------- Artigo ----------
+// Capa do Artigo a partir de meta: titulo e autores ({ nome, afiliacao }[]) obrigatórios; rotulo (padrão "Artigo"), resumo,
+// palavrasChave (string[]). Os índices ¹ ² saem da ordem das afiliações distintas (até 9). revista, doi e tituloCurto
+// não entram na capa: viram cabeçalho da 1ª página, rodapé e cabeçalho das demais (doDocumento).
+const META_ARTIGO = {
+  titulo: 'Título do artigo em até três linhas, com subtítulo após dois-pontos se necessário',
+  autores: [{ nome: 'Nome Sobrenome', afiliacao: 'Universidade Federal do Ceará' }, { nome: 'Nome Sobrenome', afiliacao: 'Universidade Federal do Ceará' }, { nome: 'Nome Sobrenome', afiliacao: 'Instituição' }],
+  resumo: 'Resumo de até 250 palavras, em parágrafo único: objetivo, método, resultados e\u00A0conclusão. O resumo ocupa a largura total e é separado do corpo por dois fios areia.',
+  palavrasChave: ['três a cinco termos', 'separados por ponto e vírgula'],
+};
+function capaArtigo(a, m) {
+  const SUP = '¹²³⁴⁵⁶⁷⁸⁹';
+  const afs = [...new Set(m.autores.map((x) => x.afiliacao).filter(Boolean))];
+  const idx = (x) => (x.afiliacao ? SUP[afs.indexOf(x.afiliacao)] : '');
+  const res = [m.resumo && ['Resumo', m.resumo], m.palavrasChave?.length && ['Palavras-chave', m.palavrasChave.join('; ')]].filter(Boolean);
+  return [
+    par('LINARotulo', m.rotulo || 'Artigo'),
+    par('LINATitulo', m.titulo),
+    par('LINAAutores', ...m.autores.flatMap((x, i, l) => [r(x.nome, 'LINADestaque'), idx(x) + (i < l.length - 1 ? ' · ' : '')])),
+    ...(afs.length ? [par('LINAAfiliacao', afs.map((x, i) => `${SUP[i]} ${x}`).join(' · '))] : []),
+    ...(res.length ? [
+      par('LINAQuebraMedia'),
+      grade('LINAMetadadosFios', [110], 18, res.map(([k, v]) => [[par('LINAResumo', r(k, 'LINADestaque'))], [par('LINAResumo', v)]]),
+        { tableLook: { firstRow: true, lastRow: true, noHBand: true, noVBand: true } }),
+    ] : []),
+    quebra(),
+  ];
+}
 function artigo(a) {
   const C1 = SectionType.CONTINUOUS, PROX = SectionType.NEXT_PAGE;
   // 2 colunas seguidas sempre de seção contínua de 1 coluna: é ela que equilibra as colunas
@@ -397,18 +424,7 @@ function artigo(a) {
   const doi = (d) => r(d, 'LINAMonoPequeno');
   const meta = (...c) => [new Paragraph({ style: 'LINAColofao', children: c })];
   return [
-    { children: [
-      par('LINARotulo', 'Artigo'),
-      par('LINATitulo', 'Título do artigo em até três linhas, com subtítulo após dois-pontos se necessário'),
-      par('LINAAutores', r('Nome Sobrenome', 'LINADestaque'), '¹ · ', r('Nome Sobrenome', 'LINADestaque'), '¹ · ', r('Nome Sobrenome', 'LINADestaque'), '²'),
-      par('LINAAfiliacao', '¹ Universidade Federal do Ceará · ² Instituição'),
-      par('LINAQuebraMedia'),
-      grade('LINAMetadadosFios', [110], 18, [
-        [[par('LINAResumo', r('Resumo', 'LINADestaque'))], [par('LINAResumo', 'Resumo de até 250 palavras, em parágrafo único: objetivo, método, resultados e\u00A0conclusão. O resumo ocupa a largura total e é separado do corpo por dois fios areia.')]],
-        [[par('LINAResumo', r('Palavras-chave', 'LINADestaque'))], [par('LINAResumo', 'três a cinco termos; separados por ponto e vírgula')]],
-      ], { tableLook: { firstRow: true, lastRow: true, noHBand: true, noVBand: true } }),
-      quebra(),
-    ] },
+    { children: capaArtigo(a, META_ARTIGO) },
     { type: C1, column: COL2, children: [
       par('LINASecao', '1 · Introdução'),
       ...corpo('O corpo do artigo corre em duas colunas de 79 mm com 8 mm de entrecoluna. Seções numeradas em Bold no mesmo corpo do texto; não há recuo de primeira linha, e os parágrafos se separam por meia linha.',
@@ -473,29 +489,72 @@ function artigo(a) {
 MODELOS.artigo.conteudo = artigo;
 
 // ---------- POP ----------
-function pop() {
+const META_POP = {
+  titulo: 'Nome do procedimento, começando por um substantivo de ação', responsavel: 'Coordenação técnica', aplicaSe: 'edifício · objeto', duracao: '≈ 4 h',
+  historico: [
+    { versao: '1.0', data: '05/2024', alteracao: 'Emissão inicial.' },
+    { versao: '2.0', data: '08/2025', alteracao: 'Inclusão da tabela de parâmetros por escala.' },
+    { versao: '2.1', data: '03/2026', alteracao: 'Ajuste do padrão de nome de arquivo.' },
+  ],
+  relacionados: ['POP-03 Calibração do escâner', 'POP-07 Registro de nuvens de pontos'], assinaturas: {},
+};
+// Capa do POP a partir de meta: titulo obrigatório; rotulo (padrão "Procedimento operacional padrão"), responsavel, aplicaSe, duracao.
+// numero, versao: cabeçalho e rodapé (doDocumento). Campo ausente: a coluna fica vazia.
+function capaPop(a, m) {
+  const col = (rot, v, mono) => (v ? [new Paragraph({ style: 'LINAMeta', children: [r(rot, 'LINARotuloMeta'), r(v, mono, 1)] })] : [new Paragraph({})]);
+  return [
+    par('LINARotulo', m.rotulo || 'Procedimento operacional padrão'),
+    par('LINATitulo', m.titulo),
+    grade('LINAMetadados', [200, 200], 20, [[col('Responsável', m.responsavel), col('Aplica-se a', m.aplicaSe), col('Duração', m.duracao, 'LINAMonoTexto')]]),
+  ];
+}
+const passo = (n, ...c) => new TableRow({ cantSplit: true, children: [
+  cel(px(40), par('LINAPasso', r(n, 'LINAPassoNumero'))), cel(TW - px(40), par('LINAPasso', ...c)),
+] });
+const passos = (...ps) => tabela('LINAPassos', [px(40), TW - px(40)], ps.map(([n, ...c]) => passo(n, ...c)), { tableLook: { firstRow: true, lastRow: true, noHBand: true, noVBand: true } });
+const atencao = (t) => tabela('LINAAtencao', [TW], [new TableRow({ cantSplit: true, children: [cel(TW,
+  par('LINAAtencaoTexto', r('Atenção.', 'LINAAtencaoRotulo'), ` ${t}`))] })], { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
+const tab = (colunas, rows, estilo = 'LINATabela') => tabela(estilo, colunas, rows, { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
+const mono = (t) => par('LINAMonoCel', t);
+// Fim do POP a partir de meta: historico ({ versao, data, alteracao }[]), relacionados (string[]: código e título),
+// assinaturas ({ elaborado, revisado, aprovado }; o bloco só sai se assinaturas existir). Parte ausente: some.
+function fimPop(m) {
+  const wh = [px(82), px(122), 0]; wh[2] = TW - wh[0] - wh[1];
+  const hist = (v, d, t) => new TableRow({ children: [cel(wh[0], par(undefined, v)), cel(wh[1], mono(d)), cel(wh[2], par(undefined, t))] });
+  const assina = (rot, nome) => [new Paragraph({ style: 'LINAAssinatura', children: [r(rot, 'LINARotuloMeta'), r(nome || 'Nome · data', null, 1)] })];
+  const rel = m.relacionados || [], as = m.assinaturas;
+  return [
+    ...(m.historico?.length ? [
+      par('LINASecaoAfastadaTabela', 'Histórico de revisões'),
+      tab(wh, [
+        new TableRow({ tableHeader: true, children: [cel(wh[0], par(undefined, 'Versão')), cel(wh[1], par(undefined, 'Data')), cel(wh[2], par(undefined, 'Alteração'))] }),
+        ...m.historico.map((h) => hist(h.versao, h.data, h.alteracao)),
+      ]),
+    ] : []),
+    ...(rel.length ? [
+      par('LINASecaoAfastada', 'Documentos relacionados'),
+      par('LINACorpo', ...rel.flatMap((s, i) => { const [c, ...resto] = s.split(' '); return [r(c, 'LINAMonoTexto'), ` ${resto.join(' ')}${i < rel.length - 1 ? ' · ' : ''}`]; })),
+    ] : []),
+    quebra(),
+    ...(as ? [
+      // assinaturas: tabela flutuante ancorada na margem inferior (nunca caixa de texto); linha umbro = borda do parágrafo
+      grade('LINAMetadados', [198, 198], 24, [[assina('Elaborado por', as.elaborado), assina('Revisado por', as.revisado), assina('Aprovado por', as.aprovado)]], { float: {
+        horizontalAnchor: TableAnchorType.MARGIN, verticalAnchor: TableAnchorType.MARGIN,
+        relativeHorizontalPosition: RelativeHorizontalPosition.LEFT, relativeVerticalPosition: RelativeVerticalPosition.BOTTOM,
+      } }),
+      quebra(),
+    ] : []),
+  ];
+}
+function pop(a) {
   const PROX = SectionType.NEXT_PAGE;
-  const passo = (n, ...c) => new TableRow({ cantSplit: true, children: [
-    cel(px(40), par('LINAPasso', r(n, 'LINAPassoNumero'))), cel(TW - px(40), par('LINAPasso', ...c)),
-  ] });
-  const passos = (...ps) => tabela('LINAPassos', [px(40), TW - px(40)], ps.map(([n, ...c]) => passo(n, ...c)), { tableLook: { firstRow: true, lastRow: true, noHBand: true, noVBand: true } });
-  const meta = (rot, ...v) => [new Paragraph({ style: 'LINAMeta', children: [r(rot, 'LINARotuloMeta'), ...v.map((x) => (typeof x === 'string' ? r(x, null, 1) : x))] })];
-  const tab = (colunas, rows, estilo = 'LINATabela') => tabela(estilo, colunas, rows, { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
-  const mono = (t) => par('LINAMonoCel', t);
-  const assina = (rot) => [new Paragraph({ style: 'LINAAssinatura', children: [r(rot, 'LINARotuloMeta'), r('Nome · data', null, 1)] })];
   const wp = [px(130 + 12), px(130)]; wp.unshift(TW - wp[0] - wp[1]);
   const wr = [px(112), 0, px(152), px(90)]; wr[1] = TW - wr[0] - wr[2] - wr[3];
-  const wh = [px(82), px(122), 0]; wh[2] = TW - wh[0] - wh[1];
   const vazia = () => new TableRow({ cantSplit: true, height: { value: px(31), rule: HeightRule.EXACT }, children: wr.map((w) => cel(w, new Paragraph({}))) });
-  const hist = (v, d, t) => new TableRow({ children: [cel(wh[0], par(undefined, v)), cel(wh[1], mono(d)), cel(wh[2], par(undefined, t))] });
   const esc = (nome, res, dist) => new TableRow({ children: [cel(wp[0], par(undefined, nome)), cel(wp[1], mono(res)), cel(wp[2], mono(dist))] });
   return [
     { children: [
-      par('LINARotulo', 'Procedimento operacional padrão'),
-      par('LINATitulo', 'Nome do procedimento, começando por um substantivo de ação'),
-      grade('LINAMetadados', [200, 200], 20, [[
-        meta('Responsável', 'Coordenação técnica'), meta('Aplica-se a', 'edifício · objeto'), meta('Duração', r('≈ 4 h', 'LINAMonoTexto', 1)),
-      ]]),
+      ...capaPop(a, META_POP),
       par('LINASecaoFio', 'Objetivo'),
       par('LINACorpo', 'Uma ou duas frases sobre o resultado que o procedimento garante, não sobre as tarefas.'),
       par('LINASecao', 'Material'),
@@ -508,8 +567,7 @@ function pop() {
         ['04', 'Nomes de arquivo e caminhos vão em mono: ', r('AAAA-MM-DD_local_E01', 'LINAMonoTexto'), '.'],
       ),
       par('LINAQuebraGrande'),
-      tabela('LINAAtencao', [TW], [new TableRow({ cantSplit: true, children: [cel(TW,
-        par('LINAAtencaoTexto', r('Atenção.', 'LINAAtencaoRotulo'), ' Uma caixa por página, no máximo, para riscos ao equipamento ou às pessoas.'))] })], { tableLook: { firstRow: true, noHBand: true, noVBand: true } }),
+      atencao('Uma caixa por página, no máximo, para riscos ao equipamento ou às pessoas.'),
       quebra(),
     ] },
     { type: PROX, children: [
@@ -539,22 +597,7 @@ function pop() {
         new TableRow({ tableHeader: true, children: [cel(wr[0], par(undefined, 'Data')), cel(wr[1], par(undefined, 'Local / estações')), cel(wr[2], par(undefined, 'Operador')), cel(wr[3], par(undefined, 'Conferido'))] }),
         vazia(), vazia(), vazia(), vazia(), vazia(),
       ], 'LINATabelaRegistro'),
-      par('LINASecaoAfastadaTabela', 'Histórico de revisões'),
-      tab(wh, [
-        new TableRow({ tableHeader: true, children: [cel(wh[0], par(undefined, 'Versão')), cel(wh[1], par(undefined, 'Data')), cel(wh[2], par(undefined, 'Alteração'))] }),
-        hist('1.0', '05/2024', 'Emissão inicial.'),
-        hist('2.0', '08/2025', 'Inclusão da tabela de parâmetros por escala.'),
-        hist('2.1', '03/2026', 'Ajuste do padrão de nome de arquivo.'),
-      ]),
-      par('LINASecaoAfastada', 'Documentos relacionados'),
-      par('LINACorpo', r('POP-03', 'LINAMonoTexto'), ' Calibração do escâner · ', r('POP-07', 'LINAMonoTexto'), ' Registro de nuvens de pontos'),
-      quebra(),
-      // assinaturas: tabela flutuante ancorada na margem inferior (nunca caixa de texto); linha umbro = borda do parágrafo
-      grade('LINAMetadados', [198, 198], 24, [[assina('Elaborado por'), assina('Revisado por'), assina('Aprovado por')]], { float: {
-        horizontalAnchor: TableAnchorType.MARGIN, verticalAnchor: TableAnchorType.MARGIN,
-        relativeHorizontalPosition: RelativeHorizontalPosition.LEFT, relativeVerticalPosition: RelativeVerticalPosition.BOTTOM,
-      } }),
-      quebra(),
+      ...fimPop(META_POP),
     ] },
   ];
 }
@@ -562,7 +605,10 @@ MODELOS.pop.conteudo = pop;
 
 // ---------- peças do documento do aluno ----------
 // Cada peça devolve Paragraph/Table (ou array deles). Figuras e tabelas com título numeram sozinhas.
-function pecas(a, dir) {
+// altMax: altura máxima da figura em px (altura útil da página menos a legenda).
+const LARGO = new WeakSet(); // blocos de largura total: no Artigo interrompem as duas colunas
+const largo = (bs) => { [].concat(bs).forEach((b) => LARGO.add(b)); return bs; };
+function pecas(a, dir, altMax) {
   let nFig = 0, nTab = 0;
   const p = {
     secao: (t) => par('LINASecao', t),
@@ -573,13 +619,13 @@ function pecas(a, dir) {
     tabela: ({ titulo, cab, linhas: ls, fonte, nota }) => {
       const w = Math.floor(TW / cab.length), cols = cab.map((_, i) => (i ? w : TW - w * (cab.length - 1)));
       const linha = (cs, head) => new TableRow({ tableHeader: head, children: cs.map((t, i) => cel(cols[i], par(undefined, t))) });
-      return [
+      return largo([
         ...(titulo ? [par('LINATituloTabela', `Tabela ${++nTab}. ${titulo}`)] : []),
         tabela('LINATabela', cols, [linha(cab, true), ...ls.map((l) => linha(l))], { tableLook: { firstRow: true, noHBand: true, noVBand: true } }),
         ...(fonte ? [par('LINANota', r(`Fonte: ${fonte}`, 'LINAFonte'))] : []),
         ...(nota ? [par('LINANota', nota)] : []),
         ...(fonte || nota ? [] : [quebra()]),
-      ];
+      ]);
     },
     figura: (caminho, legenda, { fonte, largura = Math.floor(TWPX) } = {}) => {
       const arq = path.resolve(dir, caminho);
@@ -587,15 +633,19 @@ function pecas(a, dir) {
       const n = ++nFig; // numera já: a leitura da imagem é assíncrona
       return sharp(arq).metadata().then(({ width, height, format }) => {
         const jpg = format === 'jpeg';
-        return Promise.resolve(jpg || format === 'png' ? fs.readFileSync(arq) : sharp(arq).png().toBuffer()).then((data) => [
+        let alt = Math.round((largura * height) / width), larg = largura;
+        if (alt > altMax) { alt = altMax; larg = Math.round((altMax * width) / height); } // alta demais: reduz na mesma proporção
+        return Promise.resolve(jpg || format === 'png' ? fs.readFileSync(arq) : sharp(arq).png().toBuffer()).then((data) => largo([
           new Paragraph({ style: 'LINAFigura', children: [new ImageRun({
-            type: jpg ? 'jpg' : 'png', data, transformation: { width: largura, height: Math.round((largura * height) / width) },
+            type: jpg ? 'jpg' : 'png', data, transformation: { width: larg, height: alt },
             altText: { name: legenda, description: legenda, title: legenda },
           })] }),
           par('LINALegenda', r(`Figura ${n}.`, 'LINADestaque'), ` ${legenda}`, ...(fonte ? [' ', r(`Fonte: ${fonte}`, 'LINAFonte')] : [])),
-        ]);
+        ]));
       });
     },
+    passos: (itens) => [passos(...itens.map((t, i) => [String(i + 1).padStart(2, '0'), t])), par('LINAQuebraGrande')],
+    atencao: (t) => [atencao(t), quebra()],
     referencias: (itens) => [par('LINASecaoAfastada', 'Referências'), ...itens.map((t) => par('LINAReferencia', t))],
   };
   return new Proxy(p, { get: (o, k) => {
@@ -608,16 +658,44 @@ function pecas(a, dir) {
 async function doDocumento(a) {
   const doc = path.resolve(process.env.DOC), mod = require(doc);
   if (!['relatorio', 'artigo', 'pop'].includes(mod.modelo)) throw new Error(`modelo '${mod.modelo}' não existe; use relatorio, artigo ou pop`);
-  if (mod.modelo !== 'relatorio') throw new Error(`modelo '${mod.modelo}' ainda não está disponível; use relatorio`);
   const meta = mod.meta || {};
   if (!meta.titulo) throw new Error('meta.titulo é obrigatório');
-  const t = { ...MODELOS.relatorio, ref: meta.codigo ? `${meta.codigo} · ${meta.titulo}` : meta.titulo, arq: meta.titulo };
+  const base = { ...MODELOS[mod.modelo], arq: meta.titulo };
+  let t;
+  if (mod.modelo === 'relatorio') {
+    t = { ...base, ref: meta.codigo ? `${meta.codigo} · ${meta.titulo}` : meta.titulo };
+  } else if (mod.modelo === 'artigo') {
+    if (!Array.isArray(meta.autores) || !meta.autores.length) throw new Error('meta.autores é obrigatório (lista de { nome, afiliacao })');
+    if (meta.autores.some((x) => !x?.nome)) throw new Error('meta.autores: cada autor precisa de nome');
+    const sobrenome = meta.autores[0].nome.trim().split(/\s+/).at(-1);
+    t = { ...base, ref: `${sobrenome}${meta.autores.length > 1 ? ' et al.' : ''} · ${meta.tituloCurto || meta.titulo}`, primeira: meta.revista, rodape: meta.doi && `DOI ${meta.doi}` };
+  } else {
+    t = { ...base, ref: meta.numero ? `${meta.numero} · ${meta.titulo}` : meta.titulo, rodape: meta.numero && `LInA · ${meta.numero}${meta.versao ? ` · v. ${meta.versao}` : ''}` };
+  }
+  const altMax = Math.floor((PAGE_H - pg(t).margin.top - PG.margin.bottom) / 15) - 100; // 100 px: espaço acima e legenda
   // peças podem ser assíncronas (figura lê a imagem): resolve tudo, achata
-  const corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc)))).flat(Infinity))).flat(Infinity);
-  const secoes = [
-    { page: { size: PG.size, margin: { top: px(72), bottom: px(72), left: MX, right: MX } }, children: capaRelatorio(a, meta) },
-    { type: SectionType.NEXT_PAGE, children: corpo },
-  ];
+  const corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc), altMax))).flat(Infinity))).flat(Infinity);
+  let secoes;
+  if (mod.modelo === 'relatorio') {
+    secoes = [
+      { page: { size: PG.size, margin: { top: px(72), bottom: px(72), left: MX, right: MX } }, children: capaRelatorio(a, meta) },
+      { type: SectionType.NEXT_PAGE, children: corpo },
+    ];
+  } else if (mod.modelo === 'artigo') {
+    // texto em duas colunas; figura e tabela (LARGO) interrompem em seção de 1 coluna; a última leva uma seção de 1 coluna que equilibra as colunas
+    const grupos = [];
+    for (const b of corpo) {
+      const l = LARGO.has(b), u = grupos.at(-1);
+      if (u?.l === l) u.children.push(b); else grupos.push({ l, children: [b] });
+    }
+    secoes = [
+      { children: capaArtigo(a, meta) },
+      ...grupos.map(({ l, children }) => ({ type: SectionType.CONTINUOUS, ...(l ? {} : { column: COL2 }), children })),
+      ...(grupos.at(-1)?.l ? [] : [{ type: SectionType.CONTINUOUS, children: [quebra()] }]),
+    ];
+  } else {
+    secoes = [{ children: [...capaPop(a, meta), ...corpo, ...fimPop(meta)] }];
+  }
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'documento.docx'), pos(await empacotar(a, t, secoes), false));
 }

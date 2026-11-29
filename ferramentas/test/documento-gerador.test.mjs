@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const JSZip = createRequire(new URL('../../templates/apresentacao/potx/package.json', import.meta.url))('jszip');
+const sharp = createRequire(new URL('../../templates/documento-a4/word/package.json', import.meta.url))('sharp');
 const build = fileURLToPath(new URL('../../templates/documento-a4/word/build.js', import.meta.url));
 const png = fileURLToPath(new URL('../../assets/logos-institutions/funcap/funcap-horizontal-cor.png', import.meta.url));
 
@@ -41,6 +42,7 @@ test('relatório mínimo', async () => {
     assert.deepEqual(readdirSync(g.out), ['documento.docx']);
     const z = await JSZip.loadAsync(readFileSync(join(g.out, 'documento.docx')));
     const xml = await z.file('word/document.xml').async('string');
+    assert.ok(xml.includes('ação') && /(&quot;|")aspas(&quot;|")/.test(xml), 'acento ou aspas do título');
     for (const s of ['P&amp;D &lt;teste&gt;', 'LINASecao', 'LINALista', 'LINANota', 'LINAReferencia', 'LINATituloTabela', 'LINAFigura', 'LINALegenda', 'a &amp; b', '<w:drawing>'])
       assert.ok(xml.includes(s), `falta ${s}`);
     // proporção da figura (a última imagem; a 1ª é o logo da capa)
@@ -78,3 +80,83 @@ test('sem título', () => falha(
 test('imagem inexistente', () => falha(
   `module.exports = { modelo: 'relatorio', meta: { titulo: 'T' }, conteudo: (p) => [p.figura('nada.png', 'x')] };`,
   "imagem 'nada.png' não existe (caminho relativo à pasta do documento)"));
+
+// textos de todos os cabeçalhos/rodapés do .docx, em um só string
+const partes = async (g, re) => {
+  const z = await JSZip.loadAsync(readFileSync(join(g.out, 'documento.docx')));
+  const nomes = Object.keys(z.files).filter((n) => re.test(n));
+  return { z, txt: (await Promise.all(nomes.map((n) => z.file(n).async('string')))).join('\n') };
+};
+
+test('artigo mínimo', async () => {
+  const g = gera(`module.exports = {
+    modelo: 'artigo',
+    meta: {
+      titulo: 'Título do artigo', tituloCurto: 'Curto', revista: 'Revista X · v. 1', doi: '10.1/x',
+      autores: [{ nome: 'Ana Silva', afiliacao: 'UFC' }, { nome: 'Bia Souza', afiliacao: 'USP' }],
+      resumo: 'Resumo do trabalho.', palavrasChave: ['um', 'dois'],
+    },
+    conteudo: (p) => [
+      p.secao('1 · Introdução'), p.paragrafo('Texto.'),
+      p.tabela({ titulo: 'T', cab: ['A', 'B'], linhas: [['1', '2']] }),
+      p.referencias(['SOBRENOME, N. Título. 2026.']),
+    ],
+  };`);
+  try {
+    assert.equal(g.status, 0, g.stderr);
+    const { z, txt: rod } = await partes(g, /word\/footer\d*\.xml$/);
+    assert.ok(rod.includes('DOI 10.1/x'), 'rodapé sem DOI');
+    const cab = (await partes(g, /word\/header\d*\.xml$/)).txt;
+    assert.ok(cab.includes('Silva et al. · Curto') && cab.includes('Revista X · v. 1'), 'cabeçalhos');
+    const xml = await z.file('word/document.xml').async('string');
+    for (const s of ['LINAResumo', 'LINAAutores', '¹', '²', 'um; dois', 'LINAReferencia']) assert.ok(xml.includes(s), `falta ${s}`);
+  } finally { limpa(g); }
+});
+
+test('artigo com um autor: sem et al.', async () => {
+  const g = gera(`module.exports = { modelo: 'artigo', meta: { titulo: 'Longo', autores: [{ nome: 'Ana Silva', afiliacao: 'UFC' }] }, conteudo: (p) => [p.paragrafo('x')] };`);
+  try {
+    assert.equal(g.status, 0, g.stderr);
+    const cab = (await partes(g, /word\/header\d*\.xml$/)).txt;
+    assert.ok(cab.includes('Silva · Longo') && !cab.includes('et al.'), 'cabeçalho');
+  } finally { limpa(g); }
+});
+
+test('pop mínimo', async () => {
+  const g = gera(`module.exports = {
+    modelo: 'pop',
+    meta: {
+      titulo: 'Registrar nuvem', numero: 'POP-01', versao: '1.0', responsavel: 'Coordenação', aplicaSe: 'edifício', duracao: '4 h',
+      historico: [{ versao: '1.0', data: '05/2026', alteracao: 'Emissão.' }], relacionados: ['POP-02 Calibração'],
+      assinaturas: { elaborado: 'Ana', revisado: 'Bia', aprovado: 'Cris' },
+    },
+    conteudo: (p) => [p.secao('Procedimento'), p.passos(['Um.', 'Dois.', 'Três.']), p.atencao('Cuidado.')],
+  };`);
+  try {
+    assert.equal(g.status, 0, g.stderr);
+    const { z, txt: cab } = await partes(g, /word\/header\d*\.xml$/);
+    assert.ok(cab.includes('POP-01 ·'), 'cabeçalho');
+    const xml = await z.file('word/document.xml').async('string');
+    for (const s of ['LINAPasso', 'LINAAtencao', 'Emissão.', 'POP-02', 'Cris']) assert.ok(xml.includes(s), `falta ${s}`);
+  } finally { limpa(g); }
+});
+
+test('artigo sem autores', () => falha(
+  `module.exports = { modelo: 'artigo', meta: { titulo: 'T' }, conteudo: () => [] };`,
+  'meta.autores é obrigatório'));
+
+test('figura alta cabe na página', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-alta-'));
+  try {
+    await sharp({ create: { width: 500, height: 2000, channels: 3, background: '#ccc' } }).png().toFile(join(dir, 'alta.png'));
+    const doc = join(dir, 'x.documento.js'), out = join(dir, 'out');
+    writeFileSync(doc, `module.exports = { modelo: 'relatorio', meta: { titulo: 'T' }, conteudo: (p) => [p.figura('alta.png', 'Alta')] };`);
+    const r = spawnSync(process.execPath, [build], { encoding: 'utf8', env: { ...process.env, DOC: doc, OUT: out } });
+    assert.equal(r.status, 0, r.stderr);
+    const xml = await (await JSZip.loadAsync(readFileSync(join(out, 'documento.docx')))).file('word/document.xml').async('string');
+    const [, cx, cy] = [...xml.matchAll(/<wp:extent cx="(\d+)" cy="(\d+)"/g)].at(-1);
+    const util = (16838 - 140 * 15 - 64 * 15) / 15 * 9525; // altura útil da página A4 em EMU
+    assert.ok(cy <= util, `altura ${cy} > ${util}`);
+    assert.ok(Math.abs(cx / cy / 0.25 - 1) <= 0.01, `proporção ${cx / cy}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
