@@ -22,6 +22,12 @@ test('subcomando desconhecido sai 2', () => {
   assert.match(r.stderr, /não existe/);
 });
 
+test('nome do protótipo sai 2', () => {
+  const r = run('constructor');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /não existe/);
+});
+
 test('ambiente lista Node e sai 0 ou 2', () => {
   const r = run('ambiente');
   assert.ok([0, 2].includes(r.status));

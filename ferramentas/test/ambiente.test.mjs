@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { acharPrograma, acharSoffice, acharPython, instalacao } from '../_ambiente.mjs';
+import { acharPrograma, acharSoffice, acharPython, instalacao, instalacaoJunta } from '../_ambiente.mjs';
 
 test('acharPrograma acha node no PATH', () => {
   assert.notEqual(acharPrograma('node'), null);
@@ -26,4 +26,9 @@ test('instalacao por plataforma', () => {
   assert.match(instalacao('libreoffice', 'win32'), /winget install TheDocumentFoundation\.LibreOffice/);
   assert.equal(instalacao('libreoffice', 'darwin'), 'brew install --cask libreoffice');
   assert.equal(instalacao('python', 'linux'), 'sudo apt install python3');
+});
+
+test('instalacaoJunta: linha única do winget', () => {
+  assert.equal(instalacaoJunta(['node', 'python', 'libreoffice', 'git']),
+    'winget install OpenJS.NodeJS.LTS Python.Python.3.13 TheDocumentFoundation.LibreOffice Git.Git');
 });

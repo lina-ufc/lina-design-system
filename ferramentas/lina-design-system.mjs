@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // lina-design-system <subcomando> [args]: despacho dos subcomandos do plugin.
-import { acharPrograma, acharPython, acharSoffice, instalacao, rodar } from './_ambiente.mjs';
+import { acharPrograma, acharPython, acharSoffice, instalacao, instalacaoJunta, rodar } from './_ambiente.mjs';
 import { fail } from './_carregar.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
@@ -28,7 +28,7 @@ function ambiente() {
   for (const [nome, achou] of opcionais) process.stdout.write(`${nome} (opcional): ${achou ? 'ok' : 'falta'}\n`);
   for (const chave of faltam) process.stdout.write(`Instalar ${chave}: ${instalacao(chave)}\n`);
   if (process.platform === 'win32' && faltam.length > 1)
-    process.stdout.write(`Tudo de uma vez: ${faltam.map((c) => instalacao(c)).join('; ')}\n`);
+    process.stdout.write(`Tudo de uma vez: ${instalacaoJunta(faltam)}\n`);
   process.exitCode = faltam.length ? 2 : 0;
 }
 
@@ -53,6 +53,6 @@ Cada subcomando aceita --help.
 
 const [nome, ...resto] = process.argv.slice(2);
 if (!nome || nome === '--help' || nome === '-h') process.stdout.write(AJUDA);
-else if (!SUBCOMANDOS[nome]) fail(`subcomando '${nome}' não existe. Veja lina-design-system --help`);
+else if (!Object.hasOwn(SUBCOMANDOS, nome)) fail(`subcomando '${nome}' não existe. Veja lina-design-system --help`);
 else if (resto.includes('--help')) process.stdout.write(SUBCOMANDOS[nome].ajuda);
 else SUBCOMANDOS[nome].rodar(resto);

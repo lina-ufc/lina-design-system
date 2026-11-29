@@ -19,7 +19,7 @@ export function acharPrograma(nome, { path = process.env.PATH ?? '', locais = []
 
 export function rodar(cmd, args, opts = {}) {
   const shell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(cmd);
-  const r = spawnSync(cmd, args, { encoding: 'utf8', shell, ...opts });
+  const r = spawnSync(shell ? `"${cmd}"` : cmd, args, { encoding: 'utf8', shell, ...opts });
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
@@ -49,3 +49,7 @@ const INSTALACAO = {
 
 export const instalacao = (programa, plataforma = process.platform) =>
   INSTALACAO[programa][plataforma] ?? INSTALACAO[programa].linux;
+
+// Windows: um só `winget install` com os ids dos programas que faltam.
+export const instalacaoJunta = (programas) =>
+  `winget install ${programas.map((p) => instalacao(p, 'win32').replace('winget install ', '')).join(' ')}`;
