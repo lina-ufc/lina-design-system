@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node (ESM, `node:test`), GitHub Actions (`windows-latest`, `ubuntu-24.04`), CLIs `claude` 2.1.330, `codex` 0.154.0, `agy` 1.5.13 (instalados na máquina do dono).
 
-**Spec:** [`../../specs/2026-11-29-plugin-lina-design-system.md`](../../specs/2026-11-29-plugin-lina-design-system.md), seções "Distribuição", "Windows", "Atualizações", "Verificação".
+**Spec:** [`../../../specs/done/2026-11-29-plugin-lina-design-system.md`](../../../specs/done/2026-11-29-plugin-lina-design-system.md), seções "Distribuição", "Windows", "Atualizações", "Verificação".
 
 ## Fatos apurados (2026-11-29, docs + testes em cópia no scratchpad)
 

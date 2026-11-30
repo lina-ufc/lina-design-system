@@ -1,6 +1,6 @@
 # Plugin lina-design-system
 
-Spec: [`../../specs/2026-11-29-plugin-lina-design-system.md`](../../specs/2026-11-29-plugin-lina-design-system.md).
+Spec: [`../../../specs/done/2026-11-29-plugin-lina-design-system.md`](../../../specs/done/2026-11-29-plugin-lina-design-system.md).
 Estado: [`progress.md`](progress.md).
 
 Ordem de leitura e execução:

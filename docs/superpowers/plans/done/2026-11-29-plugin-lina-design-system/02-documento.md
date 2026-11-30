@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node (ESM nas ferramentas, CommonJS no gerador, `node:test`), `docx`, `fflate` e `sharp` em `templates/documento-a4/word/node_modules`, `wordcraft-cli` (opcional) ou LibreOffice para o PDF.
 
-**Spec:** [`../../specs/2026-11-29-plugin-lina-design-system.md`](../../specs/2026-11-29-plugin-lina-design-system.md), seções "Documento", "Comando", "Windows" e "Verificação".
+**Spec:** [`../../../specs/done/2026-11-29-plugin-lina-design-system.md`](../../../specs/done/2026-11-29-plugin-lina-design-system.md), seções "Documento", "Comando", "Windows" e "Verificação".
 
 ## Global Constraints
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** HTML dos fragmentos (classes de `site.css`: `lead`, `spec`, `mono`, `cap`, `regras`), Python 3 (`sistema.py`), Node (`node:test`), navegador do app para conferir a página.
 
-**Spec:** [`../../specs/2026-11-29-plugin-lina-design-system.md`](../../specs/2026-11-29-plugin-lina-design-system.md), seções "Página do site", "Pré-requisitos do aluno", "Atualizações", "Verificação". Fatos dos agentes: tabela "Fatos apurados" de [`04-plugin.md`](04-plugin.md).
+**Spec:** [`../../../specs/done/2026-11-29-plugin-lina-design-system.md`](../../../specs/done/2026-11-29-plugin-lina-design-system.md), seções "Página do site", "Pré-requisitos do aluno", "Atualizações", "Verificação". Fatos dos agentes: tabela "Fatos apurados" de [`04-plugin.md`](04-plugin.md).
 
 ## Global Constraints
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node (ESM, `node:test`, `node:child_process`), pptxgenjs, sharp e jszip já instalados em `templates/apresentacao/potx/node_modules`, Python 3 só com a biblioteca padrão (`post.py`, `embed-deck-stage.py`), LibreOffice para o PDF.
 
-**Spec:** [`../../specs/2026-11-29-plugin-lina-design-system.md`](../../specs/2026-11-29-plugin-lina-design-system.md)
+**Spec:** [`../../../specs/done/2026-11-29-plugin-lina-design-system.md`](../../../specs/done/2026-11-29-plugin-lina-design-system.md)
 
 ## Global Constraints
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node (ESM, `node:test`, `fetch` nativo, `node:http` só nos testes), `jszip` e `sharp` de `templates/apresentacao/potx/node_modules`, `pdftoppm` (opcional), `wordcraft-cli` (opcional), LibreOffice.
 
-**Spec:** [`../../specs/2026-11-29-plugin-lina-design-system.md`](../../specs/2026-11-29-plugin-lina-design-system.md), seções "Comando", "Windows", "Atualizações", "Verificação".
+**Spec:** [`../../../specs/done/2026-11-29-plugin-lina-design-system.md`](../../../specs/done/2026-11-29-plugin-lina-design-system.md), seções "Comando", "Windows", "Atualizações", "Verificação".
 
 ## Global Constraints
 

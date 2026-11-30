@@ -167,3 +167,4 @@ Verificação rodada:
 - 2026-11-29 — plano 05: tarefa 4 feita e revisada (`f033480`).
 - 2026-11-29 — plano 05: revisão final — 4 importantes e 7 menores corrigidos (`42a5dc5`); re-revisão limpa. Falta a Task 5 (depois do push).
 - 2026-11-29 — plano 05: tarefa 5 — página publicada conferida; instalação do GitHub nos três agentes (0.1.0); relatório real no Claude Code com `.docx` e `.pdf`, plugin intacto. Comando do Claude Code trocado para URL https (atalho clonava por SSH). Plano 05 completo.
+- 2026-11-30 — tag `plugin-v0.1.0` e release publicadas (workflow `Release · plugin` verde). Conjunto concluído.
