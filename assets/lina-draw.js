@@ -6,7 +6,7 @@
   const shape = (blocks, s, ox = 0, oy = 0, r = 0.5) => geo().outlinePath(blocks, r, s, ox, oy);
   const letter = (k, s, ox = 0, oy = 0, r = 0.5) => shape(geo().LETTERS[k].blocks, s, ox, oy, r);
   const wordmark = (s, ox = 0, oy = 0, r = 0.5) => ORDER.map((k) => letter(k, s, ox + lx(k) * s, oy, r)).join(' ');
-  const vertical = (s, ox = 0, oy = 0) => [letter('L', s, ox, oy), letter('I', s, ox + 4.5 * s, oy), letter('n', s, ox, oy + 6.5 * s), letter('A', s, ox + 5.5 * s, oy + 6.5 * s)].join(' ');
+  const vertical = (s, ox = 0, oy = 0) => [letter('L', s, ox, oy), letter('I', s, ox + 4.5 * s, oy), letter('n', s, ox + 1.5 * s, oy + 5.5 * s), letter('A', s, ox + 7 * s, oy + 5.5 * s)].join(' ');
   const blocksOf = (k, s, ox = 0, oy = 0) => geo().LETTERS[k].blocks.map(([x, y, b]) => ({ x: ox + x * s, y: oy + y * s, w: b * s, h: b * s }));
   const allBlocks = (s, ox = 0, oy = 0) => ORDER.flatMap((k) => blocksOf(k, s, ox + lx(k) * s, oy));
   function grid(x, y, w, h, step, stroke, sw = 1, dash = '') {

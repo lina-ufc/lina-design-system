@@ -2,6 +2,12 @@
 
 A primeira linha `## x.y.z` é a versão atual. Release: tag `marca-vX.Y.Z`, gerada por `sh downloads/marca.sh --publicar`.
 
+## 1.2.0 — 2026-12-08
+
+- Vertical rearranjado: nA sobe ½ célula e anda ¾ de célula à direita; o A fica ao lado do I. Mede 6 × 5¾ células (era 5¼ × 6¼). Vale para o vertical e o vertical vazado, em todas as cores.
+- Assinatura vertical, PT e EN: o vertical com o nome ao lado, nas seis cores das outras assinaturas (`lina-assinatura-{pt,en}-vertical-*`). O pacote passa a 67 variações.
+- `LINA-Marca.vectorcraft`: pranchetas reorganizadas em linhas (logotipo, vazados e selo, assinaturas, construção) e renomeadas como os arquivos.
+
 ## 1.1.0 — 2026-11-22
 
 - "A" em cor própria nas assinaturas (bloco e lateral, PT e EN), como no horizontal e no vertical: umbro nas versões ferro e ferro sobre creme, damasco em creme sobre ferro, areia em creme sobre umbro. O A diferente representa a sobreposição de arte, arquitetura e ambiente.
