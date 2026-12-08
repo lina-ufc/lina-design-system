@@ -2,6 +2,11 @@
 
 A primeira linha `## x.y.z` é a versão atual. Release: tag `marca-vX.Y.Z`, gerada por `sh downloads/marca.sh --publicar`.
 
+## 1.2.1 — 2026-12-08
+
+- `LINA-Marca.vectorcraft`: apagados seis retângulos soltos fora das pranchetas.
+- Página Baixar: contagem (67 variações) e tamanhos dos arquivos.
+
 ## 1.2.0 — 2026-12-08
 
 - Vertical rearranjado: nA sobe ½ célula e anda ¾ de célula à direita; o A fica ao lado do I. Mede 6 × 5¾ células (era 5¼ × 6¼). Vale para o vertical e o vertical vazado, em todas as cores.
