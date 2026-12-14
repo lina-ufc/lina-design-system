@@ -1,0 +1,24 @@
+/* Página de validação do carrossel. A lâmina é desenhada a 1080×1350 e reduzida por transform. */
+body { margin: 0; padding: 24px; background: var(--nata); color: var(--umbro); font-family: "Outfit", sans-serif; }
+.pagina-topo h1 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+#estado { margin: 0 0 20px; font-size: 15px; }
+#estado.erro { color: var(--ferro); }
+.fileira { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+
+.moldura { overflow: hidden; flex: none; box-shadow: 0 0 0 1px var(--fio-forte); }
+.lamina { position: relative; width: 1080px; height: 1350px; transform-origin: 0 0; font-family: "Outfit", sans-serif; font-style: normal; overflow: hidden; }
+
+/* texto: caixa de altura fixa; se o texto não couber, vaza e a autochecagem acusa */
+.tx { box-sizing: border-box; min-width: 0; overflow: visible; overflow-wrap: normal; }
+.tag { position: absolute; left: 80px; top: 80px; width: 920px; letter-spacing: .08em; }
+.miolo { position: absolute; left: 80px; top: 190px; width: 920px; height: 960px; display: flex; flex-direction: column; gap: 40px; }
+.lamina[data-tipo="capa"] .miolo { justify-content: space-between; }
+.sig { position: absolute; left: 80px; top: 1189px; width: 400px; height: 81px; }
+
+.prog-linha { display: flex; gap: 20px; }
+.prog-linha .hora { flex: none; width: 180px; }
+.prog-linha .atividade { flex: 1; }
+
+.pal-topo { display: flex; gap: 40px; align-items: flex-start; }
+.pal-topo .quem { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.foto { flex: none; width: 420px; height: 525px; object-fit: cover; object-position: top; display: block; }
