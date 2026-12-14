@@ -32,7 +32,7 @@
 
 ---
 
-### Tarefa 1: esqueleto, escala, autochecagem e sequência de Eventos
+### Task 1: esqueleto, escala, autochecagem e sequência de Eventos
 
 **Arquivos:**
 - Criar: `prototipo/instagram/index.html`, `prototipo/instagram/carrossel.js`, `prototipo/instagram/carrossel.css`
@@ -50,7 +50,7 @@
 - [ ] **Passo 5:** teste do foco 1 e 5: trocar temporariamente o título da capa por 90 caracteres; esperado: `conferirLaminas()` devolve item com `regra: 'estouro'`. Desfazer.
 - [ ] **Passo 6:** captura de tela das quatro lâminas; olhar. Commit `feat(instagram): protótipo do carrossel com Eventos e autochecagem`.
 
-### Tarefa 2: as outras cinco categorias
+### Task 2: as outras cinco categorias
 
 **Arquivos:**
 - Modificar: `prototipo/instagram/carrossel.js` (só `CATEGORIAS` e tipos de lâmina novos)
@@ -64,7 +64,7 @@
 - [ ] **Passo 3:** `await conferirLaminas()` → `[]`. Rodar `node ferramentas/_aspecto.mjs prototipo/instagram` se aceitar pasta; esperado `distorcidas: 0` (se não aceitar, checar `naturalWidth/naturalHeight` contra a caixa no `javascript_tool`).
 - [ ] **Passo 4:** captura de cada categoria; olhar. Commit `feat(instagram): seis categorias no protótipo`.
 
-### Tarefa 3: variantes de cor, foto e capa
+### Task 3: variantes de cor, foto e capa
 
 **Arquivos:**
 - Modificar: `prototipo/instagram/carrossel.js`, `prototipo/instagram/index.html`, `prototipo/instagram/carrossel.css`
@@ -79,7 +79,7 @@
 - [ ] **Passo 4:** foco 3: rodar `conferirLaminas()` nas 2×2×2 = 8 combinações (loop no `javascript_tool` trocando `opcoes`). Esperado: `[]` em todas. Par inválido: trocar o par, não relaxar a checagem.
 - [ ] **Passo 5:** commit `feat(instagram): variantes de cor, foto e capa`.
 
-### Tarefa 4: sobreposições e simulação da grade do perfil
+### Task 4: sobreposições e simulação da grade do perfil
 
 **Arquivos:**
 - Modificar: `prototipo/instagram/carrossel.js`, `prototipo/instagram/carrossel.css`, `prototipo/instagram/index.html`
@@ -93,7 +93,7 @@
 - [ ] **Passo 3:** foco 2: no `javascript_tool`, para cada capa na grade, conferir que título e assinatura cabem na janela 3:4 (caixa do elemento dentro do recorte). Esperado: nenhum cortado.
 - [ ] **Passo 4:** captura do perfil a 390 px de largura (`resize_window` preset mobile); olhar se o título lê. Voltar `resize_window` para desktop. Commit `feat(instagram): margens e simulação do perfil`.
 
-### Tarefa 5: revisão, publicação e parada
+### Task 5: revisão, publicação e parada
 
 **Arquivos:**
 - Modificar: o que a revisão pedir, só em `prototipo/instagram/`
