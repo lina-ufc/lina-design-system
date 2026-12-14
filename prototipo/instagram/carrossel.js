@@ -265,11 +265,12 @@ function no(tag, cls, estilo, ...filhos) {
 }
 
 // Caixa de texto de altura fixa (linhas × entrelinha): o que passar vaza e a autochecagem acusa.
+// auto: a altura segue o texto real, até o máximo de `linhas` (acima disso vaza e é acusado igual).
 // O texto fica num div interno: sua altura é só linhas × entrelinha, sem o excesso dos glifos da Outfit.
-function tx(papel, texto, { linhas = 1, peso = 500, cor, lh = 1.15, cls = '', estilo = {} } = {}) {
+function tx(papel, texto, { linhas = 1, peso = 500, cor, lh = 1.15, cls = '', auto = false, estilo = {} } = {}) {
   const px = TIPO[papel], alt = Math.round(px * lh);
   const e = no('div', `tx ${cls}`.trim(), {
-    fontSize: `${px}px`, lineHeight: `${alt}px`, height: `${linhas * alt}px`, fontWeight: peso, color: COLORS[cor], ...estilo,
+    fontSize: `${px}px`, lineHeight: `${alt}px`, [auto ? 'maxHeight' : 'height']: `${linhas * alt}px`, fontWeight: peso, color: COLORS[cor], ...estilo,
   });
   e.dataset.papel = papel;
   e.append(no('div', 'tx-in', {}, texto));
@@ -304,7 +305,7 @@ function textura(fundo, tom, w, h, seed) {
   return TEXTURAS.get(k);
 }
 
-// Placa de foto (nata, borda fina). 'pontilhada': pontos na tinta do par; 'original': foto inteira com respiro.
+// Placa de foto (nata, borda fina). 'pontilhada': pontos na tinta do par; 'original': foto sem pontilhado (cover) com respiro.
 // estilo: tamanho (retrato 420×525 por padrão). A foto cobre a placa (cover), nunca estica.
 function foto(P, o, estilo = {}) {
   const placa = no('div', 'foto', { background: COLORS.nata, ...estilo });
@@ -351,7 +352,7 @@ function placaApoio(c) {
 // Cada construtor devolve os filhos de .miolo (c = campos, P = par de cores, o = opções).
 const CONSTRUTORES = {
   capa: (c, P, o) => capa(o, {
-    titulo: tx('titulo', c.nome, { linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
+    titulo: tx('titulo', c.nome, { auto: true, linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
     dados: col(28, tx('numero', c.data, { peso: 800, cor: P.destaque }), tx('texto', c.hora, { cor: P.texto }), tx('texto', c.local, { linhas: 2, cor: P.texto })),
     midia: midia(P, o, false),
   }),
@@ -370,7 +371,7 @@ const CONSTRUTORES = {
     tx('corpo', c.bio, { linhas: 8, cor: P.texto, lh: 1.2 }),
   ],
   'capa-bolsa': (c, P, o) => capa(o, {
-    titulo: col(28, sub(c.sigla, P), tx('titulo', c.titulo, { linhas: 4, peso: 800, lh: 1.1, cor: P.texto })),
+    titulo: col(28, sub(c.sigla, P), tx('titulo', c.titulo, { auto: true, linhas: 4, peso: 800, lh: 1.1, cor: P.texto })),
     dados: col(20, rot('Datas-chave', P), ...c.datas.map((d) => tx('texto', d, { cor: P.texto }))),
     midia: midia(P, o, false),
   }),
@@ -381,7 +382,7 @@ const CONSTRUTORES = {
     ...c.itens.map((i) => tx('texto', i, { cor: P.texto })),
   ],
   'capa-noticia': (c, P, o) => capa(o, {
-    titulo: tx('titulo', c.titulo, { linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
+    titulo: tx('titulo', c.titulo, { auto: true, linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
     midia: midia(P, o, true),
     b: foto(P, o, { width: '920px', height: '575px' }),
   }),
@@ -398,12 +399,12 @@ const CONSTRUTORES = {
     col(4, tx('nomes', c.autor, { peso: 800, cor: P.destaque }), tx('nomes', c.cargo, { peso: 300, cor: P.texto })),
   ],
   'capa-producao': (c, P, o) => capa(o, {
-    titulo: col(16, rot(c.tipo, P), tx('titulo', c.titulo, { linhas: 5, peso: 800, lh: 1.1, cor: P.texto })),
+    titulo: col(16, rot(c.tipo, P), tx('titulo', c.titulo, { auto: true, linhas: 5, peso: 800, lh: 1.1, cor: P.texto })),
     dados: col(16, tx('texto', c.veiculo, { linhas: 2, cor: P.texto }), tx('nomes', c.autores, { linhas: 3, cor: P.destaque })),
     midia: midia(P, o, false),
   }),
   'capa-projeto': (c, P, o) => capa(o, {
-    titulo: col(16, rot(c.tipo, P), tx('titulo', c.titulo, { linhas: 4, peso: 800, lh: 1.1, cor: P.texto })),
+    titulo: col(16, rot(c.tipo, P), tx('titulo', c.titulo, { auto: true, linhas: 4, peso: 800, lh: 1.1, cor: P.texto })),
     dados: col(12, rot('Coordenação', P), tx('chamada', c.coordenacao, { peso: 800, lh: 1.1, linhas: 2, cor: P.texto })),
     midia: midia(P, o, true),
   }),
@@ -413,7 +414,7 @@ const CONSTRUTORES = {
     placaApoio(c),
   ],
   'capa-defesa': (c, P, o) => capa(o, {
-    titulo: col(20, rot(c.nivel, P), tx('titulo', c.titulo, { linhas: 5, peso: 800, lh: 1.1, cor: P.texto })),
+    titulo: col(20, rot(c.nivel, P), tx('titulo', c.titulo, { auto: true, linhas: 5, peso: 800, lh: 1.1, cor: P.texto })),
     dados: col(16, tx('chamada', c.candidato, { peso: 800, lh: 1.1, cor: P.destaque }), tx('texto', c.data, { cor: P.texto }), tx('texto', c.local, { linhas: 2, cor: P.texto })),
     midia: midia(P, o, false),
   }),
@@ -570,13 +571,25 @@ window.conferirLaminas = async function conferirLaminas() {
 };
 
 // Re-renderiza com as opções dadas e re-roda a autochecagem; o resultado vai para #estado e para conferirLaminas().
+// Erro vai para #estado. Chamadas concorrentes (cliques rápidos): só a última escreve o resultado.
+let GERACAO = 0;
 window.renderizarCom = async function renderizarCom(opcoes = {}) {
-  OPCOES = { ...OPCOES_PADRAO, ...opcoes };
+  const minha = ++GERACAO;
   const estado = document.getElementById('estado');
-  renderizar();
-  const erros = await conferirLaminas();
-  estado.textContent = erros.length ? `Autochecagem: ${erros.length} problema(s). ${erros.map((e) => `${e.lamina} [${e.regra}] ${e.detalhe}`).join(' | ')}` : 'Autochecagem: tudo certo.';
-  estado.classList.toggle('erro', erros.length > 0);
+  try {
+    OPCOES = { ...OPCOES_PADRAO, ...opcoes };
+    renderizar();
+    const erros = await conferirLaminas();
+    if (minha !== GERACAO) return;
+    estado.textContent = erros.length ? `Autochecagem: ${erros.length} problema(s). ${erros.map((e) => `${e.lamina} [${e.regra}] ${e.detalhe}`).join(' | ')}` : 'Autochecagem: tudo certo.';
+    estado.classList.toggle('erro', erros.length > 0);
+  } catch (e) {
+    if (minha === GERACAO) {
+      estado.textContent = `Erro ao montar as lâminas: ${e.message}`;
+      estado.classList.add('erro');
+    }
+    throw e;
+  }
 };
 
 const GRUPOS = {
@@ -599,20 +612,13 @@ function controles() {
   form.addEventListener('change', () => {
     const novo = Object.fromEntries(Object.keys(GRUPOS).map((g) => [g, form.elements[g].value]));
     history.replaceState(null, '', `?${new URLSearchParams(novo)}`);
-    renderizarCom(novo);
+    renderizarCom(novo).catch(() => {}); // erro já está em #estado
   });
   return opcoes;
 }
 
 async function iniciar() {
-  const estado = document.getElementById('estado');
-  try {
-    await prepararFoto();
-    await renderizarCom(controles());
-  } catch (e) {
-    estado.textContent = `Erro ao montar as lâminas: ${e.message}`;
-    estado.classList.add('erro');
-    throw e;
-  }
+  await prepararFoto();
+  await renderizarCom(controles());
 }
 iniciar();
