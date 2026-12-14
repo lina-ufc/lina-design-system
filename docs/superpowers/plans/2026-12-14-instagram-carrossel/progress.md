@@ -1,6 +1,6 @@
 # Carrossel de Instagram LInA — Progresso da implementação
 
-**Última atualização:** 2026-12-14. Branch `main`; nada implementado.
+**Última atualização:** 2026-12-14. Branch `instagram/01-artefato`; desenho de Bolsas fechado no rascunho, gerador não iniciado.
 
 Índice: [`README.md`](README.md).
 
@@ -23,7 +23,7 @@
 | 02 — motor e Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 03 — `.vectorcraft` de Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito |
-| 05 — Bolsas | `[░░░░░░░░░░]` | — | Não escrito |
+| 05 — Bolsas | `[░░░░░░░░░░]` | — | Desenho e formulário fechados na spec (`4085e79`); página do site feita (`d994f08`); gerador não escrito |
 | 06 — Notícias | `[░░░░░░░░░░]` | — | Não escrito |
 | 07 — Produção acadêmica | `[░░░░░░░░░░]` | — | Não escrito |
 | 08 — Projetos | `[░░░░░░░░░░]` | — | Não escrito |
@@ -51,6 +51,8 @@
 1. Cor e capa escolhidas (2026-12-14). Tratamento visual (fios, foto de fundo, texturas) em segunda rodada do artefato. Bloqueia o 02.
 
 ## Changelog
+
+- 2026-12-14 — Bolsas: capa enxuta, formulário, seis lâminas e regra de corpo mínimo na spec (`4085e79`); página Posts de Instagram no site e semente sorteada no gerador de padrões (`d994f08`).
 
 - 2026-12-14 — Dono escolheu cor por categoria e capa B; recusou os dois tratamentos de foto (falta nuance: fios, foto de fundo tratada, texturas). Segunda rodada do artefato.
 - 2026-12-14 — Tarefa 5 do 01: artefato publicado; parada para o dono.
