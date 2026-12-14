@@ -10,6 +10,7 @@ import { catalogoLayouts, gerarDeck } from './_deck.mjs';
 import { listarComponentes } from './_componentes.mjs';
 import { gerarDocumento } from './_documento.mjs';
 import { conferir } from './_conferir.mjs';
+import { CATEGORIAS, conferirPost, gerarPost } from './_post.mjs';
 import { agenteDetectado, avisoDiario, compararVersoes, mensagemAtualizacao, versaoInstalada, versaoPublicada } from './_versao.mjs';
 
 const AJUDA_AMBIENTE = `lina-design-system ambiente
@@ -84,10 +85,12 @@ function componentes(args) {
 
 const AJUDA_INICIAR = `lina-design-system iniciar deck [nome]
 lina-design-system iniciar documento [nome] --modelo relatorio|artigo|pop
+lina-design-system iniciar post [nome] --categoria bolsas
 
 deck: cria <nome>.deck.js na pasta atual (padrão: apresentacao.deck.js), um deck de seis
 slides para editar. documento: cria <nome>.documento.js (padrão: documento.documento.js),
-um documento do modelo escolhido para editar. Não sobrescreve arquivo existente.
+um documento do modelo escolhido para editar. post: cria <nome>.post.js (padrão: post.post.js),
+um post de Instagram da categoria escolhida para editar. Não sobrescreve arquivo existente.
 `;
 
 const MODELOS_DOC = ['relatorio', 'artigo', 'pop'];
@@ -95,10 +98,20 @@ const exemplo = (arq) => fileURLToPath(new URL(`../exemplos/${arq}`, import.meta
 
 function iniciar(args) {
   let v;
-  try { v = parseArgs({ args, allowPositionals: true, options: { modelo: { type: 'string' } } }); }
+  try { v = parseArgs({ args, allowPositionals: true, options: { modelo: { type: 'string' }, categoria: { type: 'string' } } }); }
   catch (e) { fail(`${e.message.replace(/\. To specify.*/, '')}. Veja: lina-design-system iniciar --help`); }
   const [tipo, nome] = v.positionals;
-  if (tipo !== 'deck' && tipo !== 'documento') fail('use: lina-design-system iniciar deck [nome] ou iniciar documento [nome] --modelo relatorio|artigo|pop');
+  if (!['deck', 'documento', 'post'].includes(tipo)) fail('use: lina-design-system iniciar deck [nome], iniciar documento [nome] --modelo relatorio|artigo|pop ou iniciar post [nome] --categoria bolsas');
+  if (tipo === 'post') {
+    const cat = v.values.categoria ?? 'bolsas';
+    if (!Object.hasOwn(CATEGORIAS, cat)) fail(`categoria "${cat}" ainda não existe; disponível: ${Object.keys(CATEGORIAS).join(', ')}`);
+    const destino = `${(nome ?? 'post').replace(/(\.post)?\.js$/, '')}.post.js`;
+    if (existsSync(destino)) fail(`${destino} já existe. Escolha outro nome ou apague o arquivo.`);
+    // A foto do exemplo é relativa a ele: na cópia vira caminho absoluto (barras normais, vale no Windows).
+    const foto = exemplo('img/bolsas-capa.jpg').replaceAll('\\', '/').replaceAll("'", "\\'");
+    writeFileSync(destino, readFileSync(exemplo(CATEGORIAS[cat]), 'utf8').replace("'img/bolsas-capa.jpg'", () => `'${foto}'`));
+    return process.stdout.write(`Criado ${destino}. Próximo passo: lina-design-system post ${destino}\n`);
+  }
   if (tipo === 'deck') {
     const destino = `${(nome ?? 'apresentacao').replace(/(\.deck)?\.js$/, '')}.deck.js`;
     if (existsSync(destino)) fail(`${destino} já existe. Escolha outro nome ou apague o arquivo.`);
@@ -148,11 +161,29 @@ async function documento(args) {
   process.stdout.write(`${r.docx}\n${r.pdf}\n`);
 }
 
+const AJUDA_POST = `lina-design-system post <arquivo> [--saida PASTA]
+
+Gera <nome>-post/ com as seis lâminas (01.png a 06.png, 1080 × 1350, e os SVG), legenda.txt
+(legenda e texto alternativo) e semente.txt, na pasta atual ou em --saida. Sem "semente" no
+arquivo, cada geração sorteia uma; com ela, o resultado se repete. Campo faltando ou texto
+que não cabe faz o comando falhar, listando tudo.
+`;
+
+async function post(args) {
+  let v;
+  try { v = parseArgs({ args, allowPositionals: true, options: { saida: { type: 'string', default: '.' } } }); }
+  catch (e) { fail(`${e.message.replace(/\. To specify.*/, '')}. Veja: lina-design-system post --help`); }
+  if (v.positionals.length !== 1) fail('use: lina-design-system post <arquivo> [--saida PASTA]');
+  const r = await gerarPost({ arquivo: v.positionals[0], saida: v.values.saida });
+  process.stdout.write(`${r.pngs.join('\n')}\n`);
+}
+
 const AJUDA_CONFERIR = `lina-design-system conferir <arquivo> [--saida PASTA]
 
-Confere um .pptx, .docx ou .pdf: avisa de imagem distorcida (.pptx e .docx) e grava uma PNG
+Confere um .pptx, .docx, .pdf ou .post.js: avisa de imagem distorcida (.pptx e .docx) e grava uma PNG
 por página (50 dpi) numa pasta temporária ou em --saida; os caminhos saem um por linha.
 Sai com 1 se achar problema. Páginas precisam de pdftoppm (veja: lina-design-system ambiente).
+Em .post.js confere os campos e o encaixe do texto (PNG a 50 %), sem pdftoppm.
 `;
 
 async function conferirCmd(args) {
@@ -160,7 +191,7 @@ async function conferirCmd(args) {
   try { v = parseArgs({ args, allowPositionals: true, options: { saida: { type: 'string' } } }); }
   catch (e) { fail(`${e.message.replace(/\. To specify.*/, '')}. Veja: lina-design-system conferir --help`); }
   if (v.positionals.length !== 1) fail('use: lina-design-system conferir <arquivo> [--saida PASTA]');
-  const r = await conferir(v.positionals[0], { saida: v.values.saida });
+  const r = await (v.positionals[0].endsWith('.post.js') ? conferirPost : conferir)(v.positionals[0], { saida: v.values.saida });
   const linhas = [...r.problemas.map((p) => `Problema: ${p}`), ...(r.aviso ? [r.aviso] : []), ...r.paginas];
   if (linhas.length) process.stdout.write(`${linhas.join('\n')}\n`);
   process.exitCode = r.problemas.length ? 1 : 0;
@@ -198,6 +229,7 @@ const SUBCOMANDOS = {
   iniciar: { ajuda: AJUDA_INICIAR, rodar: iniciar },
   deck: { ajuda: AJUDA_DECK, rodar: deck },
   documento: { ajuda: AJUDA_DOCUMENTO, rodar: documento },
+  post: { ajuda: AJUDA_POST, rodar: post },
   conferir: { ajuda: AJUDA_CONFERIR, rodar: conferirCmd },
   versao: { ajuda: AJUDA_VERSAO, rodar: versao },
   cores: { ajuda: 'lina-design-system cores\n\nLista as cores da paleta LINA (nomes aceitos em --colors e --tones).\n', rodar: repassar('textura.mjs', ['--list-colors']) },
