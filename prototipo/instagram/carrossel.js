@@ -472,6 +472,10 @@ function montarLamina(categoria, lamina, opcoes = {}) {
   sig.dataset.ck = '';
   sig.dataset.cor = P.assinatura;
   el.append(sig);
+  // Guias (margem e corte 3:4): camada própria, escondida por padrão; ver .guias no CSS.
+  el.append(no('div', 'guias', {},
+    no('div', 'guia-margem', { inset: `${MARGEM}px` }),
+    no('div', 'guia-corte', { left: `${CORTE_GRADE.x0}px`, width: `${CORTE_GRADE.x1 - CORTE_GRADE.x0}px` })));
   return no('div', 'moldura', { width: `${W * k}px`, height: `${H * k}px` }, el);
 }
 
@@ -480,6 +484,22 @@ function renderizar(raiz = document.getElementById('laminas')) {
   raiz.replaceChildren(...Object.entries(CATEGORIAS).map(([id, cat]) =>
     no('section', 'categoria', {}, no('h2', '', {}, cat.nome),
       no('div', 'fileira', {}, ...cat.laminas.map((l) => montarLamina(id, l))))));
+  renderizarPerfil();
+}
+
+// Simulação da grade do perfil: 390 px, 3 colunas, 1 px entre células, capa recortada em 3:4 centrado.
+// Ordem de publicação plausível: a mais recente no topo à esquerda.
+const PERFIL_ORDEM = ['noticias', 'eventos', 'bolsas', 'defesas', 'producao', 'projetos'];
+const PERFIL_LARGURA = 390;
+function renderizarPerfil(raiz = document.getElementById('perfil-grade')) {
+  const largura = CORTE_GRADE.x1 - CORTE_GRADE.x0;
+  const k = ((PERFIL_LARGURA - 2) / 3) / largura; // escala da lâmina dentro da célula
+  raiz.replaceChildren(...PERFIL_ORDEM.map((id) => {
+    const m = montarLamina(id, CATEGORIAS[id].laminas[0], { escala: k });
+    m.style.marginLeft = `${-CORTE_GRADE.x0 * k}px`;
+    m.style.boxShadow = 'none';
+    return no('div', 'celula', { height: `${H * k}px` }, m);
+  }));
 }
 
 // Foto de exemplo: retrato neutro do repositório; guarda os pixels para o filtro pontilhado de cada tinta.
@@ -517,7 +537,7 @@ window.conferirLaminas = async function conferirLaminas() {
   if (fontes.includes(false)) erros.push({ lamina: 'todas', regra: 'fonte', detalhe: 'Outfit não carregou em todos os pesos (300, 500, 800).' });
 
   const cont = {};
-  document.querySelectorAll('.lamina').forEach((lam) => {
+  document.querySelectorAll('#laminas .lamina').forEach((lam) => {
     const n = cont[lam.dataset.categoria] = (cont[lam.dataset.categoria] ?? 0) + 1;
     const nome = `${lam.dataset.categoria}/${n} ${lam.dataset.tipo}`;
     const falha = (regra, detalhe) => erros.push({ lamina: nome, regra, detalhe });
@@ -614,11 +634,22 @@ function controles() {
     history.replaceState(null, '', `?${new URLSearchParams(novo)}`);
     renderizarCom(novo).catch(() => {}); // erro já está em #estado
   });
+  // Sobreposição de margens: só classe no body, não passa pela URL nem re-renderiza.
+  const guias = no('input'); guias.type = 'checkbox';
+  guias.addEventListener('change', () => document.body.classList.toggle('mostrar-guias', guias.checked));
+  form.append(no('label', '', {}, guias, 'Mostrar margens'));
   return opcoes;
 }
 
 async function iniciar() {
-  await prepararFoto();
-  await renderizarCom(controles());
+  try {
+    await prepararFoto();
+    await renderizarCom(controles());
+  } catch (e) {
+    // renderizarCom já escreve o próprio erro; este cobre falha síncrona em controles().
+    const estado = document.getElementById('estado');
+    estado.textContent = `Erro ao iniciar: ${e.message}`;
+    estado.classList.add('erro');
+  }
 }
 iniciar();
