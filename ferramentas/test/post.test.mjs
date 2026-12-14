@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sharp } from '../_carregar.mjs';
+import { sharp, load } from '../_carregar.mjs';
 import { createRequire } from 'node:module';
 import { medir, caber, esc, svgParaPng } from '../_post-texto.mjs';
 import { validar, fmtData, dividirTitulo } from '../_post-bolsas.mjs';
+import { lamina, fim, rotulo, celula } from '../_post-pecas.mjs';
+
+const { LinaPalette } = load();
 
 const EXEMPLO = createRequire(import.meta.url)('../../exemplos/post-bolsas.js');
 
@@ -50,4 +53,28 @@ test('fmtData', () => {
 test('dividirTitulo', () => {
   assert.deepEqual(dividirTitulo('Fortaleza Eclética: traduções digitais'), { titulo: 'Fortaleza Eclética', sub: 'Traduções digitais' });
   assert.deepEqual(dividirTitulo('LEDed'), { titulo: 'LEDed', sub: '' });
+});
+
+test('lamina: tamanho, tag e rodapé', () => {
+  const s = lamina({ corpo: '', semente: 7 });
+  assert.match(s, /viewBox="0 0 1080 1350"/);
+  assert.match(s, />#BOLSAS</);
+  assert.match(s, /data-seta/);
+  assert.equal(s, lamina({ corpo: '', semente: 7 })); // mesma semente, mesmo desenho
+  assert.notEqual(s, lamina({ corpo: '', semente: 8 }));
+});
+test('fim: quatro ícones e logo completo, sem seta', () => { const s = fim(1);
+  assert.equal((s.match(/data-icone=/g) || []).length, 4); assert.doesNotMatch(s, /data-seta/); });
+test('pares de cor de Bolsas são permitidos e AA', () => {
+  for (const [a, b] of [['creme', 'turquesa-fundo'], ['damasco', 'turquesa-fundo'], ['turquesa-tinta', 'damasco']])
+    assert.ok(LinaPalette.check([b, a]).ok && LinaPalette.contrast(a, b) >= 4.5, `${a} sobre ${b}`);
+});
+test('PNG da lâmina vazia sai em 1080 × 1350', async () => {
+  const m = await sharp()(await svgParaPng(lamina({ corpo: '', semente: 1 }))).metadata();
+  assert.deepEqual([m.width, m.height], [1080, 1350]);
+});
+test('celula e rotulo', () => {
+  assert.deepEqual(celula(1, 2), [120, 280]);
+  const r = rotulo({ x: 0, y: 0, txt: 'P&D Eclética', icone: 'users', cor: '#fff' });
+  assert.match(r.svg, /P&amp;D Eclética/); assert.match(r.svg, /data-icone="users"/); assert.ok(r.altura > 0);
 });
