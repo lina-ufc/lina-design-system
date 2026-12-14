@@ -1,6 +1,6 @@
 // Post de Bolsas: dados (validação, datas, título) e lâminas.
-import { caber, texto } from './_post-texto.mjs';
-import { CORES, celula, fio, lamina, rotulo, pontilhada4 } from './_post-pecas.mjs';
+import { caber, texto, medir, quebrar, linhaBase } from './_post-texto.mjs';
+import { CORES, celula, fio, bloco, icone, lamina, rotulo, pontilhada4 } from './_post-pecas.mjs';
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const OBRIGATORIOS = ['chamada', 'projeto', 'foto', 'orientacao', 'sobre', 'carga', 'duracao', 'niveis', 'datas', 'documentos', 'inscricao', 'edital'];
 const vazio = (v) => v == null || v === '' || (Array.isArray(v) && v.length === 0);
@@ -79,4 +79,149 @@ export async function capa(f) {
     corpo += texto({ x: x0, y: oy + ori.altura + 12 + 4 + i * 59, linhas: [n], px: 50, peso: 800, cor: CORES.texto, entrelinha: 1.1 });
   });
   return lamina({ corpo, camada });
+}
+
+// Medidas de linha: ascendente até a linha de base e altura da caixa de linha.
+const asc = (px, ent, peso) => ({ a: linhaBase(0, px, ent, peso), h: px * ent });
+// Alinha itens pela linha de base: devolve o ascendente comum e a altura do conjunto.
+const aBase = (its) => { const a = Math.max(...its.map((i) => i.a)); return { a, h: a + Math.max(...its.map((i) => i.h - i.a)) }; };
+// Número grande (.n): caixa na altura do algarismo, espaçamento −0,02 em.
+const num = (x, y, px, txt, cor, ancora = 'start') => texto({ x, y, linhas: [txt], px, peso: 800, cor, entrelinha: 0.72, espaco: -0.02, ancora });
+const larguraNum = (txt, px) => medir(txt, px, 800, -0.02);
+const quadradinho = (x, y, cor) => `<rect x="${x}" y="${y}" width="14" height="14" rx="3.5" fill="${cor}"/>`;
+
+// Sobre: resumo e requisitos numa caixa 23 × 18 (ou 23 × 23 sem carga e duração); carga e duração em blocos de contorno.
+export function sobre(f, semente) {
+  const blocos = [['Carga', 'clock', f.carga], ['Duração', 'hourglass-medium', f.duracao]].filter((b) => b[2]);
+  const alt = (blocos.length ? 18 : 23) * 40, W = 920, [x0, y0] = celula(0, 0), reqs = f.requisitos || [];
+  const ent = 1.3, cab = 42 + 24, campo = f.sobre ? 'sobre' : 'requisitos';
+  let corpo = rotulo({ x: x0, y: y0, txt: 'Sobre a bolsa', icone: 'info', cor: CORES.dest }).svg, ok = null;
+  for (const px of [50, 44, 40, 35]) {
+    const ls = f.sobre ? quebrar(f.sobre, px, 300, W) : [], is = reqs.map((r) => quebrar(r, px, 300, W - 40));
+    const largo = [...ls, ...is.flat()].some((l, i) => medir(l, px, 300) > (i < ls.length ? W : W - 40));
+    const h = cab + ls.length * px * ent + (reqs.length ? (f.sobre ? 40 : 0) + 42 + 16 + is.flat().length * px * ent : 0);
+    if (!largo && h <= alt) { ok = { px, ls, is }; break; }
+  }
+  if (!ok) throw nao('Sobre', campo, 35);
+  const { px, ls, is } = ok;
+  let y = y0 + cab;
+  if (ls.length) { corpo += texto({ x: x0, y, linhas: ls, px, peso: 300, cor: CORES.texto, entrelinha: ent }); y += ls.length * px * ent; }
+  if (reqs.length) {
+    y += f.sobre ? 40 : 0;
+    corpo += rotulo({ x: x0, y, txt: 'Requisitos', icone: 'list-checks', cor: CORES.dest }).svg;
+    y += 42 + 16;
+    is.forEach((l) => {
+      corpo += quadradinho(x0, y + 0.5 * px, CORES.texto) + texto({ x: x0 + 40, y, linhas: l, px, peso: 300, cor: CORES.texto, entrelinha: ent });
+      y += l.length * px * ent;
+    });
+  }
+  blocos.forEach(([rot, ic, v], i) => {
+    const [bx, by] = celula(i * 12, 19), w = 440, h = 160;
+    if (!caber({ txt: v, passos: [50], peso: 800, largura: w - 88, altura: 60, entrelinha: 1.1, umaLinha: true })) throw nao('Sobre', rot === 'Carga' ? 'carga' : 'duracao', 50);
+    corpo += bloco({ x: bx, y: by, w, h, contorno: CORES.texto }) + rotulo({ x: bx + 44, y: by + 34, txt: rot, icone: ic, cor: CORES.dest }).svg +
+      texto({ x: bx + 44, y: by + h - 34 - 55, linhas: [v], px: 50, peso: 800, cor: CORES.texto, entrelinha: 1.1 });
+  });
+  return lamina({ corpo, semente });
+}
+
+// Vagas: uma faixa por nível, a primeira em damasco, as outras em contorno.
+export function vagas(f, semente) {
+  const ns = f.niveis, passo = Math.floor(24 / ns.length), h = (passo - 1) * 40, W = 920;
+  let corpo = '';
+  ns.forEach((n, i) => {
+    const prim = i === 0, cor = prim ? CORES.tinta : CORES.texto, rot = prim ? CORES.tinta : CORES.dest;
+    const [bx, by] = celula(0, i * passo), [px0, py0] = prim ? [40, 30] : [44, 34];
+    const cx = bx + px0, cy = by + py0, cw = W - 2 * px0, ch = h - 2 * py0, ult = cy + ch;
+    const reais = String(n.valor).startsWith('R$'), unico = ns.length === 1;
+    const pxV = unico ? 240 : 128, pxR = unico ? 130 : 84, pxA = unico ? 50 : 35;
+    corpo += bloco(prim ? { x: bx, y: by, w: W, h, fundo: CORES.dest } : { x: bx, y: by, w: W, h, contorno: CORES.texto });
+    corpo += rotulo({ x: cx, y: cy, txt: n.nivel, icone: 'graduation-cap', cor: rot }).svg;
+    // Pé: "Cursos aceitos" e as áreas.
+    const ar = caber({ txt: n.areas, passos: [pxA], peso: 300, largura: cw, altura: Infinity, entrelinha: 1.2 });
+    if (!ar) throw nao('Vagas', 'areas', pxA);
+    const hPe = 42 + 6 + ar.linhas.length * pxA * 1.2, yPe = ult - hPe;
+    const pe = rotulo({ x: cx, y: yPe, txt: 'Cursos aceitos', icone: 'books', cor: rot }).svg +
+      texto({ x: cx, y: yPe + 48, linhas: ar.linhas, px: pxA, peso: 300, cor, entrelinha: 1.2 });
+    const mes = asc(35, 1.3, 300), pm = (x, y, ancora) => texto({ x, y, linhas: ['por mês'], px: 35, peso: 300, cor, entrelinha: 1.3, ancora });
+    if (unico) {
+      if (larguraNum(n.vagas, pxV) > cw) throw nao('Vagas', 'vagas', pxV);
+      if (larguraNum(n.valor, pxR) > cw) throw nao('Vagas', 'valor', pxR);
+      const lin = aBase([asc(pxR, 0.72, 800), ...(reais ? [mes] : [])]), hV = pxV * 0.72, gh = hV + 64 + lin.h;
+      const folga = ch - 42 - gh - hPe;
+      if (folga < 0) throw nao('Vagas', 'areas', pxA);
+      const ym = cy + 42 + folga / 2, yl = ym + hV + 64;
+      corpo += num(cx, ym, pxV, n.vagas, cor) + num(cx, yl + lin.a - asc(pxR, 0.72, 800).a, pxR, n.valor, cor);
+      if (reais) corpo += pm(cx + larguraNum(n.valor, pxR) + 20, yl + lin.a - mes.a, 'start');
+    } else {
+      const aV = asc(pxV, 0.72, 800), aR = asc(pxR, 0.72, 800), hCol = pxR * 0.72 + (reais ? 4 + mes.h : 0);
+      const a = Math.max(aV.a, aR.a), hL = a + Math.max(aV.h - aV.a, hCol - aR.a);
+      if (larguraNum(n.vagas, pxV) + 32 + larguraNum(n.valor, pxR) > cw) throw nao('Vagas', 'vagas', pxV);
+      const folga = ch - 42 - hL - hPe;
+      if (folga < 0) throw nao('Vagas', 'niveis', 35);
+      const yl = cy + 42 + folga / 2;
+      corpo += num(cx, yl + a - aV.a, pxV, n.vagas, cor) + num(cx + cw, yl + a - aR.a, pxR, n.valor, cor, 'end');
+      if (reais) corpo += pm(cx + cw, yl + a - aR.a + pxR * 0.72 + 4, 'end');
+    }
+    corpo += pe;
+  });
+  return lamina({ corpo, semente });
+}
+
+// Cronograma: trilho de quadrados, marcador por data, data em 800 e rótulo em 300 (sem ícone).
+export function cronograma(f, semente) {
+  const ds = f.datas, n = ds.length, passo = Math.min(6, Math.floor(24 / n)), h = passo - 1, px = n >= 7 ? 56 : 64;
+  const ano0 = Number(ds[0][1].slice(0, 4)), fimT = Math.min(23, (n - 1) * passo + h / 2 + 0.5);
+  let corpo = '';
+  for (let y = 0; y < fimT; y++) corpo += `<rect x="110" y="${celula(0, y + 0.25)[1]}" width="20" height="20" rx="5" fill="${CORES.texto}"/>`;
+  ds.forEach((d, i) => {
+    const { txt, ano } = fmtData(d, ano0), [, ry] = celula(0, i * passo), [dx] = celula(3, 0), [lx] = celula(15, 0);
+    const extra = [d[3], ano].filter(Boolean).join(' · '), ex = +(px * 0.55).toFixed(2);
+    const larg = larguraNum(txt, px) + (extra ? medir(' ', ex, 300) + medir(extra, ex, 300) : 0);
+    if (larg > 480) throw nao('Cronograma', 'datas', px);
+    const [mx, my] = celula(0.5, i * passo + (h - 1) / 2), yt = ry + (h * 40 - px * 0.72) / 2;
+    corpo += bloco({ x: mx, y: my, w: 40, h: 40, fundo: CORES.dest }) + num(dx, yt, px, txt, CORES.texto).replace('<text ', '<text data-data="1" ');
+    if (extra) corpo += texto({ x: dx + larguraNum(txt, px) + medir(' ', ex, 300), y: yt + asc(px, 0.72, 800).a - asc(ex, 1, 300).a, linhas: [extra], px: ex, peso: 300, cor: CORES.texto, entrelinha: 1 });
+    const ls = quebrar(d[0], 35, 300, 300);
+    if (ls.length * 42 > passo * 40 || ls.some((l) => medir(l, 35, 300) > 300)) throw nao('Cronograma', 'datas', 35);
+    corpo += texto({ x: lx, y: ry + (h * 40 - ls.length * 42) / 2, linhas: ls, px: 35, peso: 300, cor: CORES.dest, entrelinha: 1.2 });
+  });
+  return lamina({ corpo, semente });
+}
+
+// Inscrição: título preso na base de uma caixa 23 × 6 e passos numerados, cada um com fio no topo.
+export function inscricao(f, semente) {
+  const W = 740, X = celula(4.5, 0)[0], y0 = 6.5;
+  const url = (txt, campo, bio) => ({ campo, txt, bio });
+  const passos = [
+    { rot: f.inscricao.como || 'Inscreva-se', ic: 'link-simple', ...url(f.inscricao.url, 'inscricao.url', true) },
+    f.documentos?.length && { rot: 'Anexe', ic: 'list-checks', docs: f.documentos },
+    f.edital && { rot: 'Leia o edital na íntegra', ic: 'file-text', ...url(f.edital, 'edital', true) },
+    f.contato && { rot: 'Dúvidas', ic: 'envelope-simple', ...url(f.contato, 'contato', false) },
+  ].filter(Boolean);
+  const passo = (23 - y0) / passos.length;
+  let corpo = texto({ x: 80, y: celula(0, 6)[1] - 220, linhas: ['Como se', 'inscrever'], px: 110, peso: 800, cor: CORES.texto, entrelinha: 1, espaco: -0.01 });
+  passos.forEach((p, i) => {
+    const [, sy] = celula(0, y0 + i * passo), ty = sy + 20, vy = ty + 42 + 8;
+    corpo += fio(80, sy, 920, CORES.texto) + num(80, ty, 96, String(i + 1).padStart(2, '0'), CORES.dest) +
+      rotulo({ x: X, y: ty, txt: p.rot, icone: p.ic, cor: CORES.dest }).svg;
+    if (p.docs) {
+      let y = vy;
+      for (const d of p.docs) {
+        const ls = quebrar(d, 35, 300, W - 40);
+        corpo += quadradinho(X, y + 17.5, CORES.texto) + texto({ x: X + 40, y, linhas: ls, px: 35, peso: 300, cor: CORES.texto, entrelinha: 1.3 });
+        y += ls.length * 45.5;
+      }
+      return;
+    }
+    const t = caber({ txt: p.txt, passos: [56, 48, 40, 35], peso: 800, largura: W, altura: Infinity, entrelinha: 1, umaLinha: true });
+    if (!t) throw nao('Inscrição', p.campo, 35);
+    corpo += texto({ x: X, y: vy, linhas: t.linhas, px: t.px, peso: 800, cor: CORES.texto, entrelinha: 1, espaco: -0.01 });
+    if (p.bio) {
+      const cy = vy + t.px + 14, w = 3 + 18 + 36 + 10 + medir('também no link da bio', 30, 300) + 18 + 3;
+      corpo += `<rect x="${X + 1.5}" y="${cy + 1.5}" width="${w - 3}" height="53" rx="10.5" fill="none" stroke="${CORES.texto}" stroke-width="3"/>` +
+        icone('link-simple', X + 21, cy + 10, 36, CORES.texto) +
+        texto({ x: X + 21 + 36 + 10, y: cy + 10, linhas: ['também no link da bio'], px: 30, peso: 300, cor: CORES.texto, entrelinha: 1.2 });
+    }
+  });
+  return lamina({ corpo, semente });
 }

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { sharp, load } from '../_carregar.mjs';
 import { createRequire } from 'node:module';
 import { medir, caber, esc, svgParaPng } from '../_post-texto.mjs';
-import { validar, fmtData, dividirTitulo, capa } from '../_post-bolsas.mjs';
+import { validar, fmtData, dividirTitulo, capa, sobre, vagas, cronograma, inscricao } from '../_post-bolsas.mjs';
 import { lamina, fim, rotulo, celula, icone, CORES } from '../_post-pecas.mjs';
 
 const { LinaPalette } = load();
@@ -124,4 +124,28 @@ test('capa: P&D escapado e PNG sai', async () => {
   assert.match(s, /P&amp;D/);
   const m = await sharp()(await svgParaPng(s)).metadata();
   assert.deepEqual([m.width, m.height], [1080, 1350]);
+});
+
+test('vagas: "por mês" só em reais', () => {
+  const f = { ...EXEMPLO, niveis: [{ nivel: 'Graduação', vagas: '2 vagas', valor: 'sem bolsa', areas: 'Design' }] };
+  assert.doesNotMatch(vagas(f, 1), /por mês/);
+  assert.match(vagas(EXEMPLO, 1), /por mês/);
+});
+test('cronograma: um só corpo; 56 com 7 datas', () => {
+  const tam = (s) => new Set([...s.matchAll(/data-data[^>]*font-size="(\d+)"/g)].map((m) => m[1]));
+  assert.deepEqual([...tam(cronograma(EXEMPLO, 1))], ['64']);
+  const f = { ...EXEMPLO, datas: [...EXEMPLO.datas, ['Assinatura', '2027-01-05']] };
+  assert.deepEqual([...tam(cronograma(f, 1))], ['56']);
+});
+test('inscrição: passos 01 a 03 sem contato, 04 com contato; sem prazo', () => {
+  const sem = inscricao({ ...EXEMPLO, contato: undefined }, 1), com = inscricao({ ...EXEMPLO, contato: 'lina@ufc.br' }, 1);
+  assert.match(sem, />03</); assert.doesNotMatch(sem, />04</); assert.match(com, />04</);
+  assert.doesNotMatch(sem, /11 a 17 dez/);
+  assert.equal((sem.match(/também no link da bio/g) || []).length, 2);
+});
+test('inscrição: endereço longo demais é erro', () => {
+  assert.throws(() => inscricao({ ...EXEMPLO, edital: 'x'.repeat(120) }, 1), /lâmina Inscrição: "edital" não cabe nem em 35 px/);
+});
+test('sobre: texto longo desce até 35 e depois é erro', () => {
+  assert.throws(() => sobre({ ...EXEMPLO, sobre: 'palavra '.repeat(400) }, 1), /lâmina Sobre: "sobre" não cabe nem em 35 px/);
 });
