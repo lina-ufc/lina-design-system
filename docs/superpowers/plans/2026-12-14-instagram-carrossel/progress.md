@@ -1,6 +1,6 @@
 # Carrossel de Instagram LInA — Progresso da implementação
 
-**Última atualização:** 2026-12-14. Branch `instagram/01-artefato`; desenho de Bolsas fechado no rascunho, gerador não iniciado.
+**Última atualização:** 2026-12-14. Branch `instagram/01-artefato`; subplano 02 (motor e Bolsas) em execução.
 
 Índice: [`README.md`](README.md).
 
@@ -15,15 +15,15 @@
 
 ## Resumo
 
-`[░░░░░░░░░░]` 0 de 9 subplanos completos — total de tarefas ainda não conhecido (02–09 não escritos).
+`[░░░░░░░░░░]` 0 de 9 subplanos completos — total de tarefas ainda não conhecido (03–09 não escritos).
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
-| 01 — artefato de validação | `[██████████]` | 5/5 | Tarefas feitas; aguardando escolha do dono (branch `instagram/01-artefato`) |
-| 02 — motor e Eventos | `[░░░░░░░░░░]` | — | Não escrito |
-| 03 — `.vectorcraft` de Eventos | `[░░░░░░░░░░]` | — | Não escrito |
-| 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito |
-| 05 — Bolsas | `[░░░░░░░░░░]` | — | Desenho e formulário fechados na spec (`4085e79`); página do site feita (`d994f08`); gerador não escrito |
+| 01 — artefato de validação | `[██████████]` | 5/5 | Feito; dono escolheu cor por categoria e capa B; tratamento fechado no rascunho de Bolsas |
+| 02 — motor e Bolsas | `[░░░░░░░░░░]` | 0/7 | Escrito (`72041b9`); em execução |
+| 03 — `.vectorcraft` de Bolsas | `[░░░░░░░░░░]` | — | Não escrito |
+| 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito; página Posts de Instagram já feita (`d994f08`) |
+| 05 — Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 06 — Notícias | `[░░░░░░░░░░]` | — | Não escrito |
 | 07 — Produção acadêmica | `[░░░░░░░░░░]` | — | Não escrito |
 | 08 — Projetos | `[░░░░░░░░░░]` | — | Não escrito |
@@ -48,10 +48,11 @@
 
 ## Ações pendentes do dono
 
-1. Cor e capa escolhidas (2026-12-14). Tratamento visual (fios, foto de fundo, texturas) em segunda rodada do artefato. Bloqueia o 02.
+Nenhuma. Próxima parada: aprovar as montagens da Tarefa 7 do 02.
 
 ## Changelog
 
+- 2026-12-14 — Tabela alinhada à ordem do README (Bolsas é o 02, Eventos o 05); 02 escrito e em execução.
 - 2026-12-14 — Bolsas: capa enxuta, formulário, seis lâminas e regra de corpo mínimo na spec (`4085e79`); página Posts de Instagram no site e semente sorteada no gerador de padrões (`d994f08`).
 
 - 2026-12-14 — Dono escolheu cor por categoria e capa B; recusou os dois tratamentos de foto (falta nuance: fios, foto de fundo tratada, texturas). Segunda rodada do artefato.
