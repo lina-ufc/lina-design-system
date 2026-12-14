@@ -1,5 +1,5 @@
 // Peças comuns das lâminas de post: cores, grade, tag, rodapé, ícones e a lâmina Fim.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { load } from './_carregar.mjs';
 import { texto, medir } from './_post-texto.mjs';
@@ -26,7 +26,9 @@ export const bloco = ({ x, y, w, h, fundo, contorno }) => contorno
 // Phosphor embutido: o <path> do arquivo dentro de um <svg> aninhado.
 const phosphor = {};
 export function icone(nome, x, y, lado, cor) {
-  phosphor[nome] ??= readFileSync(assets(`icons/phosphor/regular/${nome}.svg`), 'utf8').match(/<path[^>]*\/>/g).join('');
+  const arq = assets(`icons/phosphor/regular/${nome}.svg`);
+  if (!existsSync(arq)) throw new Error(`ícone "${nome}" não existe`);
+  phosphor[nome] ??= readFileSync(arq, 'utf8').match(/<path[^>]*\/>/g).join('');
   return `<svg data-icone="${nome}" x="${x}" y="${y}" width="${lado}" height="${lado}" viewBox="0 0 256 256" fill="${cor}">${phosphor[nome]}</svg>`;
 }
 
@@ -42,6 +44,7 @@ export function rotulo({ x, y, txt, icone: nome, cor }) {
 // Logos como <image> em base64; o filtro #pinta pinta o alfa na cor do texto. `arq` é relativo a assets/.
 const dataUri = {};
 function logo(arq, h, x, y) {
+  if (!existsSync(assets(arq))) throw new Error(`logo "${arq}" não existe`);
   const png = arq.endsWith('.png'), f = readFileSync(assets(arq));
   const [w, h0] = png ? [f.readUInt32BE(16), f.readUInt32BE(20)]
     : f.toString('utf8').match(/viewBox="[\d.\-]+ [\d.\-]+ ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
@@ -75,7 +78,8 @@ function rodape(ultima, cor) {
   let x = 80, out = '';
   const poe = (arq, h) => { const l = logo(arq, h, x, base - h); out += l.svg; x += l.larg + GAP; };
   poe(ultima ? 'logos/sand/lina-horizontal-creme.svg' : 'logos/sand/lina-marca-creme.svg', ultima ? 64 : 72);
-  out += `<rect x="${x - GAP / 2 - 1}" y="${base - 72}" width="2" height="72" fill="${cor}"/>`;
+  out += `<rect x="${x}" y="${base - 72}" width="2" height="72" fill="${cor}"/>`;
+  x += 2 + GAP;
   for (const a of ultima ? COMPLETOS : REDUZIDOS) poe(a, 60);
   if (!ultima) out += seta(1000 - 60, base - 60, cor);
   return out;

@@ -4,7 +4,7 @@ import { sharp, load } from '../_carregar.mjs';
 import { createRequire } from 'node:module';
 import { medir, caber, esc, svgParaPng } from '../_post-texto.mjs';
 import { validar, fmtData, dividirTitulo } from '../_post-bolsas.mjs';
-import { lamina, fim, rotulo, celula } from '../_post-pecas.mjs';
+import { lamina, fim, rotulo, celula, icone, CORES } from '../_post-pecas.mjs';
 
 const { LinaPalette } = load();
 
@@ -66,8 +66,9 @@ test('lamina: tamanho, tag e rodapé', () => {
 test('fim: quatro ícones e logo completo, sem seta', () => { const s = fim(1);
   assert.equal((s.match(/data-icone=/g) || []).length, 4); assert.doesNotMatch(s, /data-seta/); });
 test('pares de cor de Bolsas são permitidos e AA', () => {
-  for (const [a, b] of [['creme', 'turquesa-fundo'], ['damasco', 'turquesa-fundo'], ['turquesa-tinta', 'damasco']])
-    assert.ok(LinaPalette.check([b, a]).ok && LinaPalette.contrast(a, b) >= 4.5, `${a} sobre ${b}`);
+  const nome = (hex) => Object.keys(LinaPalette.COLORS).find((k) => LinaPalette.COLORS[k] === hex);
+  for (const [a, b] of [[CORES.texto, CORES.fundo], [CORES.dest, CORES.fundo], [CORES.tinta, CORES.dest]])
+    assert.ok(LinaPalette.check([nome(b), nome(a)]).ok && LinaPalette.contrast(a, b) >= 4.5, `${nome(a)} sobre ${nome(b)}`);
 });
 test('PNG da lâmina vazia sai em 1080 × 1350', async () => {
   const m = await sharp()(await svgParaPng(lamina({ corpo: '', semente: 1 }))).metadata();
@@ -78,3 +79,13 @@ test('celula e rotulo', () => {
   const r = rotulo({ x: 0, y: 0, txt: 'P&D Eclética', icone: 'users', cor: '#fff' });
   assert.match(r.svg, /P&amp;D Eclética/); assert.match(r.svg, /data-icone="users"/); assert.ok(r.altura > 0);
 });
+
+test('rodapé: 4 imagens, LINA completa só no Fim, fio com gap de 28 dos dois lados', () => {
+  const imgs = (s) => [...s.matchAll(/<image [^>]*x="([\d.]+)"[^>]*width="([\d.]+)"/g)].map((m) => [+m[1], +m[2]]);
+  const a = imgs(lamina({ corpo: '', semente: 1 })), b = imgs(fim(1));
+  assert.equal(a.length, 4); assert.equal(b.length, 4);
+  assert.ok(b[0][1] > 2 * a[0][1], 'Fim usa a LINA horizontal');
+  for (const i of [a, b]) assert.ok(Math.abs(i[1][0] - (i[0][0] + i[0][1] + 58)) < 0.01, 'LINA + 28 + fio 2 + 28');
+});
+test('ícone inexistente: erro em português', () =>
+  assert.throws(() => icone('nao-existe', 0, 0, 10, '#000'), /ícone "nao-existe" não existe/));
