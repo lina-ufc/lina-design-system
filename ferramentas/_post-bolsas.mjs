@@ -16,7 +16,7 @@ export function validar(f) {
   const erros = OBRIGATORIOS.filter((k) => vazio(f[k])).map((k) => `falta o campo "${k}"`);
   if (!f.inscricao?.url) erros.push('falta o campo "inscricao.url"');
   for (const n of f.niveis || []) if (!n.areas) erros.push(`falta "areas" no nível "${n.nivel}"`);
-  for (const [k, min, max, un] of [['orientacao', 1, 4, 'nomes'], ['niveis', 1, 3, 'níveis'], ['datas', 1, 8, 'datas']]) {
+  for (const [k, min, max, un] of [['orientacao', 1, 4, 'nomes'], ['niveis', 1, 4, 'níveis'], ['datas', 1, 8, 'datas']]) {
     const n = f[k]?.length;
     if (n && (n < min || n > max)) erros.push(`"${k}" aceita de ${min} a ${max} ${un}, veio ${n}`);
   }
@@ -94,7 +94,7 @@ const quadradinho = (x, y, cor) => `<rect x="${x}" y="${y}" width="14" height="1
 export function sobre(f, semente) {
   const blocos = [['Carga', 'clock', f.carga], ['Duração', 'hourglass-medium', f.duracao]].filter((b) => b[2]);
   const alt = (blocos.length ? 18 : 23) * 40, W = 920, [x0, y0] = celula(0, 0), reqs = f.requisitos || [];
-  const ent = 1.3, cab = 42 + 24, campo = f.sobre ? 'sobre' : 'requisitos';
+  const ent = 1.3, cab = 42 + 24;
   let corpo = rotulo({ x: x0, y: y0, txt: 'Sobre a bolsa', icone: 'info', cor: CORES.dest }).svg, ok = null;
   for (const px of [50, 44, 40, 35]) {
     const ls = f.sobre ? quebrar(f.sobre, px, 300, W) : [], is = reqs.map((r) => quebrar(r, px, 300, W - 40));
@@ -102,7 +102,11 @@ export function sobre(f, semente) {
     const h = cab + ls.length * px * ent + (reqs.length ? (f.sobre ? 40 : 0) + 42 + 16 + is.flat().length * px * ent : 0);
     if (!largo && h <= alt) { ok = { px, ls, is }; break; }
   }
-  if (!ok) throw nao('Sobre', campo, 35);
+  if (!ok) {
+    // Nomeia o campo que estoura: "sobre" se o resumo sozinho em 35 px já não cabe; senão "requisitos".
+    const sobreCabe = !f.sobre || cab + quebrar(f.sobre, 35, 300, W).length * 35 * ent <= alt;
+    throw nao('Sobre', sobreCabe ? 'requisitos' : 'sobre', 35);
+  }
   const { px, ls, is } = ok;
   let y = y0 + cab;
   if (ls.length) { corpo += texto({ x: x0, y, linhas: ls, px, peso: 300, cor: CORES.texto, entrelinha: ent }); y += ls.length * px * ent; }
@@ -124,15 +128,29 @@ export function sobre(f, semente) {
   return lamina({ corpo, semente });
 }
 
-// Vagas: uma faixa por nível, a primeira em damasco, as outras em contorno.
+// Posições [x, y, largura, altura] em células: 1 e 2 níveis em faixas; 3 e 4 em grade 2 × 2 (o 3º ocupa a linha de baixo).
+const GRADE = [[[0, 0, 23, 23]], [[0, 0, 23, 11], [0, 12, 23, 11]], [[0, 0, 11, 11], [12, 0, 11, 11], [0, 12, 23, 11]],
+  [[0, 0, 11, 11], [12, 0, 11, 11], [0, 12, 11, 11], [12, 12, 11, 11]]];
+
+// Vagas: um bloco por nível, o primeiro em damasco, os outros em contorno.
 export function vagas(f, semente) {
-  const ns = f.niveis, passo = Math.floor(24 / ns.length), h = (passo - 1) * 40, W = 920;
-  let corpo = '';
+  const ns = f.niveis;
+  let corpo = '', falta = true;
+  // Blocos estreitos usam o mesmo par vagas/valor: o maior que serve a todos.
+  for (const par of PARES) {
+    if (!falta) break;
+    corpo = ''; falta = false;
   ns.forEach((n, i) => {
+    const [gx, gy, gw, gh] = GRADE[ns.length - 1][i], W = gw * 40, h = gh * 40;
     const prim = i === 0, cor = prim ? CORES.tinta : CORES.texto, rot = prim ? CORES.tinta : CORES.dest;
-    const [bx, by] = celula(0, i * passo), [px0, py0] = prim ? [40, 30] : [44, 34];
+    const [bx, by] = celula(gx, gy), [px0, py0] = prim ? [40, 30] : [44, 34];
     const cx = bx + px0, cy = by + py0, cw = W - 2 * px0, ch = h - 2 * py0, ult = cy + ch;
-    const reais = String(n.valor).startsWith('R$'), unico = ns.length === 1;
+    const reais = String(n.valor).startsWith('R$'), unico = ns.length === 1, compacto = gw === 11;
+    if (compacto) {
+      const r = vagaCompacta(n, { bx, by, W, h, cx, cy, cw, ch, prim, cor, rot, reais }, par);
+      if (r === null) falta = true; else corpo += r;
+      return;
+    }
     const pxV = unico ? 240 : 128, pxR = unico ? 130 : 84, pxA = unico ? 50 : 35;
     corpo += bloco(prim ? { x: bx, y: by, w: W, h, fundo: CORES.dest } : { x: bx, y: by, w: W, h, contorno: CORES.texto });
     corpo += rotulo({ x: cx, y: cy, txt: n.nivel, icone: 'graduation-cap', cor: rot }).svg;
@@ -157,14 +175,38 @@ export function vagas(f, semente) {
       const a = Math.max(aV.a, aR.a), hL = a + Math.max(aV.h - aV.a, hCol - aR.a);
       if (larguraNum(n.vagas, pxV) + 32 + larguraNum(n.valor, pxR) > cw) throw nao('Vagas', 'vagas', pxV);
       const folga = ch - 42 - hL - hPe;
-      if (folga < 0) throw nao('Vagas', 'niveis', 35);
+      if (folga < 0) throw nao('Vagas', 'areas', 35);
       const yl = cy + 42 + folga / 2;
       corpo += num(cx, yl + a - aV.a, pxV, n.vagas, cor) + num(cx + cw, yl + a - aR.a, pxR, n.valor, cor, 'end');
       if (reais) corpo += pm(cx + cw, yl + a - aR.a + pxR * 0.72 + 4, 'end');
     }
     corpo += pe;
   });
+  }
+  if (falta) throw nao('Vagas', 'areas', 35);
   return lamina({ corpo, semente });
+}
+
+// Bloco estreito (11 células): nível, vagas, valor com "por mês" ao lado e as áreas com o ícone books; null se o par vagas/valor não cabe.
+const PARES = [[120, 68], [96, 56], [80, 48]];
+function vagaCompacta(n, { bx, by, W, h, cx, cy, cw, ch, prim, cor, rot, reais }, [pxV, pxR]) {
+  // Áreas ao lado do ícone, entrelinha 1,15 para caber cinco linhas.
+  const mes = asc(35, 1.3, 300), ar = quebrar(n.areas, 35, 300, cw - 50);
+  if (ar.some((l) => medir(l, 35, 300) > cw - 50)) throw nao('Vagas', 'areas', 35);
+  const hPe = ar.length * 35 * 1.15;
+  {
+    const larg = larguraNum(n.valor, pxR) + (reais ? 20 + medir('por mês', 35, 300) : 0);
+    if (larguraNum(n.vagas, pxV) > cw || larg > cw) return null;
+    const lin = aBase([asc(pxR, 0.72, 800), ...(reais ? [mes] : [])]), hV = pxV * 0.72, hM = hV + pxV / 4 + lin.h;
+    const folga = ch - 42 - hM - hPe;
+    if (folga < 0) return null;
+    const ym = cy + 42 + folga / 2, yl = ym + hV + pxV / 4, yPe = cy + ch - hPe;
+    return (prim ? bloco({ x: bx, y: by, w: W, h, fundo: CORES.dest }) : bloco({ x: bx, y: by, w: W, h, contorno: CORES.texto })) +
+      rotulo({ x: cx, y: cy, txt: n.nivel, icone: 'graduation-cap', cor: rot }).svg +
+      num(cx, ym, pxV, n.vagas, cor) + num(cx, yl + lin.a - asc(pxR, 0.72, 800).a, pxR, n.valor, cor) +
+      (reais ? texto({ x: cx + larguraNum(n.valor, pxR) + 20, y: yl + lin.a - mes.a, linhas: ['por mês'], px: 35, peso: 300, cor, entrelinha: 1.3 }) : '') +
+      icone('books', cx, yPe + 3, 36, rot) + texto({ x: cx + 50, y: yPe, linhas: ar, px: 35, peso: 300, cor, entrelinha: 1.15 });
+  }
 }
 
 // Cronograma: trilho de quadrados, marcador por data, data em 800 e rótulo em 300 (sem ícone).
@@ -188,40 +230,58 @@ export function cronograma(f, semente) {
   return lamina({ corpo, semente });
 }
 
-// Inscrição: título preso na base de uma caixa 23 × 6 e passos numerados, cada um com fio no topo.
+// Etiqueta de contorno (3 px, canto 12) com ícone; devolve o SVG e a largura.
+function etiqueta(x, y, txt) {
+  const w = 3 + 18 + 36 + 10 + medir(txt, 30, 300) + 18 + 3;
+  return { w, svg: `<rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="53" rx="10.5" fill="none" stroke="${CORES.texto}" stroke-width="3"/>` +
+    icone('link-simple', x + 21, y + 10, 36, CORES.texto) +
+    texto({ x: x + 21 + 36 + 10, y: y + 10, linhas: [txt], px: 30, peso: 300, cor: CORES.texto, entrelinha: 1.2 }) };
+}
+
+// Inscrição: título preso na base de uma caixa 23 × 6, etiqueta "links na bio" à direita do título e passos numerados, cada um com fio no topo.
 export function inscricao(f, semente) {
   const W = 740, X = celula(4.5, 0)[0], y0 = 6.5;
-  const url = (txt, campo, bio) => ({ campo, txt, bio });
+  const url = (txt, campo) => ({ campo, txt });
   const passos = [
-    { rot: f.inscricao.como || 'Inscreva-se', ic: 'link-simple', ...url(f.inscricao.url, 'inscricao.url', true) },
-    f.documentos?.length && { rot: 'Anexe', ic: 'list-checks', docs: f.documentos },
-    f.edital && { rot: 'Leia o edital na íntegra', ic: 'file-text', ...url(f.edital, 'edital', true) },
-    f.contato && { rot: 'Dúvidas', ic: 'envelope-simple', ...url(f.contato, 'contato', false) },
+    { rot: f.inscricao.como || 'Inscreva-se', ic: 'link-simple', ...url(f.inscricao.url, 'inscricao.url') },
+    f.documentos?.length && { rot: 'Anexe', ic: 'list-checks', campo: 'documentos', docs: f.documentos },
+    f.edital && { rot: 'Leia o edital na íntegra', ic: 'file-text', ...url(f.edital, 'edital') },
+    f.contato && { rot: 'Dúvidas', ic: 'envelope-simple', ...url(f.contato, 'contato') },
   ].filter(Boolean);
-  const passo = (23 - y0) / passos.length;
-  let corpo = texto({ x: 80, y: celula(0, 6)[1] - 220, linhas: ['Como se', 'inscrever'], px: 110, peso: 800, cor: CORES.texto, entrelinha: 1, espaco: -0.01 });
+  // Medida real de cada passo: rótulo 42 + 8 + conteúdo.
+  for (const p of passos) {
+    if (p.docs) {
+      p.linhas = p.docs.map((d) => quebrar(d, 35, 300, W - 40));
+      if (p.linhas.flat().some((l) => medir(l, 35, 300) > W - 40)) throw nao('Inscrição', p.campo, 35);
+      p.nat = 50 + p.linhas.flat().length * 45.5;
+    } else {
+      p.t = caber({ txt: p.txt, passos: [56, 48, 40, 35], peso: 800, largura: W, altura: Infinity, entrelinha: 1, umaLinha: true });
+      if (!p.t) throw nao('Inscrição', p.campo, 35);
+      p.nat = 50 + p.t.px;
+    }
+  }
+  // Passos iguais (23 − 6,5 células ÷ k); se algum não cabe, alturas pelo conteúdo e a folga dividida.
+  const total = (23 - y0) * 40, k = passos.length, igual = total / k, folga = total - passos.reduce((a, p) => a + p.nat + 20, 0);
+  if (passos.some((p) => p.nat + 20 > igual)) {
+    if (folga < 0) throw nao('Inscrição', passos.reduce((a, p) => (p.nat > a.nat ? p : a)).campo, 35);
+    passos.forEach((p) => { p.alt = p.nat + 20 + folga / k; });
+  } else passos.forEach((p) => { p.alt = igual; });
+  const [, topo] = celula(0, 0), tag = etiqueta(0, topo, 'links na bio');
+  let corpo = texto({ x: 80, y: celula(0, 6)[1] - 220, linhas: ['Como se', 'inscrever'], px: 110, peso: 800, cor: CORES.texto, entrelinha: 1, espaco: -0.01 }) +
+    etiqueta(1000 - tag.w, topo, 'links na bio').svg;
+  let sy = celula(0, y0)[1];
   passos.forEach((p, i) => {
-    const [, sy] = celula(0, y0 + i * passo), ty = sy + 20, vy = ty + 42 + 8;
+    const ty = sy + 20, vy = ty + 42 + 8;
     corpo += fio(80, sy, 920, CORES.texto) + num(80, ty, 96, String(i + 1).padStart(2, '0'), CORES.dest) +
       rotulo({ x: X, y: ty, txt: p.rot, icone: p.ic, cor: CORES.dest }).svg;
     if (p.docs) {
       let y = vy;
-      for (const d of p.docs) {
-        const ls = quebrar(d, 35, 300, W - 40);
+      for (const ls of p.linhas) {
         corpo += quadradinho(X, y + 17.5, CORES.texto) + texto({ x: X + 40, y, linhas: ls, px: 35, peso: 300, cor: CORES.texto, entrelinha: 1.3 });
         y += ls.length * 45.5;
       }
-      return;
-    }
-    const t = caber({ txt: p.txt, passos: [56, 48, 40, 35], peso: 800, largura: W, altura: Infinity, entrelinha: 1, umaLinha: true });
-    if (!t) throw nao('Inscrição', p.campo, 35);
-    corpo += texto({ x: X, y: vy, linhas: t.linhas, px: t.px, peso: 800, cor: CORES.texto, entrelinha: 1, espaco: -0.01 });
-    if (p.bio) {
-      const cy = vy + t.px + 14, w = 3 + 18 + 36 + 10 + medir('também no link da bio', 30, 300) + 18 + 3;
-      corpo += `<rect x="${X + 1.5}" y="${cy + 1.5}" width="${w - 3}" height="53" rx="10.5" fill="none" stroke="${CORES.texto}" stroke-width="3"/>` +
-        icone('link-simple', X + 21, cy + 10, 36, CORES.texto) +
-        texto({ x: X + 21 + 36 + 10, y: cy + 10, linhas: ['também no link da bio'], px: 30, peso: 300, cor: CORES.texto, entrelinha: 1.2 });
-    }
+    } else corpo += texto({ x: X, y: vy, linhas: p.t.linhas, px: p.t.px, peso: 800, cor: CORES.texto, entrelinha: 1, espaco: -0.01 });
+    sy += p.alt;
   });
   return lamina({ corpo, semente });
 }

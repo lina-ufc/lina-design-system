@@ -18,7 +18,7 @@ module.exports = {
   carga: '12h semanais',
   // Duração da bolsa.
   duracao: '12 meses',
-  // Níveis de bolsa (1 a 3): nível, vagas, valor e áreas aceitas.
+  // Níveis de bolsa (1 a 4): nível, vagas, valor e áreas aceitas.
   niveis: [
     { nivel: 'Mestrado', vagas: '1 vaga', valor: 'R$ 2.100', areas: 'Arquitetura, Urbanismo e Design' },
     { nivel: 'Graduação', vagas: '2 vagas', valor: 'R$ 1.000', areas: 'Arquitetura, Urbanismo e Design, Economia, Computação ou Geografia' },

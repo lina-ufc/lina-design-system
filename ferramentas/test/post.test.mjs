@@ -43,6 +43,8 @@ test('validar: areas e inscricao.url', () => { const f = ok(); delete f.niveis[0
   assert.ok(validar(f).includes('falta o campo "inscricao.url"')); });
 test('validar: limites', () => { const f = ok(); f.orientacao = ['a', 'b', 'c', 'd', 'e'];
   assert.ok(validar(f).includes('"orientacao" aceita de 1 a 4 nomes, veio 5')); });
+test('validar: 5 níveis', () => { const f = ok(); f.niveis.push(f.niveis[0], f.niveis[0], f.niveis[0]);
+  assert.ok(validar(f).includes('"niveis" aceita de 1 a 4 níveis, veio 5')); });
 test('validar: data inválida', () => { const f = ok(); f.datas[0][1] = '2026-13-01';
   assert.ok(validar(f).includes('data "2026-13-01" em "datas" não é AAAA-MM-DD válida')); });
 test('validar: data sem início', () => { const f = ok(); f.datas = [['Resultado']];
@@ -131,6 +133,18 @@ test('vagas: "por mês" só em reais', () => {
   assert.doesNotMatch(vagas(f, 1), /por mês/);
   assert.match(vagas(EXEMPLO, 1), /por mês/);
 });
+test('vagas: 3 e 4 níveis em grade, cada nível no SVG', () => {
+  const n = EXEMPLO.niveis, extra = { nivel: 'Doutorado', vagas: '1 vaga', valor: 'R$ 3.100', areas: 'Design' };
+  for (const ns of [[extra, ...n], [extra, ...n, { ...extra, nivel: 'Especialização', valor: 'sem bolsa' }]]) {
+    const s = vagas({ ...EXEMPLO, niveis: ns }, 1);
+    for (const x of ns) assert.match(s, new RegExp(x.nivel));
+    assert.equal((s.match(/data-icone="books"/g) || []).length, ns.length);
+  }
+});
+test('vagas: área impossível de caber é erro', () => {
+  const f = { ...EXEMPLO, niveis: [...EXEMPLO.niveis, EXEMPLO.niveis[0], { ...EXEMPLO.niveis[0], areas: 'palavra '.repeat(40) }] };
+  assert.throws(() => vagas(f, 1), /lâmina Vagas: "areas" não cabe nem em 35 px/);
+});
 test('cronograma: um só corpo; 56 com 7 datas', () => {
   const tam = (s) => new Set([...s.matchAll(/data-data[^>]*font-size="(\d+)"/g)].map((m) => m[1]));
   assert.deepEqual([...tam(cronograma(EXEMPLO, 1))], ['64']);
@@ -141,7 +155,15 @@ test('inscrição: passos 01 a 03 sem contato, 04 com contato; sem prazo', () =>
   const sem = inscricao({ ...EXEMPLO, contato: undefined }, 1), com = inscricao({ ...EXEMPLO, contato: 'lina@ufc.br' }, 1);
   assert.match(sem, />03</); assert.doesNotMatch(sem, />04</); assert.match(com, />04</);
   assert.doesNotMatch(sem, /11 a 17 dez/);
-  assert.equal((sem.match(/também no link da bio/g) || []).length, 2);
+  assert.equal((sem.match(/links na bio/g) || []).length, 1);
+});
+test('inscrição: 4 passos com 3 documentos cabem; 6 documentos com contato é erro', () => {
+  assert.doesNotThrow(() => inscricao({ ...EXEMPLO, contato: 'lina@ufc.br' }, 1));
+  const f = { ...EXEMPLO, contato: 'lina@ufc.br', documentos: ['a', 'b', 'c', 'd', 'e', 'f'] };
+  assert.throws(() => inscricao(f, 1), /lâmina Inscrição: "documentos" não cabe nem em 35 px/);
+});
+test('sobre: requisitos que estouram são nomeados', () => {
+  assert.throws(() => sobre({ ...EXEMPLO, requisitos: Array(30).fill('requisito longo de teste') }, 1), /"requisitos" não cabe/);
 });
 test('inscrição: endereço longo demais é erro', () => {
   assert.throws(() => inscricao({ ...EXEMPLO, edital: 'x'.repeat(120) }, 1), /lâmina Inscrição: "edital" não cabe nem em 35 px/);
