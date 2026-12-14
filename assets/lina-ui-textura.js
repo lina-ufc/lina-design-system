@@ -20,6 +20,8 @@
 
   const lido = F.lerHash(location.hash, ESQ);
   const p = lido.params;
+  // Sem semente no endereço, cada abertura sorteia uma: ninguém parte do mesmo desenho.
+  if (!new URLSearchParams(location.hash.replace(/^#/, '')).has('seed')) p.seed = Math.floor(Math.random() * 1e6);
   let avisos = lido.avisos;
   let svg = '';
 

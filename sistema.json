@@ -95,6 +95,12 @@
    "desc": "Apresentação e documento A4 prontos para usar. Pôster, banner e redes sociais vêm depois."
   },
   {
+   "id": "posts-de-instagram",
+   "parte": "III",
+   "nome": "Posts de Instagram",
+   "desc": "Carrossel de feed em 1080 × 1350: estrutura comum e um formulário por tipo de post."
+  },
+  {
    "id": "recursos",
    "parte": "IV",
    "nome": "Recursos",
@@ -542,6 +548,18 @@
    "nome": "Redes sociais",
    "sub": "Post, story e capa de vídeo",
    "secao": "capitulos/templates/4-redes-sociais.html"
+  },
+  {
+   "cap": "posts-de-instagram",
+   "nome": "Estrutura comum",
+   "sub": "Formato, grade, lâminas e texto que valem para todo post",
+   "secao": "capitulos/posts-de-instagram/1-estrutura-comum.html"
+  },
+  {
+   "cap": "posts-de-instagram",
+   "nome": "Bolsas",
+   "sub": "Formulário e as seis lâminas de um anúncio de bolsa",
+   "secao": "capitulos/posts-de-instagram/2-bolsas.html"
   },
   {
    "cap": "recursos",
