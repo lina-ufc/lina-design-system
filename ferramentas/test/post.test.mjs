@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sharp } from '../_carregar.mjs';
+import { createRequire } from 'node:module';
 import { medir, caber, esc, svgParaPng } from '../_post-texto.mjs';
+import { validar, fmtData, dividirTitulo } from '../_post-bolsas.mjs';
+
+const EXEMPLO = createRequire(import.meta.url)('../../exemplos/post-bolsas.js');
 
 test('medir: acento e cedilha têm largura', () => {
   assert.ok(medir('ç', 50, 300) > 0);
@@ -22,4 +26,26 @@ test('svgParaPng: desenha Outfit, não a fonte padrão', async () => {
     if (data[(y * info.width + x) * 4 + 3] > 0) { if (x < min) min = x; if (x > max) max = x; }
   const tinta = max - min + 1, m = medir('WWWW', 100, 800);
   assert.ok(Math.abs(tinta - m) / m < 0.05, `tinta ${tinta} vs medir ${m}`);
+});
+
+const ok = () => structuredClone(EXEMPLO);
+test('validar: completo passa', () => assert.deepEqual(validar(ok()), []));
+test('validar: falta campo', () => { const f = ok(); delete f.sobre; delete f.edital;
+  assert.deepEqual(validar(f), ['falta o campo "sobre"', 'falta o campo "edital"']); });
+test('validar: areas e inscricao.url', () => { const f = ok(); delete f.niveis[0].areas; f.inscricao = { como: 'x' };
+  assert.ok(validar(f).includes('falta "areas" no nível "Mestrado"'));
+  assert.ok(validar(f).includes('falta o campo "inscricao.url"')); });
+test('validar: limites', () => { const f = ok(); f.orientacao = ['a', 'b', 'c', 'd', 'e'];
+  assert.ok(validar(f).includes('"orientacao" aceita de 1 a 4 nomes, veio 5')); });
+test('validar: data inválida', () => { const f = ok(); f.datas[0][1] = '2026-13-01';
+  assert.ok(validar(f).includes('data "2026-13-01" em "datas" não é AAAA-MM-DD válida')); });
+test('fmtData', () => {
+  assert.deepEqual(fmtData(['', '2026-12-11', '2026-12-17'], 2026), { txt: '11 a 17 dez', ano: '' });
+  assert.deepEqual(fmtData(['', '2026-11-28', '2026-12-03'], 2026), { txt: '28 nov a 03 dez', ano: '' });
+  assert.deepEqual(fmtData(['', '2027-01-01'], 2026), { txt: '01 jan', ano: '2027' });
+  assert.deepEqual(fmtData(['', '2026-12-28', '2027-01-03'], 2026), { txt: '28 dez a 03 jan', ano: '2027' });
+});
+test('dividirTitulo', () => {
+  assert.deepEqual(dividirTitulo('Fortaleza Eclética: traduções digitais'), { titulo: 'Fortaleza Eclética', sub: 'Traduções digitais' });
+  assert.deepEqual(dividirTitulo('LEDed'), { titulo: 'LEDed', sub: '' });
 });
