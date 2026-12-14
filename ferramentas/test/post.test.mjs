@@ -39,6 +39,8 @@ test('validar: limites', () => { const f = ok(); f.orientacao = ['a', 'b', 'c', 
   assert.ok(validar(f).includes('"orientacao" aceita de 1 a 4 nomes, veio 5')); });
 test('validar: data inválida', () => { const f = ok(); f.datas[0][1] = '2026-13-01';
   assert.ok(validar(f).includes('data "2026-13-01" em "datas" não é AAAA-MM-DD válida')); });
+test('validar: data sem início', () => { const f = ok(); f.datas = [['Resultado']];
+  assert.deepEqual(validar(f), ['falta data de início em "Resultado"']); });
 test('fmtData', () => {
   assert.deepEqual(fmtData(['', '2026-12-11', '2026-12-17'], 2026), { txt: '11 a 17 dez', ano: '' });
   assert.deepEqual(fmtData(['', '2026-11-28', '2026-12-03'], 2026), { txt: '28 nov a 03 dez', ano: '' });

@@ -18,8 +18,11 @@ export function validar(f) {
     const n = f[k]?.length;
     if (n && (n < min || n > max)) erros.push(`"${k}" aceita de ${min} a ${max} ${un}, veio ${n}`);
   }
-  for (const d of f.datas || []) for (const iso of [d[1], d[2]].filter(Boolean))
-    if (!isoValida(iso)) erros.push(`data "${iso}" em "datas" não é AAAA-MM-DD válida`);
+  for (const d of f.datas || []) {
+    if (!d[1]) { erros.push(`falta data de início em "${d[0]}"`); continue; }
+    for (const iso of [d[1], d[2]].filter(Boolean))
+      if (!isoValida(iso)) erros.push(`data "${iso}" em "datas" não é AAAA-MM-DD válida`);
+  }
   return erros;
 }
 
