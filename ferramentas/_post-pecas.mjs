@@ -1,10 +1,10 @@
 // Peças comuns das lâminas de post: cores, grade, tag, rodapé, ícones e a lâmina Fim.
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { load } from './_carregar.mjs';
+import { load, sharp, lerFoto } from './_carregar.mjs';
 import { texto, medir } from './_post-texto.mjs';
 
-const { LinaPalette, LinaTexture } = load();
+const { LinaPalette, LinaTexture, LinaImage } = load();
 const { LinaGeometry } = globalThis;
 const C = LinaPalette.COLORS;
 const assets = (p) => fileURLToPath(new URL(`../assets/${p}`, import.meta.url));
@@ -100,4 +100,39 @@ export function fim(semente) {
   const x0 = 80 + (920 - (2 * 150 + 130)) / 2, y0 = 80 + (1054 - (2 * 150 + 110)) / 2;
   const corpo = Object.keys(BITS).map((n, i) => iconeCelula(n, x0 + (i % 2) * 280, y0 + Math.floor(i / 2) * 260, CORES.texto)).join('');
   return lamina({ corpo, semente, ultima: true, tag: '' });
+}
+
+// Foto em 1080 × 1350 (cobrir; `foco` 0 a 1 desloca na horizontal). `realce` (0 a 1) estica os tons entre os
+// percentis 2 e 98 com gama 1 + realce × 1,5, para foto clara.
+async function quadro(caminho, foco, realce, W = 1080, H = 1350) {
+  if (!existsSync(caminho)) throw new Error(`foto não encontrada: ${caminho}`);
+  const { data, info } = await lerFoto(caminho);
+  const k = Math.max(W / info.width, H / info.height), rw = Math.round(info.width * k), rh = Math.round(info.height * k);
+  const out = await sharp()(data, { raw: info }).resize(rw, rh, { fit: 'fill' })
+    .extract({ left: Math.min(rw - W, Math.round((rw - W) * foco)), top: Math.round((rh - H) / 2), width: W, height: H })
+    .raw().toBuffer();
+  if (realce) {
+    const lum = (i) => 0.299 * out[i] + 0.587 * out[i + 1] + 0.114 * out[i + 2], hist = new Array(256).fill(0);
+    for (let i = 0; i < out.length; i += 4) hist[Math.round(lum(i))]++;
+    let acc = 0, lo = 0, hi = 255;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc < W * H * 0.02) lo = v; if (acc < W * H * 0.98) hi = v; }
+    const gama = 1 + realce * 1.5;
+    for (let i = 0; i < out.length; i += 4) for (let c = 0; c < 3; c++)
+      out[i + c] = 255 * Math.pow(Math.min(1, Math.max(0, (out[i + c] - lo) / Math.max(1, hi - lo))), gama);
+  }
+  return { width: W, height: H, data: out };
+}
+
+// Camada da capa: fundo e três tons de pontilhado (do mais claro ao mais escuro) da foto.
+export async function pontilhada4(caminho, { foco = 0.5, realce = 0 } = {}) {
+  const img = LinaImage.prepare(await quadro(caminho, foco, realce));
+  let V = 0;
+  const camadas = [[CORES.tons[1], -0.3], [CORES.tons[2], 0.05], [CORES.tons[3], 0.4]].map(([cor, brilho]) => {
+    const res = LinaImage.process(img, { mode: 'dither', detail: 230, contrast: 0.2, brightness: brilho, midtones: 0.35 });
+    const k = 1080 / res.U;
+    V = res.V * k;
+    return `<path fill="${cor}" fill-rule="evenodd" d="${LinaImage.outline(res, 0.25, k)}"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 ${V}" preserveAspectRatio="xMidYMid slice">` +
+    `<rect width="100%" height="100%" fill="${CORES.tons[0]}"/>${camadas}</svg>`;
 }

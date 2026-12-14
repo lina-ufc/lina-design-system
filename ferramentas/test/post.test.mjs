@@ -1,9 +1,12 @@
-import { test } from 'node:test';
+import { test, before } from 'node:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { sharp, load } from '../_carregar.mjs';
 import { createRequire } from 'node:module';
 import { medir, caber, esc, svgParaPng } from '../_post-texto.mjs';
-import { validar, fmtData, dividirTitulo } from '../_post-bolsas.mjs';
+import { validar, fmtData, dividirTitulo, capa } from '../_post-bolsas.mjs';
 import { lamina, fim, rotulo, celula, icone, CORES } from '../_post-pecas.mjs';
 
 const { LinaPalette } = load();
@@ -89,3 +92,36 @@ test('rodapé: 4 imagens, LINA completa só no Fim, fio com gap de 28 dos dois l
 });
 test('ícone inexistente: erro em português', () =>
   assert.throws(() => icone('nao-existe', 0, 0, 10, '#000'), /ícone "nao-existe" não existe/));
+
+// Foto de teste: gradiente 1600 × 1000 criado na hora.
+let FOTO;
+before(async () => {
+  const w = 1600, h = 1000, d = Buffer.alloc(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.fill((x + y) % 256, (y * w + x) * 3, (y * w + x) * 3 + 3);
+  FOTO = join(mkdtempSync(join(tmpdir(), 'lina-foto-')), 'teste.png');
+  await sharp()(d, { raw: { width: w, height: h, channels: 3 } }).png().toFile(FOTO);
+});
+test('capa: título desce a escala; orientação em linhas de 50 px', async () => {
+  const s = await capa({ ...EXEMPLO, foto: FOTO });
+  assert.match(s, /font-size="(116|88)"[^>]*>[^<]*<tspan[^>]*>Distrito/);
+  assert.equal((s.match(/font-size="50"/g) || []).length, 2); // dois orientadores
+});
+test('capa: subtítulo em 300 depois dos dois-pontos', async () => {
+  const s = await capa({ ...EXEMPLO, foto: FOTO, projeto: 'Fortaleza Eclética: traduções digitais' });
+  assert.match(s, /font-weight="300"[^>]*>(<tspan[^>]*>)?Traduções digitais/);
+});
+test('capa: título que não cabe em 70 é erro', async () => {
+  await assert.rejects(capa({ ...EXEMPLO, foto: FOTO, projeto: 'Palavra '.repeat(60) }), /lâmina Capa: "projeto" não cabe nem em 70 px/);
+});
+test('capa: nome de orientador largo demais', async () => {
+  await assert.rejects(capa({ ...EXEMPLO, foto: FOTO, orientacao: ['W'.repeat(40)] }), /lâmina Capa: "orientacao" não cabe nem em 50 px/);
+});
+test('capa: foto ausente', async () => {
+  await assert.rejects(capa({ ...EXEMPLO, foto: '/nao/existe.jpg' }), /foto não encontrada: \/nao\/existe.jpg/);
+});
+test('capa: P&D escapado e PNG sai', async () => {
+  const s = await capa({ ...EXEMPLO, foto: FOTO, projeto: 'P&D em Saúde' });
+  assert.match(s, /P&amp;D/);
+  const m = await sharp()(await svgParaPng(s)).metadata();
+  assert.deepEqual([m.width, m.height], [1080, 1350]);
+});
