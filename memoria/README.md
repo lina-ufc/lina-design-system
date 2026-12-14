@@ -35,3 +35,4 @@
 - [capa-instagram-enxuta](capa-instagram-enxuta.md) — Capa do Instagram: título é o nome do projeto; só tipo de bolsa, título, subtítulo e orientadores; valores nas internas; foto preenche tudo
 - [instagram-post-formulario](instagram-post-formulario.md) — Post do Instagram nasce de formulário por categoria; cada dado numa só lâmina; opcionais criam lâminas; vagas empilhadas
 - [icones-instagram-celulas](icones-instagram-celulas.md) — Última lâmina do Instagram: 4 ícones em células, contorno, grade 14 traço 2; exceção ao Phosphor
+- [capa-instagram-titulo-folga](capa-instagram-titulo-folga.md) — Capa do Instagram: 1 célula livre no pé do título; realce da foto só no exemplo Eclética, nunca padrão
