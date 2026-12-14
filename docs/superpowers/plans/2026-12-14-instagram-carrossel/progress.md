@@ -19,7 +19,7 @@
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
-| 01 — artefato de validação | `[██████░░░░]` | 3/5 | Em execução desde 2026-12-14 em `instagram/01-artefato` |
+| 01 — artefato de validação | `[████████░░]` | 4/5 | Em execução desde 2026-12-14 em `instagram/01-artefato` |
 | 02 — motor e Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 03 — `.vectorcraft` de Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito |
@@ -31,12 +31,12 @@
 
 ## Plano 01 — artefato de validação
 
-`[██████░░░░]` 60% — 3 de 5 tarefas.
+`[████████░░]` 80% — 4 de 5 tarefas.
 
 - [x] **Tarefa 1** — esqueleto, escala, autochecagem e sequência de Eventos — `02a60da`, review aprovado
 - [x] **Tarefa 2** — as outras cinco categorias — `859b183`, review aprovado
 - [x] **Tarefa 3** — variantes de cor, foto e capa — `e609c8a`, `258db4a`; review aprovado após 1 correção
-- [ ] **Tarefa 4** — sobreposições e simulação da grade do perfil
+- [x] **Tarefa 4** — sobreposições e simulação da grade do perfil — `49ea85d`, review aprovado
 - [ ] **Tarefa 5** — revisão, publicação do artefato, parada para escolha do dono
 
 ## Estado herdado
@@ -52,6 +52,7 @@
 
 ## Changelog
 
+- 2026-12-14 — Tarefa 4 do 01 concluída (`49ea85d`).
 - 2026-12-14 — Tarefa 3 do 01 concluída (`258db4a`).
 - 2026-12-14 — Tarefa 2 do 01 concluída (`859b183`).
 - 2026-12-14 — Tarefa 1 do 01 concluída (`02a60da`).
