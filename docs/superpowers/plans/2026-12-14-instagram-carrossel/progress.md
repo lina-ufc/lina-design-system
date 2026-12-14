@@ -48,10 +48,11 @@
 
 ## Ações pendentes do dono
 
-1. Escolher variantes no artefato (fim do 01). Bloqueia o 02.
+1. Cor e capa escolhidas (2026-12-14). Tratamento visual (fios, foto de fundo, texturas) em segunda rodada do artefato. Bloqueia o 02.
 
 ## Changelog
 
+- 2026-12-14 — Dono escolheu cor por categoria e capa B; recusou os dois tratamentos de foto (falta nuance: fios, foto de fundo tratada, texturas). Segunda rodada do artefato.
 - 2026-12-14 — Tarefa 5 do 01: artefato publicado; parada para o dono.
 - 2026-12-14 — Tarefa 4 do 01 concluída (`49ea85d`).
 - 2026-12-14 — Tarefa 3 do 01 concluída (`258db4a`).

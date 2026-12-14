@@ -101,6 +101,13 @@ onde) e a assinatura.
    placa, pontilhado só em textura de fundo.
 3. **Capa.** Duas composições por categoria, vistas também na simulação da grade 3:4.
 
+**Escolhas do dono (2026-12-14, no artefato):**
+- Cor: por categoria (par fixo por categoria).
+- Capa: B, título no alto, dados embaixo.
+- Foto: nenhuma das duas. O dono achou o visual pobre perto dos templates antigos, que
+  tinham mais nuance: fios de separação, imagem de fundo com tratamento de cor, texturas.
+  Segunda rodada do artefato antes do gerador.
+
 ## Artefato de validação (primeiro entregável)
 
 Página HTML publicada como artefato privado, feita com `tokens/`, `lina-geometry.js`,
