@@ -10,6 +10,9 @@ Motivo: as seis variações de peso, em especial o duotone.
 Rejeitado ("ficaram terríveis"): Lucide convertido para pixel com cantos do logo, redesenho pixel e família
 desenhada do zero em blocos. Não repropor ícone pixelado.
 
+Ícone que falta em `assets/icons/phosphor/` (o repo guarda só um subconjunto): baixar da fonte oficial
+(phosphoricons.com ou pacote npm `@phosphor-icons/core`) e acrescentar à pasta. Decisão do usuário (2026-12-14).
+
 Duotone LINA: a camada `opacity="0.2"` recebe uma segunda cor cheia da paleta, seguindo os pares de contraste.
 Capítulo Ícones (8) gerado por `capitulos/icones/_gerar.py` (SVG embutido); depois rodar `sistema.py`.
 

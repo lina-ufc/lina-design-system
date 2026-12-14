@@ -82,7 +82,7 @@ célula ou mais e as laterais acima. Toda sequência: capa, miolo, fechamento.
 
 | Categoria | Capa | Miolo (repetível onde indicado) | Fechamento |
 |---|---|---|---|
-| Bolsas | sigla, título, datas-chave | vagas e requisitos; cronograma | link do edital |
+| Bolsas | ver "Categoria Bolsas: formulário e lâminas" abaixo | | |
 | Eventos | nome, data, hora, local | programação; palestrante (foto + bio, repetível) | inscrição |
 | Notícias | título, foto | texto (repetível); imagem com legenda; citação | fonte |
 | Produção acadêmica | tipo, veículo, ano, título, autores | resumo; figura | DOI ou link |
@@ -108,6 +108,84 @@ onde) e a assinatura.
   tinham mais nuance: fios de separação, imagem de fundo com tratamento de cor, texturas.
   Segunda rodada do artefato antes do gerador.
 
+**Escolhas do dono (2026-12-14, segunda rodada):**
+- Capa sobre foto ligada ao tema, em pontilhado puro de 4 tons de uma cor, célula menor, cobrindo
+  a lâmina toda. Ver `memoria/capa-instagram-pontilhado.md`.
+- Capa enxuta, layout "título no topo": tag da categoria, tipo (antetítulo), nome do projeto como
+  título (152, 116, 88 ou 70 px, peso 800), subtítulo opcional (50 px, peso 300; nome com
+  dois-pontos é dividido em título e subtítulo); orientação presa na base, 1 a 4 nomes
+  empilhados em 50 px. Valores, vagas e prazos vão para as lâminas internas. Exemplos:
+  `img/2026-12-14-instagram-capas-titulo-no-topo.jpg`. Ver `memoria/capa-instagram-enxuta.md`.
+- Fotos internas sem filtro. Lâminas do meio com o padrão em linhas finas, células pequenas.
+- Marca mínima (L) nas lâminas do meio, logo horizontal pequeno só na última; logos
+  institucionais monocromáticos na cor do texto, reduzidos até a penúltima e completos na última.
+- Seta de células no canto, até a penúltima.
+- Última lâmina: só os quatro ícones em células, contorno. Ver `memoria/icones-instagram-celulas.md`.
+- Conteúdo de exemplo tirado dos posts reais do LED (pasta POSTAGENS do Drive).
+
+## Categoria Bolsas: formulário e lâminas (decidido em 2026-12-14)
+
+O conteúdo de um post chega ao agente como um formulário. Preenchido o formulário, o gerador
+monta o post inteiro, sem texto escrito à mão em nenhuma lâmina. Cada dado aparece numa só
+lâmina. Toda bolsa é anunciada com o conjunto de informações dos editais 01 e 02/2026 do
+projeto Distrito de Inovação em Saúde da UFC, que é o caso de referência.
+
+### Campos
+
+| Campo | Obrigatório | Conteúdo | Vai para |
+|---|---|---|---|
+| `chamada` | sim | programa e edital, por exemplo "Bolsa PIBIC · Edital nº 03/2027" | antetítulo da capa |
+| `projeto` | sim | nome do projeto; "título: subtítulo" é dividido nos dois-pontos | título da capa |
+| `foto` | sim | foto ligada ao tema, com conteúdo até a base | fundo da capa |
+| `orientacao` | sim | 1 a 4 nomes | capa |
+| `sobre` | sim | o que o bolsista faz, uma ou duas frases | Sobre |
+| `carga` | sim | por exemplo "12h semanais" | Sobre |
+| `duracao` | sim | por exemplo "12 meses" | Sobre |
+| `requisitos` | não | lista curta | Sobre |
+| `niveis` | sim | lista de `{ nivel, vagas, valor, areas }`; `areas` são os cursos aceitos | Vagas |
+| `datas` | sim | lista de `[rótulo, início, fim?, hora?]`, datas em AAAA-MM-DD | Cronograma |
+| `inscricao` | sim | `{ como, url }` | Inscrição |
+| `documentos` | sim | o que anexar | Inscrição |
+| `edital` | sim | endereço do edital | Inscrição |
+| `contato` | não | e-mail | Inscrição |
+
+Campo obrigatório que falta é erro com mensagem em português, nomeando o campo.
+
+A lista de datas é a que o edital define: pode ter uma só data ou várias, na ordem do edital.
+A primeira é a inscrição.
+
+### Lâminas
+
+Sempre seis, nesta ordem: capa, Sobre, Vagas, Cronograma, Inscrição, fim. Exemplo do caso real
+e de um caso de teste: `img/2026-12-14-instagram-post-bolsa.jpg`.
+
+- **Capa:** layout "título no topo" (seção anterior). Sem valores, vagas ou datas.
+- **Sobre:** texto de `sobre` (corpo de 50 a 35 px, o maior que couber), requisitos em lista
+  quando houver, e dois blocos em contorno no pé: carga e duração.
+- **Vagas:** uma faixa empilhada por nível, a primeira em bloco damasco e as outras em contorno.
+  Em cada faixa: nível, número de vagas, valor com "por mês" (só quando o valor é em reais) e
+  "Cursos aceitos". Com um só nível, vagas e valor ficam empilhados em corpo maior. Alternativa
+  rejeitada: colunas lado a lado.
+- **Cronograma:** trilho de células à esquerda, uma linha por data, no alto da lâmina (linha de
+  até 6 células; com poucas datas, o resto fica livre). Todas as datas no mesmo corpo, 64 px
+  (56 px com 7 datas ou mais), e nenhuma em destaque. Formato único: "11 dez", "11 a 17 dez",
+  "28 nov a 03 dez"; o ano só aparece quando difere do ano da inscrição, em peso 300.
+  Rejeitado: "11/12".
+- **Inscrição:** título "Como se inscrever" e passos numerados separados por fio: 01 como se
+  inscrever e endereço, 02 documentos, 03 edital, 04 contato quando houver. O prazo não aparece
+  aqui, só no cronograma. Todo endereço leva embaixo a etiqueta "também no link da bio", com
+  contorno e o ícone de link, porque o link no Instagram não é clicável. Rejeitados: blocos que
+  crescem para encher a lâmina; chamada grande com duas colunas.
+- **Fim:** os quatro ícones em células (seção anterior).
+
+### Texto das lâminas internas
+
+- Rótulos em frase, peso 300, 35 px, com ícone Phosphor antes (`assets/icons/phosphor/regular/`).
+  Nunca no formato da tag da categoria (caixa alta, 800, espaçado). No cronograma, os rótulos não
+  levam ícone.
+- Título e subtítulo sempre em pesos diferentes: 800 e 300.
+- Endereços numa linha só, sem quebra; o corpo desce de 56 até 35 px até caber.
+
 ## Artefato de validação (primeiro entregável)
 
 Página HTML publicada como artefato privado, feita com `tokens/`, `lina-geometry.js`,
@@ -125,8 +203,11 @@ Os layouts aprovados aqui viram a especificação do gerador.
 - Subcomandos: `iniciar post --categoria <id> [nome]` cria `<nome>.post.js` com os
   campos da categoria; `post <arquivo>` gera `<nome>-post/01.png … NN.png`; `conferir`
   passa a cobrir post (proporção, zona segura, par de cores válido, texto que não cabe).
-- Texto que não cabe na caixa é erro com mensagem em português, não redução automática
-  de corpo.
+- Texto que não cabe na caixa desce a escala de corpos do campo (por exemplo, título da capa
+  152, 116, 88, 70 px) até o primeiro que couber. Só quando nem o menor corpo cabe é erro, com
+  mensagem em português nomeando o campo e a lâmina.
+- Padrão de linhas das lâminas internas: semente nova, sorteada a cada geração; o gerador grava
+  as sementes usadas ao lado das PNG para refazer o mesmo post.
 - Saída também em SVG (base do `.vectorcraft`).
 - Legenda do post e texto alternativo por lâmina como campos do arquivo; o comando grava
   `legenda.txt` ao lado das PNG. (Proposta do Claude: o Instagram tem campo de texto

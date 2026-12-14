@@ -31,3 +31,7 @@
 - [grafia-lina](grafia-lina.md) — Sempre "LInA" (n minúsculo) em texto; nome oficial com dois-pontos; arquivos e código ficam
 - [ferramentas-do-site-ficam](ferramentas-do-site-ficam.md) — Gerador, filtro e editor ficam no site; a 12.3 soma o comando lina-design-system
 - [claude-marketplace-https](claude-marketplace-https.md) — Claude Code: marketplace pela URL https, atalho dono/repo usa SSH
+- [capa-instagram-pontilhado](capa-instagram-pontilhado.md) — Capa do Instagram: pontilhado puro em 4 tons de uma cor, célula menor (3 camadas de dither); misturas rejeitadas
+- [capa-instagram-enxuta](capa-instagram-enxuta.md) — Capa do Instagram: título é o nome do projeto; só tipo de bolsa, título, subtítulo e orientadores; valores nas internas; foto preenche tudo
+- [instagram-post-formulario](instagram-post-formulario.md) — Post do Instagram nasce de formulário por categoria; cada dado numa só lâmina; opcionais criam lâminas; vagas empilhadas
+- [icones-instagram-celulas](icones-instagram-celulas.md) — Última lâmina do Instagram: 4 ícones em células, contorno, grade 14 traço 2; exceção ao Phosphor
