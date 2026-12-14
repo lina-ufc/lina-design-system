@@ -10,20 +10,43 @@ const TIPO = { titulo: 70, numero: 68, subtitulo: 63, chamada: 50, texto: 40, no
 const MARGEM = 80;
 // Faixa que sobrevive ao corte 3:4 da grade do perfil.
 const CORTE_GRADE = { x0: 34, x1: 1046 };
-const FOTO_TINTA = 'ferro';
 const FOTO_ORIGEM = '../../capitulos/imagem/img/exemplo.jpg';
 
-const MIOLO = { fundo: 'creme', texto: 'umbro', destaque: 'ferro', assinatura: 'ferro' };
-// Par de cores por tipo de lâmina: nomes de LinaPalette.COLORS.
-const PAR = {
-  capa: { fundo: 'ferro', texto: 'creme', destaque: 'damasco', assinatura: 'creme' },
-  programacao: MIOLO,
-  palestrante: MIOLO,
-  fechamento: { fundo: 'umbro', texto: 'creme', destaque: 'areia', assinatura: 'creme' },
-};
+// Opções do artefato (escolhidas nos controles ou na URL).
+const OPCOES_PADRAO = { cor: 'por-categoria', foto: 'pontilhada', capa: 'a' };
+let OPCOES = { ...OPCOES_PADRAO };
 
-// Capas (capa, capa-bolsa...) usam PAR.capa; tipos sem entrada própria usam MIOLO.
-const par = (tipo) => PAR[tipo] ?? (tipo.startsWith('capa') ? PAR.capa : MIOLO);
+// Pares de cores: nomes de LinaPalette.COLORS. tinta = pontos da foto (sobre placa nata);
+// textura = tom da textura de fundo (mesma família do fundo; texto passa contra os dois).
+const PARES = {
+  ferro:   { fundo: 'ferro', texto: 'creme', destaque: 'damasco', assinatura: 'creme', tinta: 'ferro', textura: 'ferro-fundo' },
+  turquesa: { fundo: 'turquesa-fundo', texto: 'creme', destaque: 'damasco', assinatura: 'creme', tinta: 'turquesa-fundo', textura: 'turquesa-tinta' },
+  creme:   { fundo: 'creme', texto: 'umbro', destaque: 'ferro', assinatura: 'ferro', tinta: 'umbro', textura: 'damasco' },
+  areia:   { fundo: 'areia', texto: 'umbro', destaque: 'ferro', assinatura: 'ferro', tinta: 'umbro', textura: 'fio-forte' },
+  damasco: { fundo: 'damasco', texto: 'umbro', destaque: 'turquesa-fundo', assinatura: 'umbro', tinta: 'turquesa-fundo', textura: 'creme' },
+  vinho:   { fundo: 'ferro-fundo', texto: 'creme', destaque: 'areia', assinatura: 'creme', tinta: 'ferro-fundo', textura: 'ferro' },
+};
+// 'por-categoria': um par fixo por categoria, em todas as lâminas dela.
+const PAR_CATEGORIA = { eventos: 'ferro', bolsas: 'turquesa', noticias: 'creme', producao: 'areia', projetos: 'damasco', defesas: 'vinho' };
+// 'ritmo': o fundo alterna nesta sequência, lâmina a lâmina, começando pela posição da categoria.
+const RITMO = ['ferro', 'creme', 'turquesa'];
+// 'ritmo': forma própria de cada categoria, desenhada por células (blocos [x, y, tamanho] em unidades de meia célula).
+const FORMAS = {
+  eventos: [[0, 0, 2], [2, 0, 2], [0, 2, 2]],
+  bolsas: [[0, 0, 2], [0, 2, 2], [2, 2, 2]],
+  noticias: [[0, 0, 2], [2, 0, 2], [4, 0, 2]],
+  producao: [[0, 0, 2], [2, 2, 2]],
+  projetos: [[0, 0, 2], [0, 2, 2], [0, 4, 2]],
+  defesas: [[0, 0, 2], [2, 0, 2], [0, 2, 2], [2, 2, 2]],
+};
+const UNIDADE_FORMA = 16; // px por unidade (célula = 32 px)
+
+const ehCapa = (tipo) => tipo.startsWith('capa');
+
+function parDe(catId, idx, opcoes) {
+  const i = Object.keys(CATEGORIAS).indexOf(catId);
+  return PARES[opcoes.cor === 'ritmo' ? RITMO[(i + idx) % RITMO.length] : PAR_CATEGORIA[catId]];
+}
 
 const LOGOS = '../../assets/logos-institutions';
 
@@ -253,120 +276,150 @@ function tx(papel, texto, { linhas = 1, peso = 500, cor, lh = 1.15, cls = '', es
   return e;
 }
 
-let FOTO = null; // data URI da foto pontilhada, ou null (bloco de cor)
+// Rótulo em caixa alta e subtítulo em destaque: repetidos em quase todo construtor.
+const rot = (t, P, o = {}) => tx('rotulo', t.toUpperCase(), { peso: 800, cor: P.destaque, estilo: { letterSpacing: '.08em' }, ...o });
+const sub = (t, P, o = {}) => tx('subtitulo', t, { peso: 800, lh: 1.1, cor: P.destaque, ...o });
+const col = (gap, ...filhos) => no('div', '', { display: 'flex', flexDirection: 'column', gap: `${gap}px` }, ...filhos);
 
-// estilo: tamanho (retrato 420×525 por padrão). fundo: nome de cor sob a foto (tinta ferro não aparece sobre ferro).
-function foto(estilo = {}, fundo) {
-  const e = FOTO ? no('img', 'foto', estilo) : no('div', 'foto', { background: COLORS.areia, ...estilo });
-  if (FOTO) {
-    e.src = FOTO; e.alt = 'Foto de exemplo'; e.dataset.tinta = FOTO_TINTA;
-    if (fundo) { e.style.background = COLORS[fundo]; e.dataset.fundo = fundo; }
+let IMG = null;            // ImageData da foto de exemplo, ou null (bloco de cor)
+const FOTOS = new Map();   // tinta -> data URI da foto pontilhada
+const TEXTURAS = new Map();
+
+// Foto pontilhada nos tons do par: pontos na tinta, papel transparente (a placa nata aparece).
+function fotoPontilhada(tinta) {
+  if (!FOTOS.has(tinta)) {
+    const svg = LinaImage.render(IMG, { mode: 'dither', detail: 0.5, tones: [tinta, tinta, 'none'], width: 420 });
+    FOTOS.set(tinta, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
   }
-  e.dataset.ck = '';
-  return e;
+  return FOTOS.get(tinta);
 }
 
-// Cada construtor devolve os filhos de .miolo (c = campos, P = par de cores).
+// Textura LinaTexture como data URI; as duas cores formam par válido (render lança se não).
+function textura(fundo, tom, w, h, seed) {
+  const k = [fundo, tom, w, h, seed].join('|');
+  if (!TEXTURAS.has(k)) {
+    const svg = LinaTexture.render({ mode: 'field', seed, width: w, height: h, cells: Math.round(w / 30), colors: [fundo, tom], blank: 0.6 });
+    TEXTURAS.set(k, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+  }
+  return TEXTURAS.get(k);
+}
+
+// Placa de foto (nata, borda fina). 'pontilhada': pontos na tinta do par; 'original': foto inteira com respiro.
+// estilo: tamanho (retrato 420×525 por padrão). A foto cobre a placa (cover), nunca estica.
+function foto(P, o, estilo = {}) {
+  const placa = no('div', 'foto', { background: COLORS.nata, ...estilo });
+  placa.dataset.fundo = 'nata';
+  placa.dataset.ck = '';
+  if (!IMG) { placa.style.background = COLORS.areia; return placa; }
+  const orig = o.foto === 'original', p = orig ? 14 : 0;
+  const img = no('img', 'foto-img', { left: `${p}px`, top: `${p}px`, width: `calc(100% - ${2 * p}px)`, height: `calc(100% - ${2 * p}px)` });
+  img.src = orig ? FOTO_ORIGEM : fotoPontilhada(P.tinta);
+  img.alt = 'Foto de exemplo';
+  if (!orig) img.dataset.tinta = P.tinta;
+  img.dataset.ck = '';
+  placa.append(img);
+  return placa;
+}
+
+// Mídia flexível no alto da capa 'a': foto, ou textura em bloco; com foto 'original' a textura já é o fundo da lâmina.
+const FLEX = { flex: '1 1 0', minHeight: '0', width: 'auto', height: 'auto' };
+function midia(P, o, usaFoto) {
+  if (usaFoto) return foto(P, o, FLEX);
+  if (o.foto === 'original') return no('div', '', FLEX);
+  const b = no('div', 'bloco-textura', { ...FLEX, backgroundImage: `url("${textura(P.fundo, P.destaque, 920, 400, o.seed)}")` });
+  b.dataset.ck = '';
+  return b;
+}
+
+// Capa 'a': mídia no alto, dados, título no terço inferior. Capa 'b': título no alto, dados (ou b) embaixo.
+const capa = (o, { titulo, dados, midia, b }) =>
+  (o.capa === 'a' ? [midia, dados, titulo] : [titulo, b ?? dados]).filter(Boolean);
+
+// Placa clara: logos coloridos precisam de fundo claro. O texto sobre ela é conferido contra a placa.
+function placaApoio(c) {
+  const placa = no('div', 'placa', { background: COLORS.nata },
+    rot(c.apoio, { destaque: 'umbro' }),
+    no('div', 'logos', {}, ...c.logos.map((l) => {
+      const i = no('img', 'logo');
+      i.src = l.src; i.alt = l.alt; i.dataset.ck = '';
+      return i;
+    })));
+  placa.dataset.fundo = 'nata';
+  return placa;
+}
+
+// Cada construtor devolve os filhos de .miolo (c = campos, P = par de cores, o = opções).
 const CONSTRUTORES = {
-  capa: (c, P) => [
-    tx('titulo', c.nome, { linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '28px' },
-      tx('numero', c.data, { peso: 800, cor: P.destaque }),
-      tx('texto', c.hora, { cor: P.texto }),
-      tx('texto', c.local, { linhas: 2, cor: P.texto })),
-  ],
+  capa: (c, P, o) => capa(o, {
+    titulo: tx('titulo', c.nome, { linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
+    dados: col(28, tx('numero', c.data, { peso: 800, cor: P.destaque }), tx('texto', c.hora, { cor: P.texto }), tx('texto', c.local, { linhas: 2, cor: P.texto })),
+    midia: midia(P, o, false),
+  }),
   programacao: (c, P) => [
-    tx('subtitulo', c.titulo, { peso: 800, lh: 1.1, cor: P.destaque }),
+    sub(c.titulo, P),
     ...c.itens.map((i) => no('div', 'prog-linha', {},
       tx('texto', i.hora, { peso: 800, cor: P.destaque, cls: 'hora' }),
       tx('texto', i.atividade, { linhas: 2, cor: P.texto, cls: 'atividade' }))),
   ],
-  palestrante: (c, P) => [
-    no('div', 'pal-topo', {}, foto(),
+  palestrante: (c, P, o) => [
+    no('div', 'pal-topo', {}, foto(P, o),
       no('div', 'quem', {},
-        tx('rotulo', c.rotulo.toUpperCase(), { peso: 800, cor: P.destaque, linhas: 2, estilo: { letterSpacing: '.08em' } }),
+        rot(c.rotulo, P, { linhas: 2 }),
         tx('chamada', c.nome, { peso: 800, lh: 1.1, linhas: 3, cor: P.texto }),
         tx('nomes', c.cargo, { linhas: 3, cor: P.destaque }))),
     tx('corpo', c.bio, { linhas: 8, cor: P.texto, lh: 1.2 }),
   ],
-  'capa-bolsa': (c, P) => [
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '28px' },
-      tx('subtitulo', c.sigla, { peso: 800, lh: 1.1, cor: P.destaque }),
-      tx('titulo', c.titulo, { linhas: 4, peso: 800, lh: 1.1, cor: P.texto })),
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '20px' },
-      tx('rotulo', 'DATAS-CHAVE', { peso: 800, cor: P.destaque, estilo: { letterSpacing: '.08em' } }),
-      ...c.datas.map((d) => tx('texto', d, { cor: P.texto }))),
-  ],
+  'capa-bolsa': (c, P, o) => capa(o, {
+    titulo: col(28, sub(c.sigla, P), tx('titulo', c.titulo, { linhas: 4, peso: 800, lh: 1.1, cor: P.texto })),
+    dados: col(20, rot('Datas-chave', P), ...c.datas.map((d) => tx('texto', d, { cor: P.texto }))),
+    midia: midia(P, o, false),
+  }),
   vagas: (c, P) => [
-    tx('subtitulo', c.titulo, { peso: 800, lh: 1.1, cor: P.destaque }),
+    sub(c.titulo, P),
     tx('numero', c.destaque, { peso: 800, cor: P.texto }),
     tx('texto', c.detalhe, { linhas: 2, cor: P.destaque }),
     ...c.itens.map((i) => tx('texto', i, { cor: P.texto })),
   ],
-  'capa-noticia': (c, P) => [
-    tx('titulo', c.titulo, { linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
-    foto({ width: '920px', height: '575px' }, 'nata'),
-  ],
+  'capa-noticia': (c, P, o) => capa(o, {
+    titulo: tx('titulo', c.titulo, { linhas: 3, peso: 800, lh: 1.1, cor: P.texto }),
+    midia: midia(P, o, true),
+    b: foto(P, o, { width: '920px', height: '575px' }),
+  }),
   texto: (c, P) => [
-    ...(c.titulo ? [tx('subtitulo', c.titulo, { peso: 800, lh: 1.1, cor: P.destaque })] : []),
+    ...(c.titulo ? [sub(c.titulo, P)] : []),
     tx('corpoMax', c.texto, { linhas: c.linhas, lh: 1.35, cor: P.texto, estilo: { whiteSpace: 'pre-line' } }),
   ],
-  imagem: (c, P) => [
-    foto({ width: '920px', height: '690px' }),
+  imagem: (c, P, o) => [
+    foto(P, o, { width: '920px', height: '690px' }),
     tx('corpo', c.legenda, { linhas: 3, lh: 1.3, cor: P.texto }),
   ],
   citacao: (c, P) => [
     tx('subtitulo', c.texto, { linhas: 5, peso: 800, lh: 1.15, cor: P.texto }),
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '4px' },
-      tx('nomes', c.autor, { peso: 800, cor: P.destaque }),
-      tx('nomes', c.cargo, { peso: 300, cor: P.texto })),
+    col(4, tx('nomes', c.autor, { peso: 800, cor: P.destaque }), tx('nomes', c.cargo, { peso: 300, cor: P.texto })),
   ],
-  'capa-producao': (c, P) => [
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '16px' },
-      tx('rotulo', c.tipo.toUpperCase(), { peso: 800, cor: P.destaque, estilo: { letterSpacing: '.08em' } }),
-      tx('texto', c.veiculo, { linhas: 2, cor: P.texto })),
-    tx('titulo', c.titulo, { linhas: 5, peso: 800, lh: 1.1, cor: P.texto }),
-    tx('nomes', c.autores, { linhas: 3, cor: P.destaque }),
-  ],
-  'capa-projeto': (c, P) => [
-    tx('rotulo', c.tipo.toUpperCase(), { peso: 800, cor: P.destaque, estilo: { letterSpacing: '.08em' } }),
-    tx('titulo', c.titulo, { linhas: 4, peso: 800, lh: 1.1, cor: P.texto }),
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '12px' },
-      tx('rotulo', 'COORDENAÇÃO', { peso: 800, cor: P.destaque, estilo: { letterSpacing: '.08em' } }),
-      tx('chamada', c.coordenacao, { peso: 800, lh: 1.1, linhas: 2, cor: P.texto })),
-  ],
+  'capa-producao': (c, P, o) => capa(o, {
+    titulo: col(16, rot(c.tipo, P), tx('titulo', c.titulo, { linhas: 5, peso: 800, lh: 1.1, cor: P.texto })),
+    dados: col(16, tx('texto', c.veiculo, { linhas: 2, cor: P.texto }), tx('nomes', c.autores, { linhas: 3, cor: P.destaque })),
+    midia: midia(P, o, false),
+  }),
+  'capa-projeto': (c, P, o) => capa(o, {
+    titulo: col(16, rot(c.tipo, P), tx('titulo', c.titulo, { linhas: 4, peso: 800, lh: 1.1, cor: P.texto })),
+    dados: col(12, rot('Coordenação', P), tx('chamada', c.coordenacao, { peso: 800, lh: 1.1, linhas: 2, cor: P.texto })),
+    midia: midia(P, o, true),
+  }),
   parceiros: (c, P) => [
-    tx('subtitulo', c.titulo, { peso: 800, lh: 1.1, cor: P.destaque }),
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '12px' },
-      tx('rotulo', c.rotulo.toUpperCase(), { peso: 800, cor: P.destaque, estilo: { letterSpacing: '.08em' } }),
-      tx('texto', c.equipe, { linhas: 4, lh: 1.4, cor: P.texto, estilo: { whiteSpace: 'pre-line' } })),
-    // Placa clara: logos coloridos precisam de fundo claro. O texto sobre ela é conferido contra a placa.
-    (() => {
-      const placa = no('div', 'placa', { background: COLORS.nata },
-      tx('rotulo', c.apoio.toUpperCase(), { peso: 800, cor: 'umbro', estilo: { letterSpacing: '.08em' } }),
-      no('div', 'logos', {}, ...c.logos.map((l) => {
-        const i = no('img', 'logo');
-        i.src = l.src; i.alt = l.alt; i.dataset.ck = '';
-        return i;
-      })));
-      placa.dataset.fundo = 'nata';
-      return placa;
-    })(),
+    sub(c.titulo, P),
+    col(12, rot(c.rotulo, P), tx('texto', c.equipe, { linhas: 4, lh: 1.4, cor: P.texto, estilo: { whiteSpace: 'pre-line' } })),
+    placaApoio(c),
   ],
-  'capa-defesa': (c, P) => [
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '20px' },
-      tx('rotulo', c.nivel.toUpperCase(), { peso: 800, cor: P.destaque, estilo: { letterSpacing: '.08em' } }),
-      tx('titulo', c.titulo, { linhas: 5, peso: 800, lh: 1.1, cor: P.texto })),
-    no('div', '', { display: 'flex', flexDirection: 'column', gap: '16px' },
-      tx('chamada', c.candidato, { peso: 800, lh: 1.1, cor: P.destaque }),
-      tx('texto', c.data, { cor: P.texto }),
-      tx('texto', c.local, { linhas: 2, cor: P.texto })),
-  ],
+  'capa-defesa': (c, P, o) => capa(o, {
+    titulo: col(20, rot(c.nivel, P), tx('titulo', c.titulo, { linhas: 5, peso: 800, lh: 1.1, cor: P.texto })),
+    dados: col(16, tx('chamada', c.candidato, { peso: 800, lh: 1.1, cor: P.destaque }), tx('texto', c.data, { cor: P.texto }), tx('texto', c.local, { linhas: 2, cor: P.texto })),
+    midia: midia(P, o, false),
+  }),
   banca: (c, P) => [
-    tx('subtitulo', c.titulo, { peso: 800, lh: 1.1, cor: P.destaque }),
-    ...c.membros.map((m) => no('div', '', { display: 'flex', flexDirection: 'column', gap: '4px' },
-      tx('texto', m.nome, { peso: 800, cor: P.texto }),
-      tx('nomes', m.papel, { peso: 300, cor: P.destaque }))),
+    sub(c.titulo, P),
+    ...c.membros.map((m) => col(4, tx('texto', m.nome, { peso: 800, cor: P.texto }), tx('nomes', m.papel, { peso: 300, cor: P.destaque }))),
   ],
   fechamento: (c, P) => [
     tx('subtitulo', c.chamada, { peso: 800, lh: 1.1, linhas: 2, cor: P.texto }),
@@ -375,14 +428,40 @@ const CONSTRUTORES = {
   ],
 };
 
-// categoria: objeto de CATEGORIAS (ou seu id). opcoes: { escala = .3, par = {} } (par sobrescreve as cores do tipo).
+// Forma da categoria ('ritmo'): contorno LinaGeometry, no canto superior direito, na cor de destaque.
+function forma(catId, P) {
+  const blocos = FORMAS[catId], u = UNIDADE_FORMA;
+  const { w, h } = LinaGeometry.blocksToBitmap(blocos);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'forma');
+  svg.setAttribute('viewBox', `0 0 ${w * u} ${h * u}`);
+  Object.assign(svg.style, { left: `${1000 - w * u}px`, top: '80px', width: `${w * u}px`, height: `${h * u}px` });
+  const d = document.createElementNS(NS, 'path');
+  d.setAttribute('d', LinaGeometry.outlinePath(blocos, 0.5, u));
+  d.setAttribute('fill', COLORS[P.destaque]);
+  svg.append(d);
+  svg.dataset.ck = ''; svg.dataset.cor = P.destaque;
+  return svg;
+}
+
+// categoria: objeto de CATEGORIAS (ou seu id). opcoes: { escala = .3, par = {}, cor, foto, capa }
+// (par sobrescreve as cores do tipo; o resto cai em OPCOES).
 function montarLamina(categoria, lamina, opcoes = {}) {
-  const cat = typeof categoria === 'string' ? CATEGORIAS[categoria] : categoria;
-  const P = { ...par(lamina.tipo), ...opcoes.par };
+  const catId = typeof categoria === 'string' ? categoria : Object.keys(CATEGORIAS).find((k) => CATEGORIAS[k] === categoria);
+  const cat = CATEGORIAS[catId];
+  const idx = cat.laminas.indexOf(lamina);
+  const o = { ...OPCOES, ...opcoes, seed: 1 + Object.keys(CATEGORIAS).indexOf(catId) * 10 + idx };
+  const P = { ...parDe(catId, idx, o), ...opcoes.par };
   const k = opcoes.escala ?? 0.3;
-  const el = no('div', 'lamina', { background: COLORS[P.fundo], color: COLORS[P.texto], transform: `scale(${k})` },
-    tx('rotulo', cat.tag, { peso: 800, cor: P.destaque, cls: 'tag' }),
-    no('div', 'miolo', {}, ...CONSTRUTORES[lamina.tipo](lamina.campos, P)));
+  const el = no('div', 'lamina', { background: COLORS[P.fundo], color: COLORS[P.texto], transform: `scale(${k})` });
+  if (o.foto === 'original') {
+    el.append(no('div', 'textura', { backgroundImage: `url("${textura(P.fundo, P.textura, W, H, o.seed)}")` }));
+    el.dataset.textura = P.textura;
+  }
+  el.append(tx('rotulo', cat.tag, { peso: 800, cor: P.destaque, cls: 'tag' }),
+    no('div', 'miolo', {}, ...CONSTRUTORES[lamina.tipo](lamina.campos, P, o)));
+  if (o.cor === 'ritmo') el.append(forma(catId, P));
   el.dataset.tipo = lamina.tipo;
   el.dataset.categoria = cat.nome;
   el.dataset.fundo = P.fundo;
@@ -402,7 +481,7 @@ function renderizar(raiz = document.getElementById('laminas')) {
       no('div', 'fileira', {}, ...cat.laminas.map((l) => montarLamina(id, l))))));
 }
 
-// Foto de exemplo: retrato neutro do repositório, filtro pontilhado do sistema.
+// Foto de exemplo: retrato neutro do repositório; guarda os pixels para o filtro pontilhado de cada tinta.
 async function prepararFoto() {
   try {
     const img = new Image();
@@ -412,9 +491,7 @@ async function prepararFoto() {
     const cv = Object.assign(document.createElement('canvas'), { width: w, height: h });
     const cx = cv.getContext('2d');
     cx.drawImage(img, 0, 0, w, h);
-    const svg = LinaImage.render(cx.getImageData(0, 0, w, h),
-      { mode: 'dither', detail: 0.5, tones: [FOTO_TINTA, FOTO_TINTA, 'none'], width: 420 });
-    FOTO = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    IMG = cx.getImageData(0, 0, w, h);
   } catch (e) {
     console.warn('foto de exemplo indisponível, usando bloco de cor:', e);
   }
@@ -451,16 +528,21 @@ window.conferirLaminas = async function conferirLaminas() {
     const t = 0.5; // tolerância de arredondamento, px
     // Fundo = o da placa/foto que contém o elemento, senão o da lâmina.
     const corPar = (alvo, cor, el) => {
-      const r = LinaPalette.check([el.closest('[data-fundo]').dataset.fundo, cor]);
-      if (!r.ok) falha('par', `${alvo}: ${r.reason}`);
+      const placa = el.closest('[data-fundo]');
+      // Sem placa, o texto também fica sobre a textura de fundo da lâmina.
+      const fundos = placa === lam && lam.dataset.textura ? [placa.dataset.fundo, lam.dataset.textura] : [placa.dataset.fundo];
+      for (const f of fundos) {
+        const r = LinaPalette.check([f, cor]);
+        if (!r.ok) falha('par', `${alvo}: ${r.reason}`);
+      }
     };
 
     lam.querySelectorAll('.tx, [data-ck]').forEach((e) => {
       const c = caixa(e);
-      const alvo = e.classList.contains('tx') ? `"${e.textContent.slice(0, 24)}"` : e.className;
+      const alvo = e.classList.contains('tx') ? `"${e.textContent.slice(0, 24)}"` : e.getAttribute('class');
       if (c.x0 < MARGEM - t || c.x1 > W - MARGEM + t || c.y0 < MARGEM - t || c.y1 > H - MARGEM + t)
         falha('margem', `${alvo} em x ${Math.round(c.x0)}–${Math.round(c.x1)}, y ${Math.round(c.y0)}–${Math.round(c.y1)}; margem ${MARGEM}.`);
-      if (lam.dataset.tipo.startsWith('capa') && (e.dataset.papel === 'titulo' || e.classList.contains('sig')) &&
+      if (ehCapa(lam.dataset.tipo) && (e.dataset.papel === 'titulo' || e.classList.contains('sig')) &&
           (c.x0 < CORTE_GRADE.x0 - t || c.x1 > CORTE_GRADE.x1 + t))
         falha('corte', `${alvo} sai de x ${CORTE_GRADE.x0}–${CORTE_GRADE.x1} (corte 3:4 da grade).`);
 
@@ -487,19 +569,50 @@ window.conferirLaminas = async function conferirLaminas() {
   return erros;
 };
 
+// Re-renderiza com as opções dadas e re-roda a autochecagem; o resultado vai para #estado e para conferirLaminas().
+window.renderizarCom = async function renderizarCom(opcoes = {}) {
+  OPCOES = { ...OPCOES_PADRAO, ...opcoes };
+  const estado = document.getElementById('estado');
+  renderizar();
+  const erros = await conferirLaminas();
+  estado.textContent = erros.length ? `Autochecagem: ${erros.length} problema(s). ${erros.map((e) => `${e.lamina} [${e.regra}] ${e.detalhe}`).join(' | ')}` : 'Autochecagem: tudo certo.';
+  estado.classList.toggle('erro', erros.length > 0);
+};
+
+const GRUPOS = {
+  cor: { rotulo: 'Cor', valores: { 'por-categoria': 'Por categoria', ritmo: 'Ritmo' } },
+  foto: { rotulo: 'Foto', valores: { pontilhada: 'Pontilhada', original: 'Original' } },
+  capa: { rotulo: 'Capa', valores: { a: 'A: título embaixo', b: 'B: título no alto' } },
+};
+
+// Controles no topo; o estado vive na URL (?cor=ritmo&foto=original&capa=b).
+function controles() {
+  const url = new URLSearchParams(location.search);
+  const opcoes = Object.fromEntries(Object.entries(GRUPOS).map(([g, { valores }]) =>
+    [g, Object.hasOwn(valores, url.get(g)) ? url.get(g) : OPCOES_PADRAO[g]]));
+  const form = document.getElementById('controles');
+  form.replaceChildren(...Object.entries(GRUPOS).map(([g, { rotulo, valores }]) =>
+    no('fieldset', '', {}, no('legend', '', {}, rotulo), ...Object.entries(valores).map(([v, nome]) => {
+      const r = no('input'); r.type = 'radio'; r.name = g; r.value = v; r.checked = opcoes[g] === v;
+      return no('label', '', {}, r, nome);
+    }))));
+  form.addEventListener('change', () => {
+    const novo = Object.fromEntries(Object.keys(GRUPOS).map((g) => [g, form.elements[g].value]));
+    history.replaceState(null, '', `?${new URLSearchParams(novo)}`);
+    renderizarCom(novo);
+  });
+  return opcoes;
+}
+
 async function iniciar() {
   const estado = document.getElementById('estado');
-  let erros;
   try {
     await prepararFoto();
-    renderizar();
-    erros = await conferirLaminas();
+    await renderizarCom(controles());
   } catch (e) {
     estado.textContent = `Erro ao montar as lâminas: ${e.message}`;
     estado.classList.add('erro');
     throw e;
   }
-  estado.textContent = erros.length ? `Autochecagem: ${erros.length} problema(s). ${erros.map((e) => `${e.lamina} [${e.regra}] ${e.detalhe}`).join(' | ')}` : 'Autochecagem: tudo certo.';
-  estado.classList.toggle('erro', erros.length > 0);
 }
 iniciar();
