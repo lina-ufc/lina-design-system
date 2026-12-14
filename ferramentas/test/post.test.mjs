@@ -162,6 +162,11 @@ test('inscrição: 4 passos com 3 documentos cabem; 6 documentos com contato é 
   const f = { ...EXEMPLO, contato: 'lina@ufc.br', documentos: ['a', 'b', 'c', 'd', 'e', 'f'] };
   assert.throws(() => inscricao(f, 1), /lâmina Inscrição: "documentos" não cabe nem em 35 px/);
 });
+test('sobre: palavra larga demais nomeia sobre; vagas largas nomeiam vagas', () => {
+  assert.throws(() => sobre({ ...EXEMPLO, sobre: 'x'.repeat(200), requisitos: undefined }), /lâmina Sobre: "sobre" não cabe nem em 35 px/);
+  const n = EXEMPLO.niveis, f = { ...EXEMPLO, niveis: [{ ...n[0], vagas: '99999 vagas' }, n[1], n[0]] };
+  assert.throws(() => vagas(f, 1), /lâmina Vagas: "vagas" não cabe/);
+});
 test('sobre: requisitos que estouram são nomeados', () => {
   assert.throws(() => sobre({ ...EXEMPLO, requisitos: Array(30).fill('requisito longo de teste') }, 1), /"requisitos" não cabe/);
 });

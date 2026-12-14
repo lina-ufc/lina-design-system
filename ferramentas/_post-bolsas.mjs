@@ -104,7 +104,8 @@ export function sobre(f, semente) {
   }
   if (!ok) {
     // Nomeia o campo que estoura: "sobre" se o resumo sozinho em 35 px já não cabe; senão "requisitos".
-    const sobreCabe = !f.sobre || cab + quebrar(f.sobre, 35, 300, W).length * 35 * ent <= alt;
+    const l35 = f.sobre ? quebrar(f.sobre, 35, 300, W) : [];
+    const sobreCabe = l35.every((l) => medir(l, 35, 300) <= W) && cab + l35.length * 35 * ent <= alt;
     throw nao('Sobre', sobreCabe ? 'requisitos' : 'sobre', 35);
   }
   const { px, ls, is } = ok;
@@ -183,7 +184,17 @@ export function vagas(f, semente) {
     corpo += pe;
   });
   }
-  if (falta) throw nao('Vagas', 'areas', 35);
+  if (falta) {
+    // Nomeia o que estoura no menor par: vagas ou valor largos demais; senão as áreas.
+    const [pv, pr] = PARES[PARES.length - 1];
+    ns.forEach((n, i) => {
+      if (GRADE[ns.length - 1][i][2] !== 11) return;
+      const cw = 440 - 2 * (i === 0 ? 40 : 44);
+      if (larguraNum(n.vagas, pv) > cw) throw nao('Vagas', 'vagas', pv);
+      if (larguraNum(n.valor, pr) + (String(n.valor).startsWith('R$') ? 20 + medir('por mês', 35, 300) : 0) > cw) throw nao('Vagas', 'valor', pr);
+    });
+    throw nao('Vagas', 'areas', 35);
+  }
   return lamina({ corpo, semente });
 }
 
