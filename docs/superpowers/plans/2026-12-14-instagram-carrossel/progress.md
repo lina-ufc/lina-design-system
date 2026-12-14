@@ -1,0 +1,55 @@
+# Carrossel de Instagram LInA — Progresso da implementação
+
+**Última atualização:** 2026-12-14. Branch `main`; nada implementado.
+
+Índice: [`README.md`](README.md).
+
+## Como atualizar este arquivo
+
+1. Atualizar só depois que o critério de verificação da tarefa passar.
+2. Marcar a caixa e anexar o SHA curto e o resultado do review.
+3. Atualizar a linha do plano na tabela de resumo.
+4. Acrescentar uma linha no changelog.
+5. Tarefa abandonada ou adiada: caixa desmarcada e motivo na mesma linha.
+6. Nunca marcar um plano como completo com tarefa desmarcada.
+
+## Resumo
+
+`[░░░░░░░░░░]` 0 de 9 subplanos completos — total de tarefas ainda não conhecido (02–09 não escritos).
+
+| Plano | Progresso | Tarefas | Status |
+| --- | --- | --- | --- |
+| 01 — artefato de validação | `[░░░░░░░░░░]` | 0/5 | Escrito |
+| 02 — motor e Eventos | `[░░░░░░░░░░]` | — | Não escrito |
+| 03 — `.vectorcraft` de Eventos | `[░░░░░░░░░░]` | — | Não escrito |
+| 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito |
+| 05 — Bolsas | `[░░░░░░░░░░]` | — | Não escrito |
+| 06 — Notícias | `[░░░░░░░░░░]` | — | Não escrito |
+| 07 — Produção acadêmica | `[░░░░░░░░░░]` | — | Não escrito |
+| 08 — Projetos | `[░░░░░░░░░░]` | — | Não escrito |
+| 09 — Defesas | `[░░░░░░░░░░]` | — | Não escrito |
+
+## Plano 01 — artefato de validação
+
+`[░░░░░░░░░░]` 0% — 0 de 5 tarefas.
+
+- [ ] **Tarefa 1** — esqueleto, escala, autochecagem e sequência de Eventos
+- [ ] **Tarefa 2** — as outras cinco categorias
+- [ ] **Tarefa 3** — variantes de cor, foto e capa
+- [ ] **Tarefa 4** — sobreposições e simulação da grade do perfil
+- [ ] **Tarefa 5** — revisão, publicação do artefato, parada para escolha do dono
+
+## Estado herdado
+
+- Base `8b6c477` (Marca 1.2.1).
+- `capitulos/templates/4-redes-sociais.html` existe e diz "Ainda não feito".
+- Templates antigos (marca LED) no drive: `Shared drives/LInA_GESTAO/[led]TEMPLATES/INSTAGRAM/`. Só leitura.
+- Skill `lina-design-system` não instalada como plugin na máquina do dono (verificado 2026-12-14).
+
+## Ações pendentes do dono
+
+1. Escolher variantes no artefato (fim do 01). Bloqueia o 02.
+
+## Changelog
+
+- 2026-12-14 — Conjunto criado; spec aprovada; subplano 01 escrito.
