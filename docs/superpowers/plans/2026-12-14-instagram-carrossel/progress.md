@@ -19,7 +19,7 @@
 
 | Plano | Progresso | Tarefas | Status |
 | --- | --- | --- | --- |
-| 01 — artefato de validação | `[░░░░░░░░░░]` | 0/5 | Escrito |
+| 01 — artefato de validação | `[██░░░░░░░░]` | 1/5 | Em execução desde 2026-12-14 em `instagram/01-artefato` |
 | 02 — motor e Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 03 — `.vectorcraft` de Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito |
@@ -31,9 +31,9 @@
 
 ## Plano 01 — artefato de validação
 
-`[░░░░░░░░░░]` 0% — 0 de 5 tarefas.
+`[██░░░░░░░░]` 20% — 1 de 5 tarefas.
 
-- [ ] **Tarefa 1** — esqueleto, escala, autochecagem e sequência de Eventos
+- [x] **Tarefa 1** — esqueleto, escala, autochecagem e sequência de Eventos — `02a60da`, review aprovado
 - [ ] **Tarefa 2** — as outras cinco categorias
 - [ ] **Tarefa 3** — variantes de cor, foto e capa
 - [ ] **Tarefa 4** — sobreposições e simulação da grade do perfil
@@ -52,4 +52,5 @@
 
 ## Changelog
 
+- 2026-12-14 — Tarefa 1 do 01 concluída (`02a60da`).
 - 2026-12-14 — Conjunto criado; spec aprovada; subplano 01 escrito.
