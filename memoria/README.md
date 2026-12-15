@@ -37,3 +37,4 @@
 - [icones-instagram-celulas](icones-instagram-celulas.md) — Última lâmina do Instagram: 4 ícones em células, contorno, grade 14 traço 2; exceção ao Phosphor
 - [capa-instagram-titulo-folga](capa-instagram-titulo-folga.md) — Capa do Instagram: 1 célula livre no pé do título; realce da foto só no exemplo Eclética, nunca padrão
 - [vagas-sem-destaque](vagas-sem-destaque.md) — Vagas do Instagram: todos os blocos só com contorno creme, sem destaque de cor
+- [instagram-variantes-vectorcraft](instagram-variantes-vectorcraft.md) — Template .vectorcraft do Instagram tem todas as variantes; site mostra só algumas

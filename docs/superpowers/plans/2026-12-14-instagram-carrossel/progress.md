@@ -21,7 +21,7 @@
 | --- | --- | --- | --- |
 | 01 — artefato de validação | `[██████████]` | 5/5 | Feito; dono escolheu cor por categoria e capa B; tratamento fechado no rascunho de Bolsas |
 | 02 — motor e Bolsas | `[██████████]` | 7/7 | Feito (`5c88c81`..`92410b1`); dono aprovou os dois posts |
-| 03 — `.vectorcraft` de Bolsas | `[░░░░░░░░░░]` | — | Não escrito |
+| 03 — `.vectorcraft` de Bolsas | `[░░░░░░░░░░]` | — | Não escrito; deve trazer todas as variantes (Vagas 1-4, Inscrição 3-4 passos, Cronograma 64/56) |
 | 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito; página Posts de Instagram já feita (`d994f08`) |
 | 05 — Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 06 — Notícias | `[░░░░░░░░░░]` | — | Não escrito |
