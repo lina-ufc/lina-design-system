@@ -33,12 +33,14 @@ async function montar(arquivo, semente) {
   if (!existsSync(abs)) fail(`${arquivo} não existe. Crie um com: lina-design-system iniciar post --categoria bolsas`);
   let f;
   try { f = createRequire(import.meta.url)(abs); } catch (err) { fail(`não consegui ler ${arquivo}: ${err.message.split('\n')[0]}`); }
-  if (!CATEGORIAS[f.categoria]) fail(`categoria "${f.categoria}" ainda não existe; disponível: ${Object.keys(CATEGORIAS).join(', ')}`);
+  if (f === null || typeof f !== 'object') fail(`${arquivo} deve exportar um objeto (module.exports = { ... })`);
+  if (!Object.hasOwn(CATEGORIAS, f.categoria)) fail(`categoria "${f.categoria}" ainda não existe; disponível: ${Object.keys(CATEGORIAS).join(', ')}`);
   const erros = validar(f);
   if (erros.length) return { f, problemas: erros, svgs: [] };
   if (f.foto) f = { ...f, foto: resolve(dirname(abs), f.foto) };
-  const s = semente ?? f.semente ?? Math.floor(Math.random() * 1e9);
-  const feitas = [() => capa(f), () => sobre(f, s + 2), () => vagas(f, s + 3), () => cronograma(f, s + 4), () => inscricao(f, s + 5), () => fim(s + 6)];
+  const s = semente ?? (f.semente == null ? Math.floor(Math.random() * 1e9) : Number(f.semente));
+  if (!Number.isFinite(s)) fail(`"semente" deve ser um número, veio ${JSON.stringify(f.semente)}`);
+  const feitas = [() => capa(f), () => sobre(f, s + 2), () => vagas(f, s + 3), () => cronograma(f, s + 4), () => inscricao(f, s + 5), () => fim(s + 6, { instituicoes: f.instituicoes })];
   const problemas = [], svgs = [];
   for (const fazer of feitas) {
     try { svgs.push(await fazer()); } catch (err) { problemas.push(err.message); svgs.push(null); }

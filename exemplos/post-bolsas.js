@@ -38,4 +38,5 @@ module.exports = {
   inscricao: { como: 'Inscreva-se pelo formulário', url: 'forms.gle/dBJDcNSVbR55z5GYA' },
   // Endereço do edital completo.
   edital: 'tinyurl.com/m4mvpf3s',
+  // Campo opcional, ausente aqui: `instituicoes: true` põe as logos IAUD, UFC e PPGAU+D junto da LInA (padrão: só a LInA).
 };

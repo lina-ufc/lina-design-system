@@ -32,12 +32,12 @@ export function icone(nome, x, y, lado, cor) {
   return `<svg data-icone="${nome}" x="${x}" y="${y}" width="${lado}" height="${lado}" viewBox="0 0 256 256" fill="${cor}">${phosphor[nome]}</svg>`;
 }
 
-// Rótulo: frase em 300 a 35 px; ícone de 1,2 em e folga de 0,4 em antes do texto (sem ícone, só o texto).
+// Rótulo: frase em 300 a 35 px; ícone de 1,2 em e folga de 0,4 em antes do texto (sem ícone, só o texto). `larg` é a largura total.
 export function rotulo({ x, y, txt, icone: nome, cor }) {
   const px = 35, ent = 1.2, lado = 1.2 * px, tx = nome ? x + lado + 0.4 * px : x;
   return {
     svg: (nome ? icone(nome, x, y, lado, cor) : '') + texto({ x: tx, y, linhas: [txt], px, peso: 300, cor, entrelinha: ent }),
-    altura: px * ent,
+    altura: px * ent, larg: (nome ? lado + 0.4 * px : 0) + medir(txt, px, 300),
   };
 }
 
@@ -72,34 +72,36 @@ function iconeCelula(nome, x, y, cor, u = 8, lado = 150) {
 const REDUZIDOS = ['logos-institutions/iaud/iaud-simbolo-branco.svg', 'logos-institutions/ufc/ufc-brasao4-vertical-branco.png', 'logos-institutions/ppgaud/ppgaud-vertical-branco.svg'];
 const COMPLETOS = ['logos-institutions/iaud/iaud-horizontal-branco.svg', 'logos-institutions/ufc/ufc-brasao3-horizontal-branco.png', 'logos-institutions/ppgaud/ppgaud-horizontal-cinza.svg'];
 
-// Rodapé: base em y = 1270, altura 72; logos alinhados pela base, fio de 2 px, intervalo 28.
-function rodape(ultima, cor) {
+// Rodapé: base em y = 1270, altura 72; só a LInA, ou com `instituicoes` o fio de 2 px e as logos IAUD, UFC e PPGAU+D (intervalo 28).
+function rodape(ultima, cor, instituicoes) {
   const base = 1270, GAP = 28;
   let x = 80, out = '';
   const poe = (arq, h) => { const l = logo(arq, h, x, base - h); out += l.svg; x += l.larg + GAP; };
   poe(ultima ? 'logos/sand/lina-horizontal-creme.svg' : 'logos/sand/lina-marca-creme.svg', ultima ? 64 : 72);
-  out += `<rect x="${x}" y="${base - 72}" width="2" height="72" fill="${cor}"/>`;
-  x += 2 + GAP;
-  for (const a of ultima ? COMPLETOS : REDUZIDOS) poe(a, 60);
+  if (instituicoes) {
+    out += `<rect x="${x}" y="${base - 72}" width="2" height="72" fill="${cor}"/>`;
+    x += 2 + GAP;
+    for (const a of ultima ? COMPLETOS : REDUZIDOS) poe(a, 60);
+  }
   if (!ultima) out += seta(1000 - 60, base - 60, cor);
   return out;
 }
 
 // Lâmina 1080 × 1350: fundo, camada (ou padrão de linhas), tag, corpo, rodapé. `tag` vazia omite tag e fio.
-export function lamina({ corpo, camada = '', semente, ultima = false, tag = '#BOLSAS' }) {
+export function lamina({ corpo, camada = '', semente, ultima = false, tag = '#BOLSAS', instituicoes = false }) {
   const padrao = camada || `<path fill="none" stroke="${CORES.linha}" stroke-width="1.5" d="${LinaTexture.generate({ mode: 'dither', seed: semente, cols: 108, rows: 135, scale: 5, blank: 0.62, accent: 0, grain: 3 }).base}"/>`;
   // Altura de linha normal da Outfit: 1,26 em.
   const t = tag ? texto({ x: 80, y: 80, linhas: [tag], px: 30, peso: 800, cor: CORES.dest, entrelinha: 1.26, espaco: 0.08 }) + fio(80, 80 + 30 * 1.26 + 20, medir(tag, 30, 800, 0.08), CORES.dest) : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">` +
     `<defs><filter id="pinta" x="0" y="0" width="100%" height="100%"><feFlood flood-color="${CORES.texto}"/><feComposite operator="in" in2="SourceAlpha"/></filter></defs>` +
-    `<rect width="1080" height="1350" fill="${CORES.fundo}"/>${padrao}${t}${corpo}${rodape(ultima, CORES.texto)}</svg>`;
+    `<rect width="1080" height="1350" fill="${CORES.fundo}"/>${padrao}${t}${corpo}${rodape(ultima, CORES.texto, instituicoes)}</svg>`;
 }
 
 // Lâmina final: quatro ícones de células em grade 2 × 2 (150 px; 110 e 130 de intervalo) centrados na área livre.
-export function fim(semente) {
+export function fim(semente, { instituicoes = false } = {}) {
   const x0 = 80 + (920 - (2 * 150 + 130)) / 2, y0 = 80 + (1054 - (2 * 150 + 110)) / 2;
   const corpo = Object.keys(BITS).map((n, i) => iconeCelula(n, x0 + (i % 2) * 280, y0 + Math.floor(i / 2) * 260, CORES.texto)).join('');
-  return lamina({ corpo, semente, ultima: true, tag: '' });
+  return lamina({ corpo, semente, ultima: true, tag: '', instituicoes });
 }
 
 // Foto em 1080 × 1350 (cobrir; `foco` 0 a 1 desloca na horizontal). `realce` (0 a 1) estica os tons entre os

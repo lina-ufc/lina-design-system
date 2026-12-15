@@ -1,5 +1,7 @@
 import { test, before } from 'node:test';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -85,12 +87,18 @@ test('celula e rotulo', () => {
   assert.match(r.svg, /P&amp;D Eclética/); assert.match(r.svg, /data-icone="users"/); assert.ok(r.altura > 0);
 });
 
-test('rodapé: 4 imagens, LINA completa só no Fim, fio com gap de 28 dos dois lados', () => {
+test('rodapé: só LINA por padrão; com instituicoes, 4 imagens e fio com gap de 28', () => {
   const imgs = (s) => [...s.matchAll(/<image [^>]*x="([\d.]+)"[^>]*width="([\d.]+)"/g)].map((m) => [+m[1], +m[2]]);
-  const a = imgs(lamina({ corpo: '', semente: 1 })), b = imgs(fim(1));
+  assert.equal(imgs(lamina({ corpo: '', semente: 1 })).length, 1); assert.equal(imgs(fim(1)).length, 1);
+  assert.doesNotMatch(lamina({ corpo: '', semente: 1 }), /<rect x="[\d.]+" y="1198"/);
+  const a = imgs(lamina({ corpo: '', semente: 1, instituicoes: true })), b = imgs(fim(1, { instituicoes: true }));
   assert.equal(a.length, 4); assert.equal(b.length, 4);
   assert.ok(b[0][1] > 2 * a[0][1], 'Fim usa a LINA horizontal');
   for (const i of [a, b]) assert.ok(Math.abs(i[1][0] - (i[0][0] + i[0][1] + 58)) < 0.01, 'LINA + 28 + fio 2 + 28');
+});
+test('fim sem instituições usa a LINA horizontal', () => {
+  const l = [...fim(1).matchAll(/<image [^>]*width="([\d.]+)"/g)].map((m) => +m[1]), c = [...lamina({ corpo: '', semente: 1 }).matchAll(/<image [^>]*width="([\d.]+)"/g)].map((m) => +m[1]);
+  assert.ok(l[0] > 2 * c[0]);
 });
 test('ícone inexistente: erro em português', () =>
   assert.throws(() => icone('nao-existe', 0, 0, 10, '#000'), /ícone "nao-existe" não existe/));
@@ -105,7 +113,7 @@ before(async () => {
 });
 test('capa: título desce a escala; orientação em linhas de 50 px', async () => {
   const s = await capa({ ...EXEMPLO, foto: FOTO });
-  assert.match(s, /font-size="(116|88)"[^>]*>[^<]*<tspan[^>]*>Distrito/);
+  assert.match(s, /font-size="116"[^>]*>[^<]*<tspan[^>]*>Distrito/);
   assert.equal((s.match(/font-size="50"/g) || []).length, 2); // dois orientadores
 });
 test('capa: subtítulo em 300 depois dos dois-pontos', async () => {
@@ -141,6 +149,21 @@ test('vagas: 3 e 4 níveis em grade, cada nível no SVG', () => {
     assert.equal((s.match(/data-icone="books"/g) || []).length, ns.length);
   }
 });
+test('vagas: nenhum bloco com destaque de cor, em 1 a 4 níveis', () => {
+  const n = EXEMPLO.niveis, extra = { nivel: 'Doutorado', vagas: '1 vaga', valor: 'R$ 3.100', areas: 'Design' };
+  for (const ns of [[extra], n, [extra, ...n], [extra, ...n, extra]]) {
+    const s = vagas({ ...EXEMPLO, niveis: ns }, 1);
+    assert.doesNotMatch(s, new RegExp(`<rect[^>]*rx="10" fill="${CORES.dest}"`));
+    assert.equal((s.match(/<rect[^>]*stroke="/g) || []).length, ns.length); // todos só com contorno
+    assert.doesNotMatch(s, new RegExp(CORES.tinta));
+  }
+});
+test('vagas: nível e "por mês" largos demais são erro', () => {
+  const n = EXEMPLO.niveis[0];
+  assert.throws(() => vagas({ ...EXEMPLO, niveis: [{ ...n, nivel: 'Especialização '.repeat(4) }] }, 1), /lâmina Vagas: "nivel" não cabe/);
+  assert.throws(() => vagas({ ...EXEMPLO, niveis: [{ ...n, nivel: 'Especialização '.repeat(4) }, n, n] }, 1), /lâmina Vagas: "nivel" não cabe/);
+  assert.throws(() => vagas({ ...EXEMPLO, niveis: [{ ...n, valor: 'R$ 99.999.999' }] }, 1), /lâmina Vagas: "valor" não cabe/);
+});
 test('vagas: área impossível de caber é erro', () => {
   const f = { ...EXEMPLO, niveis: [...EXEMPLO.niveis, EXEMPLO.niveis[0], { ...EXEMPLO.niveis[0], areas: 'palavra '.repeat(40) }] };
   assert.throws(() => vagas(f, 1), /lâmina Vagas: "areas" não cabe nem em 35 px/);
@@ -175,4 +198,32 @@ test('inscrição: endereço longo demais é erro', () => {
 });
 test('sobre: texto longo desce até 35 e depois é erro', () => {
   assert.throws(() => sobre({ ...EXEMPLO, sobre: 'palavra '.repeat(400) }, 1), /lâmina Sobre: "sobre" não cabe nem em 35 px/);
+});
+
+test('capa: chamada larga demais é erro', async () => {
+  await assert.rejects(capa({ ...EXEMPLO, foto: FOTO, chamada: 'Editais nº 01 e 02/2026 do programa de bolsas do Distrito de Inovação' }), /lâmina Capa: "chamada" não cabe nem em 35 px/);
+});
+test('inscrição: "como" largo demais é erro', () => {
+  assert.throws(() => inscricao({ ...EXEMPLO, inscricao: { como: 'Inscreva-se pelo formulário online do Distrito de Inovação', url: 'x.br' } }, 1), /lâmina Inscrição: "inscricao.como" não cabe nem em 35 px/);
+});
+test('validar: tipos errados viram mensagens em português', () => {
+  const f = ok(); delete f.niveis[0].nivel; assert.ok(validar(f).includes('falta "nivel" no nível 1'));
+  const g = ok(); g.niveis[0].vagas = 2; assert.ok(validar(g).includes('"vagas" no nível "Mestrado" deve ser texto entre aspas'));
+  const h = ok(); h.orientacao = 'Lara'; assert.ok(validar(h).includes('"orientacao" deve ser uma lista, como [...]'));
+  const i = ok(); i.niveis = [null]; assert.ok(validar(i).includes('o nível 1 de "niveis" está vazio'));
+  const j = ok(); j.documentos = 'x'; j.datas = ['11 dez']; assert.ok(validar(j).includes('"documentos" deve ser uma lista, como [...]'));
+});
+test('lâminas com instituicoes: true levam as quatro logos', async () => {
+  const f = { ...EXEMPLO, foto: FOTO, instituicoes: true };
+  const n = (s) => (s.match(/<image /g) || []).length;
+  for (const s of [await capa(f), sobre(f, 1), vagas(f, 1), cronograma(f, 1), inscricao(f, 1)]) assert.equal(n(s), 4);
+  for (const s of [await capa({ ...f, instituicoes: undefined }), sobre(EXEMPLO, 1)]) assert.equal(n(s), 1);
+});
+test('fonts.conf desatualizado é regravado', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lina-conf-')), conf = join(dir, 'lina-post-fonts.conf');
+  writeFileSync(conf, 'velho');
+  const url = fileURLToPath(new URL('../_post-texto.mjs', import.meta.url));
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', `import { svgParaPng } from ${JSON.stringify(url)}; await svgParaPng('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>');`], { env: { ...process.env, TMPDIR: dir }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(readFileSync(conf, 'utf8'), /<dir>.*assets\/fonts<\/dir>/);
 });

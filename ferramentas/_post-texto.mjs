@@ -1,5 +1,5 @@
 // Medida de texto com as métricas da Outfit (300 e 800) e PNG do SVG com a mesma fonte.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,8 +99,13 @@ export function texto({ x, y, linhas, px, peso, cor, entrelinha, espaco = 0, anc
 // O librsvg só enxerga a Outfit do repositório via fontconfig próprio, definido antes do primeiro sharp().
 export async function svgParaPng(svg) {
   const conf = join(tmpdir(), 'lina-post-fonts.conf');
-  if (!existsSync(conf))
-    writeFileSync(conf, `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>${dirFontes}</dir><cachedir>${join(tmpdir(), 'lina-post-fontcache')}</cachedir></fontconfig>`);
+  const xml = `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>${esc(dirFontes)}</dir><cachedir>${esc(join(tmpdir(), 'lina-post-fontcache'))}</cachedir></fontconfig>`;
+  // Regrava se mudou (outro caminho do repositório); via temporário + rename, para não truncar o arquivo em uso.
+  if (!existsSync(conf) || readFileSync(conf, 'utf8') !== xml) {
+    const tmp = `${conf}.${process.pid}`;
+    writeFileSync(tmp, xml);
+    renameSync(tmp, conf);
+  }
   process.env.FONTCONFIG_FILE = conf;
   return sharp()(Buffer.from(svg)).png().toBuffer();
 }
