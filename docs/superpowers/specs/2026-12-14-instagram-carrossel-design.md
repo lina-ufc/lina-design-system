@@ -117,8 +117,10 @@ onde) e a assinatura.
   empilhados em 50 px. Valores, vagas e prazos vão para as lâminas internas. Exemplos:
   `img/2026-12-14-instagram-capas-titulo-no-topo.jpg`. Ver `memoria/capa-instagram-enxuta.md`.
 - Fotos internas sem filtro. Lâminas do meio com o padrão em linhas finas, células pequenas.
-- Marca mínima (L) nas lâminas do meio, logo horizontal pequeno só na última; logos
-  institucionais monocromáticos na cor do texto, reduzidos até a penúltima e completos na última.
+- Marca mínima (L) nas lâminas do meio, logo horizontal pequeno só na última. Por padrão só a logo
+  LInA; com `instituicoes: true` no formulário entram as logos institucionais (IAUD, UFC, PPGAU+D)
+  monocromáticas na cor do texto, reduzidas até a penúltima e completas na última. Ver
+  `memoria/instagram-so-logo-lina.md`.
 - Seta de células no canto, até a penúltima.
 - Última lâmina: só os quatro ícones em células, contorno. Ver `memoria/icones-instagram-celulas.md`.
 - Conteúdo de exemplo tirado dos posts reais do LED (pasta POSTAGENS do Drive).
@@ -148,6 +150,7 @@ projeto Distrito de Inovação em Saúde da UFC, que é o caso de referência.
 | `documentos` | sim | o que anexar | Inscrição |
 | `edital` | sim | endereço do edital | Inscrição |
 | `contato` | não | e-mail | Inscrição |
+| `instituicoes` | não | `true` liga as logos IAUD, UFC e PPGAU+D no rodapé e no fim | todas |
 
 Campo obrigatório que falta é erro com mensagem em português, nomeando o campo.
 
@@ -162,10 +165,11 @@ e de um caso de teste: `img/2026-12-14-instagram-post-bolsa.jpg`.
 - **Capa:** layout "título no topo" (seção anterior). Sem valores, vagas ou datas.
 - **Sobre:** texto de `sobre` (corpo de 50 a 35 px, o maior que couber), requisitos em lista
   quando houver, e dois blocos em contorno no pé: carga e duração.
-- **Vagas:** uma faixa empilhada por nível, a primeira em bloco damasco e as outras em contorno.
-  Em cada faixa: nível, número de vagas, valor com "por mês" (só quando o valor é em reais) e
-  "Cursos aceitos". Com um só nível, vagas e valor ficam empilhados em corpo maior. Alternativa
-  rejeitada: colunas lado a lado.
+- **Vagas:** de 1 a 4 níveis; 1 e 2 em faixas empilhadas, grade 2 × 2 a partir de 3 (o 3º ocupa a
+  linha de baixo). Todos os blocos só em contorno creme, nenhum com destaque de cor (ver
+  `memoria/vagas-sem-destaque.md`). Em cada bloco: nível, número de vagas, valor com "por mês" (só
+  quando o valor é em reais) e "Cursos aceitos". Com um só nível, vagas e valor ficam empilhados em
+  corpo maior. Alternativa rejeitada: colunas lado a lado.
 - **Cronograma:** trilho de células à esquerda, uma linha por data, no alto da lâmina (linha de
   até 6 células; com poucas datas, o resto fica livre). Todas as datas no mesmo corpo, 64 px
   (56 px com 7 datas ou mais), e nenhuma em destaque. Formato único: "11 dez", "11 a 17 dez",
@@ -173,8 +177,8 @@ e de um caso de teste: `img/2026-12-14-instagram-post-bolsa.jpg`.
   Rejeitado: "11/12".
 - **Inscrição:** título "Como se inscrever" e passos numerados separados por fio: 01 como se
   inscrever e endereço, 02 documentos, 03 edital, 04 contato quando houver. O prazo não aparece
-  aqui, só no cronograma. Todo endereço leva embaixo a etiqueta "também no link da bio", com
-  contorno e o ícone de link, porque o link no Instagram não é clicável. Rejeitados: blocos que
+  aqui, só no cronograma. Uma única etiqueta "links na bio", com contorno e o ícone de link, à
+  direita do título, porque o link no Instagram não é clicável. Rejeitados: blocos que
   crescem para encher a lâmina; chamada grande com duas colunas.
 - **Fim:** os quatro ícones em células (seção anterior).
 
