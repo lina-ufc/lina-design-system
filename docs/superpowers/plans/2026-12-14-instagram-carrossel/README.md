@@ -11,7 +11,7 @@ Estado vivo: [`progress.md`](progress.md). Um subplano escrito por vez (`CLAUDE.
 | # | Subplano | Depende de | Status |
 | --- | --- | --- | --- |
 | 01 | [Artefato de validação: seis categorias, variantes, zona segura, grade do perfil](01-artefato.md) | — | Escrito |
-| 02 | [Motor do gerador e categoria Bolsas (`iniciar post`, `post`, `conferir`)](02-motor-bolsas.md) | 01 aprovado | Escrito |
+| 02 | [Motor do gerador e categoria Bolsas (`iniciar post`, `post`, `conferir`)](02-motor-bolsas.md) | 01 aprovado | Feito |
 | 03 | `.vectorcraft` de Bolsas e teste com post real | 02 | Não escrito |
 | 04 | Skill (fluxo brainstorm, layouts, geração) e página Redes sociais no site | 02 | Não escrito |
 | 05 | Categoria Eventos | 02 | Não escrito |

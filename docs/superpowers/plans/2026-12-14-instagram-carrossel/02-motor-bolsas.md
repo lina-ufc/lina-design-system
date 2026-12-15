@@ -1,6 +1,6 @@
 # 02 — Motor do gerador e categoria Bolsas
 
-> **Para agentes:** sub-skill obrigatória: superpowers:subagent-driven-development (recomendada) ou superpowers:executing-plans, tarefa por tarefa. Passos em caixas (`- [ ]`).
+> **Para agentes:** sub-skill obrigatória: superpowers:subagent-driven-development (recomendada) ou superpowers:executing-plans, tarefa por tarefa. Passos em caixas (`- [x]`).
 
 **Objetivo:** `lina-design-system iniciar post --categoria bolsas`, `post <arquivo>` e `conferir <arquivo.post.js>` geram o post de Bolsas (seis lâminas 1080 × 1350, PNG e SVG) a partir do formulário, sem navegador.
 
@@ -44,7 +44,7 @@ Cada um tem teste na tarefa dona.
 **Interfaces:**
 - Produz: `medir(txt: string, px: number, peso: 300|800, espaco = 0): number` (largura em px; `espaco` em em); `quebrar(txt, px, peso, largura): string[]` (quebra em espaço; palavra maior que a largura fica sozinha na linha); `caber({ txt, passos: number[], peso, largura, altura, entrelinha, umaLinha = false }): { px, linhas } | null`; `linhaBase(topo, px, entrelinha, peso): number`; `texto({ x, y, linhas, px, peso, cor, entrelinha, espaco = 0, ancora = 'start' }): string` (`<text>` com um `<tspan>` por linha; `y` é o topo da caixa); `esc(s): string`; `svgParaPng(svg: string): Promise<Buffer>`.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
 
 ```js
 test('medir: acento e cedilha têm largura', () => {
@@ -65,13 +65,13 @@ test('svgParaPng: desenha Outfit, não a fonte padrão', async () => {
 
 O último teste: renderizar `<text font-family="Outfit" font-weight="800" font-size="100">WWWW</text>` em fundo transparente, achar a largura dos pixels com alfa > 0 (`sharp(...).raw()`), e exigir `|tinta − medir('WWWW', 100, 800)| / medir(...) < 0.05`.
 
-- [ ] **Passo 2:** `node --test ferramentas/test/post.test.mjs` falha (módulo inexistente).
+- [x] **Passo 2:** `node --test ferramentas/test/post.test.mjs` falha (módulo inexistente).
 
-- [ ] **Passo 3: implementar.** Ler `assets/fonts/Outfit-Light.ttf` (300) e `Outfit-ExtraBold.ttf` (800) uma vez: `head.unitsPerEm`, `hhea.ascender/descender/numberOfHMetrics`, `hmtx`, `cmap` formato 4 (plataforma 3, codificação 1). Sem kerning (a Outfit só tem GPOS; a medida fica um pouco maior que o desenho, o que é seguro). `linhaBase` segue o CSS: `topo + px * (entrelinha − (asc − desc) / upm) / 2 + px * asc / upm`. `svgParaPng` grava uma vez `fonts.conf` em `os.tmpdir()` com `<dir>` em `assets/fonts` e `<cachedir>` ao lado, põe `process.env.FONTCONFIG_FILE` antes do primeiro `sharp()`, e usa `sharp` de `_carregar.mjs`.
+- [x] **Passo 3: implementar.** Ler `assets/fonts/Outfit-Light.ttf` (300) e `Outfit-ExtraBold.ttf` (800) uma vez: `head.unitsPerEm`, `hhea.ascender/descender/numberOfHMetrics`, `hmtx`, `cmap` formato 4 (plataforma 3, codificação 1). Sem kerning (a Outfit só tem GPOS; a medida fica um pouco maior que o desenho, o que é seguro). `linhaBase` segue o CSS: `topo + px * (entrelinha − (asc − desc) / upm) / 2 + px * asc / upm`. `svgParaPng` grava uma vez `fonts.conf` em `os.tmpdir()` com `<dir>` em `assets/fonts` e `<cachedir>` ao lado, põe `process.env.FONTCONFIG_FILE` antes do primeiro `sharp()`, e usa `sharp` de `_carregar.mjs`.
 
-- [ ] **Passo 4:** os testes passam.
+- [x] **Passo 4:** os testes passam.
 
-- [ ] **Passo 5:** commit `feat(instagram): medida de texto e PNG com Outfit`.
+- [x] **Passo 5:** commit `feat(instagram): medida de texto e PNG com Outfit`.
 
 ### Tarefa 2: Formulário de Bolsas
 
@@ -83,7 +83,7 @@ O último teste: renderizar `<text font-family="Outfit" font-weight="800" font-s
 **Interfaces:**
 - Produz: `validar(f): string[]` (todas as mensagens, vazio se ok); `fmtData([rotulo, ini, fim?, hora?], ano0): { txt, ano }`; `dividirTitulo(projeto): { titulo, sub }`.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
 
 ```js
 const ok = () => structuredClone(EXEMPLO); // formulário completo do Distrito, como em exemplos/post-bolsas.js
@@ -109,10 +109,10 @@ test('dividirTitulo', () => {
 });
 ```
 
-- [ ] **Passo 2:** falham.
-- [ ] **Passo 3: implementar.** Obrigatórios, nesta ordem de mensagem: `chamada, projeto, foto, orientacao, sobre, carga, duracao, niveis, datas, documentos, inscricao, edital`; depois `inscricao.url` e `areas` por nível. Limites: `orientacao` 1 a 4, `niveis` 1 a 3, `datas` 1 a 8 (mais que 8 não cabe numa linha de 2 células). `ano` de `fmtData` é o da última data do intervalo quando difere de `ano0`.
-- [ ] **Passo 4:** passam.
-- [ ] **Passo 5:** commit `feat(instagram): formulário de Bolsas`.
+- [x] **Passo 2:** falham.
+- [x] **Passo 3: implementar.** Obrigatórios, nesta ordem de mensagem: `chamada, projeto, foto, orientacao, sobre, carga, duracao, niveis, datas, documentos, inscricao, edital`; depois `inscricao.url` e `areas` por nível. Limites: `orientacao` 1 a 4, `niveis` 1 a 3, `datas` 1 a 8 (mais que 8 não cabe numa linha de 2 células). `ano` de `fmtData` é o da última data do intervalo quando difere de `ano0`.
+- [x] **Passo 4:** passam.
+- [x] **Passo 5:** commit `feat(instagram): formulário de Bolsas`.
 
 ### Tarefa 3: Peças comuns e lâmina Fim
 
@@ -124,7 +124,7 @@ test('dividirTitulo', () => {
 - Consome: `texto`, `medir`, `esc` (tarefa 1).
 - Produz: `CORES` (`{ fundo, texto, dest, tinta, linha, tons: [4] }`); `celula(x, y): [px, py]` (origem no campo); `lamina({ corpo, camada = '', semente, ultima = false, tag = '#BOLSAS' }): string` (SVG 1080 × 1350 completo: fundo, `camada` ou padrão de linhas, tag, corpo, rodapé); `rotulo({ x, y, txt, icone, cor }): { svg, altura }`; `icone(nome, x, y, lado, cor): string` (Phosphor embutido); `fio(x, y, w, cor)`; `bloco({ x, y, w, h, fundo?, contorno? })` (canto 10 px, contorno 4 px); `fim(semente): string`.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
 
 ```js
 test('lamina: tamanho, tag e rodapé', () => {
@@ -146,10 +146,10 @@ test('PNG da lâmina vazia sai em 1080 × 1350', async () => {
 });
 ```
 
-- [ ] **Passo 2:** falham.
-- [ ] **Passo 3: implementar.** Padrão: `LinaTexture.generate({ mode: 'dither', seed, cols: 108, rows: 135, scale: 5, blank: 0.62, accent: 0, grain: 3 }).base` em traço `linha` de 1,5. Rodapé das lâminas 1 a 5: `logos/sand/lina-marca-creme.svg` a 72 px de altura, fio vertical de 2 px, `iaud-simbolo-branco.svg`, `ufc-brasao4-vertical-branco.png`, `ppgaud-vertical-branco.svg` a 60 px, intervalo 28, seta de células (`SETA`, `u = 6`, `LinaGeometry.outlinePath`) encostada à direita. Fim: `lina-horizontal-creme.svg` a 64 px e as versões horizontais (`iaud-horizontal-branco.svg`, `ufc-brasao3-horizontal-branco.png`, `ppgaud-horizontal-cinza.svg`) a 60 px, sem seta; ícones de `BITS` (`iconeCelula`, `u = 8`, 150 px), grade 2 × 2, intervalos 110 (vertical) e 130 (horizontal), centrados em x 80–1000, y 80–1134. Logos como `<image href="data:...">` em base64 com filtro que pinta o alfa na cor do texto (`feFlood` + `feComposite operator="in" in2="SourceAlpha"`). Ícone Phosphor: o `<path>` do arquivo dentro de `<svg x y width height viewBox="0 0 256 256" fill=cor>` com `data-icone`.
-- [ ] **Passo 4:** passam.
-- [ ] **Passo 5:** commit `feat(instagram): peças comuns e lâmina final`.
+- [x] **Passo 2:** falham.
+- [x] **Passo 3: implementar.** Padrão: `LinaTexture.generate({ mode: 'dither', seed, cols: 108, rows: 135, scale: 5, blank: 0.62, accent: 0, grain: 3 }).base` em traço `linha` de 1,5. Rodapé das lâminas 1 a 5: `logos/sand/lina-marca-creme.svg` a 72 px de altura, fio vertical de 2 px, `iaud-simbolo-branco.svg`, `ufc-brasao4-vertical-branco.png`, `ppgaud-vertical-branco.svg` a 60 px, intervalo 28, seta de células (`SETA`, `u = 6`, `LinaGeometry.outlinePath`) encostada à direita. Fim: `lina-horizontal-creme.svg` a 64 px e as versões horizontais (`iaud-horizontal-branco.svg`, `ufc-brasao3-horizontal-branco.png`, `ppgaud-horizontal-cinza.svg`) a 60 px, sem seta; ícones de `BITS` (`iconeCelula`, `u = 8`, 150 px), grade 2 × 2, intervalos 110 (vertical) e 130 (horizontal), centrados em x 80–1000, y 80–1134. Logos como `<image href="data:...">` em base64 com filtro que pinta o alfa na cor do texto (`feFlood` + `feComposite operator="in" in2="SourceAlpha"`). Ícone Phosphor: o `<path>` do arquivo dentro de `<svg x y width height viewBox="0 0 256 256" fill=cor>` com `data-icone`.
+- [x] **Passo 4:** passam.
+- [x] **Passo 5:** commit `feat(instagram): peças comuns e lâmina final`.
 
 ### Tarefa 4: Capa
 
@@ -161,7 +161,7 @@ test('PNG da lâmina vazia sai em 1080 × 1350', async () => {
 **Interfaces:**
 - Produz: `pontilhada4(caminho, { foco = 0.5, realce = 0 }): Promise<string>` (SVG 1080 × 1350: fundo e três camadas); `capa(f): Promise<string>` (lança `Error` com a mensagem da restrição global).
 
-- [ ] **Passo 1: testes que falham.** Foto de teste criada no teste com `sharp` (gradiente 1600 × 1000 em PNG num `mkdtemp`), sem foto no git.
+- [x] **Passo 1: testes que falham.** Foto de teste criada no teste com `sharp` (gradiente 1600 × 1000 em PNG num `mkdtemp`), sem foto no git.
 
 ```js
 test('capa: título desce a escala; orientação em linhas de 50 px', async () => {
@@ -184,10 +184,10 @@ test('capa: foto ausente', async () => {
 });
 ```
 
-- [ ] **Passo 2:** falham.
-- [ ] **Passo 3: implementar.** `pontilhada4` segue `quadro` e `pontilhada4` do rascunho: cobrir 1080 × 1350 com deslocamento horizontal `foco`, `realce` estica entre os percentis 2 e 98 com gama `1 + realce * 1,5`, depois `LinaImage.process` três vezes (`mode: 'dither', detail: 230, contrast: 0.2, midtones: 0.35`, brilho −0,3, 0,05 e 0,4) nos tons 1, 2 e 3. Capa segue `capaE(…, 'alto')` do rascunho: `hN = 1.5 + n * 1.5`, `yN = 23 − hN`; caixa do título com altura `yN − 1.5` células, contendo a chamada (rótulo em damasco, 35 px, sem ícone, 24 px abaixo), o título (`caber`, entrelinha 1) e o subtítulo (50 px, 300, entrelinha 1,2, 20 px abaixo); fio em `yN − 0.5`; orientação em `yN + 0.25`: rótulo "Orientação" com ícone `users` e um nome por linha, 50 px, 800, `umaLinha: true`.
-- [ ] **Passo 4:** passam.
-- [ ] **Passo 5:** commit `feat(instagram): capa de Bolsas`.
+- [x] **Passo 2:** falham.
+- [x] **Passo 3: implementar.** `pontilhada4` segue `quadro` e `pontilhada4` do rascunho: cobrir 1080 × 1350 com deslocamento horizontal `foco`, `realce` estica entre os percentis 2 e 98 com gama `1 + realce * 1,5`, depois `LinaImage.process` três vezes (`mode: 'dither', detail: 230, contrast: 0.2, midtones: 0.35`, brilho −0,3, 0,05 e 0,4) nos tons 1, 2 e 3. Capa segue `capaE(…, 'alto')` do rascunho: `hN = 1.5 + n * 1.5`, `yN = 23 − hN`; caixa do título com altura `yN − 1.5` células, contendo a chamada (rótulo em damasco, 35 px, sem ícone, 24 px abaixo), o título (`caber`, entrelinha 1) e o subtítulo (50 px, 300, entrelinha 1,2, 20 px abaixo); fio em `yN − 0.5`; orientação em `yN + 0.25`: rótulo "Orientação" com ícone `users` e um nome por linha, 50 px, 800, `umaLinha: true`.
+- [x] **Passo 4:** passam.
+- [x] **Passo 5:** commit `feat(instagram): capa de Bolsas`.
 
 ### Tarefa 5: Sobre, Vagas, Cronograma e Inscrição
 
@@ -198,7 +198,7 @@ test('capa: foto ausente', async () => {
 **Interfaces:**
 - Produz: `sobre(f, semente)`, `vagas(f, semente)`, `cronograma(f, semente)`, `inscricao(f, semente)`: cada um devolve o SVG da lâmina (via `lamina`) ou lança `Error`.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
 
 ```js
 test('vagas: "por mês" só em reais', () => {
@@ -226,14 +226,14 @@ test('sobre: texto longo desce até 35 e depois é erro', () => {
 });
 ```
 
-- [ ] **Passo 2:** falham.
-- [ ] **Passo 3: implementar** seguindo o rascunho, em células do campo:
+- [x] **Passo 2:** falham.
+- [x] **Passo 3: implementar** seguindo o rascunho, em células do campo:
   - Sobre (`sobreL`): caixa 23 × 18 com rótulo "Sobre a bolsa" (`info`), texto `sobre` (300, entrelinha 1,3, escala 50 a 35) e `requisitos` em lista com marcador de 14 px quando houver; dois blocos em contorno 11 × 4 em y = 19, x = 0 e 12: rótulo (`clock` / `hourglass-medium`) e valor em 50 px, 800.
   - Vagas (`vagasN`): `passo = floor(24 / n)`, altura `passo − 1`; o primeiro nível em bloco damasco com texto `tinta`, os outros em contorno creme. Nível único: vagas 240 px, valor 130 px; mais de um: vagas 128 px, valor 84 px à direita. "por mês" (35 px, 300) só se o valor começa com "R$". "Cursos aceitos" (`books`) e `areas` no pé.
   - Cronograma (`cronoN`): `passo = min(6, floor(24 / n))`, `h = passo − 1`, corpo 64 (56 se n ≥ 7), trilho de quadrados de 20 px a cada célula até o meio da última linha, marcador damasco de 40 px por data, data em x = 3 (800, `data-data`), rótulo em x = 15 (35 px, 300, damasco, sem ícone).
   - Inscrição (`INSC.I1`): título "Como se inscrever" 110 px, 800, em 2 linhas, preso na base de uma caixa 23 × 6; passos a partir de `y0 = 6,5` com `passo = (23 − y0) / k`, fio no topo de cada passo, número `01`… em 96 px damasco, conteúdo em x = 4,5: 01 `inscricao.como` (`link-simple`) e `inscricao.url`, 02 "Anexe" (`list-checks`) e `documentos` em lista 35 px, 03 "Leia o edital na íntegra" (`file-text`) e `edital`, 04 "Dúvidas" (`envelope-simple`) e `contato`. Endereços numa linha, escala 56 a 35, 800; abaixo de `url` e `edital` a etiqueta "também no link da bio" (30 px, 300, contorno 3 px, canto 12, ícone `link-simple`).
-- [ ] **Passo 4:** passam.
-- [ ] **Passo 5:** commit `feat(instagram): lâminas internas de Bolsas`.
+- [x] **Passo 4:** passam.
+- [x] **Passo 5:** commit `feat(instagram): lâminas internas de Bolsas`.
 
 ### Tarefa 6: Comandos `iniciar post`, `post` e `conferir`
 
@@ -249,7 +249,7 @@ test('sobre: texto longo desce até 35 e depois é erro', () => {
 
 Formato do arquivo: `module.exports = { categoria: 'bolsas', legenda: '…', semente?: número, ...campos }`. `foto` relativa à pasta do arquivo. Texto alternativo gerado dos campos, uma linha por lâmina (ex.: "Capa: Mestrado e graduação · Editais 01 e 02/2026. Distrito de Inovação em Saúde da UFC. Orientação: Lara Furtado e Daniel Cardoso.").
 
-- [ ] **Passo 1: testes que falham** (pela linha de comando, como `cli.test.mjs`)
+- [x] **Passo 1: testes que falham** (pela linha de comando, como `cli.test.mjs`)
 
 ```js
 test('iniciar post cria o arquivo e não sobrescreve', () => {
@@ -266,15 +266,15 @@ test('conferir aceita .post.js', () => { /* sai 0 no exemplo; sai 1 com "Problem
 test('foto relativa ao arquivo, não à pasta atual', () => { /* rodar `post` de outra pasta atual: gera sem erro */ });
 ```
 
-- [ ] **Passo 2:** falham.
-- [ ] **Passo 3: implementar.** `iniciar post` copia `exemplos/post-bolsas.js` para `<nome>.post.js` (padrão `post.post.js`) trocando o caminho da foto por um absoluto, como o `__PLUGIN__` do documento. Sementes: `semente` do arquivo ou sorteada; lâmina i usa `semente + i`. `conferir` com `.post.js` chama `conferirPost` (sem LibreOffice nem pdftoppm): roda validação e layout, junta todos os problemas, grava as PNG reduzidas a 540 × 675 em `--saida` ou num temporário.
-- [ ] **Passo 4:** passam; `node --test ferramentas/test/` inteiro passa.
-- [ ] **Passo 5:** commit `feat(instagram): comandos iniciar post, post e conferir`.
+- [x] **Passo 2:** falham.
+- [x] **Passo 3: implementar.** `iniciar post` copia `exemplos/post-bolsas.js` para `<nome>.post.js` (padrão `post.post.js`) trocando o caminho da foto por um absoluto, como o `__PLUGIN__` do documento. Sementes: `semente` do arquivo ou sorteada; lâmina i usa `semente + i`. `conferir` com `.post.js` chama `conferirPost` (sem LibreOffice nem pdftoppm): roda validação e layout, junta todos os problemas, grava as PNG reduzidas a 540 × 675 em `--saida` ou num temporário.
+- [x] **Passo 4:** passam; `node --test ferramentas/test/` inteiro passa.
+- [x] **Passo 5:** commit `feat(instagram): comandos iniciar post, post e conferir`.
 
 ### Tarefa 7: Verificação visual e registro
 
-- [ ] **Passo 1:** `node ferramentas/lina-design-system.mjs post exemplos/post-bolsas.js --saida /tmp/x` e montar as seis PNG lado a lado; comparar com `../../specs/img/2026-12-14-instagram-post-bolsa.jpg`. Diferença de posição maior que meia célula ou de corpo: corrigir na tarefa dona.
-- [ ] **Passo 2:** gerar o Fortaleza Eclética (dados de `FORM.eclet` do rascunho, foto do leão em `.superpowers/sdd/01-artefato/spike/fotos/leao01.jpg`) e comparar com `…-fortaleza.jpg`.
-- [ ] **Passo 3:** mostrar as duas montagens ao dono e esperar aprovação (`CLAUDE.md` §2).
-- [ ] **Passo 4:** atualizar `progress.md` e `README.md` do plano (02 vira "Motor e Bolsas"; 05 vira "Eventos").
-- [ ] **Passo 5:** commit `docs(instagram): subplano 02 verificado`.
+- [x] **Passo 1:** `node ferramentas/lina-design-system.mjs post exemplos/post-bolsas.js --saida /tmp/x` e montar as seis PNG lado a lado; comparar com `../../specs/img/2026-12-14-instagram-post-bolsa.jpg`. Diferença de posição maior que meia célula ou de corpo: corrigir na tarefa dona.
+- [x] **Passo 2:** gerar o Fortaleza Eclética (dados de `FORM.eclet` do rascunho, foto do leão em `.superpowers/sdd/01-artefato/spike/fotos/leao01.jpg`) e comparar com `…-fortaleza.jpg`.
+- [x] **Passo 3:** mostrar as duas montagens ao dono e esperar aprovação (`CLAUDE.md` §2).
+- [x] **Passo 4:** atualizar `progress.md` e `README.md` do plano (02 vira "Motor e Bolsas"; 05 vira "Eventos").
+- [x] **Passo 5:** commit `docs(instagram): subplano 02 verificado`.
