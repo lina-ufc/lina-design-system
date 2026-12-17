@@ -16,6 +16,8 @@ cp "$ASSETS/fonts/OFL.txt" "$ASSETS/fonts/OFL-JetBrainsMono.txt" out/fontes/
 # o SVG traz metadados C2PA; saem antes de converter (o "A" já vem em umbro)
 perl -0pe 's/<metadata>.*?<\/metadata>//s' "$ASSETS/logos/sand/lina-horizontal-ferro.svg" \
   | rsvg-convert -f pdf -o out/logos/lina-horizontal-ferro.pdf
+# faixa pontilhada do POP (gerada por: lina-design-system textura --mode dither --seed 7 --width 794 --height 40 --cells 132 --colors nata,damasco)
+rsvg-convert -f pdf -o out/logos/pop-faixa.pdf ../pop-faixa.svg
 
 # compila numa pasta vazia, como no Overleaf: só o que está em out/
 tmp=$(mktemp -d)
