@@ -1,6 +1,6 @@
 # Carrossel de Instagram LInA — Progresso da implementação
 
-**Última atualização:** 2026-12-14. Branch `instagram/01-artefato`; subplano 02 (motor e Bolsas) concluído e aprovado pelo dono.
+**Última atualização:** 2026-12-17. Branch `instagram/03-vectorcraft`; subplano 03 com 4 de 5 tarefas, aguardando o dono.
 
 Índice: [`README.md`](README.md).
 
@@ -21,7 +21,7 @@
 | --- | --- | --- | --- |
 | 01 — artefato de validação | `[██████████]` | 5/5 | Feito; dono escolheu cor por categoria e capa B; tratamento fechado no rascunho de Bolsas |
 | 02 — motor e Bolsas | `[██████████]` | 7/7 | Feito (`5c88c81`..`92410b1`); dono aprovou os dois posts |
-| 03 — `.vectorcraft` de Bolsas | `[░░░░░░░░░░]` | 0/5 | Escrito; 18 pranchetas, release `instagram-vX.Y.Z`; Distrito vale como post real |
+| 03 — `.vectorcraft` de Bolsas | `[████████░░]` | 4/5 | Arquivo montado e conferido; falta o OK do dono, a mesclagem e a release `instagram-v0.1.0` |
 | 04 — skill e site | `[░░░░░░░░░░]` | — | Não escrito; página Posts de Instagram já feita (`d994f08`) |
 | 05 — Eventos | `[░░░░░░░░░░]` | — | Não escrito |
 | 06 — Notícias | `[░░░░░░░░░░]` | — | Não escrito |
@@ -51,6 +51,16 @@
 - [x] **Tarefa 6** — comandos `iniciar post`, `post`, `conferir` — `92410b1`, review aprovado
 - [x] **Tarefa 7** — verificação visual; dono aprovou os dois posts e Vagas com 3 e 4 níveis (2026-12-14)
 
+## Plano 03 — `.vectorcraft` de Bolsas
+
+`[████████░░]` 80% — 4 de 5 tarefas. Verificação: suíte `node --test` (270 pass); 18 pranchetas comparadas ao PNG do gerador (no máximo 0,50% de pixels diferentes); arquivo salvo reaberto (18 pranchetas, 176 textos vivos).
+
+- [x] **Tarefa 1** — SVG das 18 variantes — `b2f7ea6`, review aprovado
+- [x] **Tarefa 2** — teste de importação no VectorCraft (feito antes da 1) — `e8d02ba`, [`records/03-importacao.md`](records/03-importacao.md)
+- [x] **Tarefa 3** — montagem do `Instagram-Bolsas.vectorcraft` (51 MB, fora do git) — `22155f9`
+- [x] **Tarefa 4** — `downloads/instagram.sh` e CHANGELOG — `f0b7532`, review final aprovado
+- [ ] **Tarefa 5** — aguardando o dono conferir; depois mesclar na `main` e publicar
+
 ## Estado herdado
 
 - Base `8b6c477` (Marca 1.2.1).
@@ -60,10 +70,11 @@
 
 ## Ações pendentes do dono
 
-Nenhuma. Próxima parada: aprovar as montagens da Tarefa 7 do 02.
+Conferir as pranchetas e os valores de exemplo inventados; autorizar a mesclagem e a release.
 
 ## Changelog
 
+- 2026-12-17 — Subplano 03, tarefas 1 a 4. Decisões tomadas na execução: sonda de importação antes do script; PPGAU+D entra como PNG pintado só no script de variantes (o VectorCraft não lê a máscara do SVG); briefs extraídos sem editar o plano; revisão da tarefa 4 junto da final, em `sonnet`.
 - 2026-12-14 — Subplano 02 concluído: motor do gerador e Bolsas; dono aprovou os posts e Vagas com 4 níveis.
 - 2026-12-14 — Tabela alinhada à ordem do README (Bolsas é o 02, Eventos o 05); 02 escrito e em execução.
 - 2026-12-14 — Bolsas: capa enxuta, formulário, seis lâminas e regra de corpo mínimo na spec (`4085e79`); página Posts de Instagram no site e semente sorteada no gerador de padrões (`d994f08`).
