@@ -18,6 +18,8 @@ Peças novas no gerador de documentos (`lina-design-system documento`), modelo P
 - Seção `"n · Nome"` sai com o número em mono ferro, com dois dígitos.
 - Texto entre crases sai em mono em parágrafo, lista, nota, tabela, legenda, passo, cartão e atenção.
 - Documentos relacionados: só o código do documento (`POP-03`) sai em mono; título sem código sai todo em texto.
+- Passo com figura pode quebrar entre o texto e a figura: o título da subseção não fica mais sozinho no pé da página.
+- `DocumentoA4-POP.dc.html` mostra a faixa pontilhada (`pop-faixa.svg`), o subtítulo, o cartão, a seção numerada e a figura sob o passo.
 
 ## 1.0.2 · 2026-11-28
 

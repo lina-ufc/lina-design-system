@@ -532,7 +532,8 @@ function capaPop(a, m) {
 // c: runs do texto, ou um único { texto, extra } com parágrafos (figura e legenda) abaixo do texto
 const passo = (n, ...c) => {
   const x = c.length === 1 && c[0]?.extra ? c[0] : { texto: c, extra: [] };
-  return new TableRow({ cantSplit: true, children: [
+  // passo com figura pode quebrar entre o texto e a figura: senão a linha inteira vai para a página seguinte e deixa o título da subseção sozinho no pé
+  return new TableRow({ cantSplit: !x.extra.length, children: [
     cel(px(40), par('LINAPasso', r(n, 'LINAPassoNumero'))), cel(TW - px(40), par('LINAPasso', ...x.texto), ...x.extra),
   ] });
 };
@@ -705,7 +706,7 @@ function pecas(a, dir, altMax, modelo) {
       if (!it?.texto) throw new Error(`passos: item ${i + 1} precisa de texto (string ou { texto, figura, legenda })`);
       if (!it.figura) return [n, ...t(it.texto)];
       return imagem(it.figura, it.legenda || '', { fonte: it.fonte, largura: it.largura ?? 400, recorte: it.recorte, max: PASSO_MAX }).then(([img, leg]) =>
-        [n, { texto: t(it.texto), extra: [new Paragraph({ style: 'LINAFiguraPasso', children: [img] }), leg] }]);
+        [n, { texto: t(it.texto), extra: [new Paragraph({ style: 'LINAFiguraPasso', keepNext: true, children: [img] }), leg] }]);
     })).then((ps) => largo([passos(...ps), par('LINAQuebraGrande')])),
     atencao: (x) => largo([atencao(t(x)), par('LINAQuebraGrande')]),
     // cartão: caixa nata com título; corpo é texto ou lista de itens
