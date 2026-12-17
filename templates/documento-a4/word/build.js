@@ -5,6 +5,7 @@ const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, Header, Footer, Tab, PageNumber,
   AlignmentType, BorderStyle, LineRuleType, WidthType, TableLayoutType, TableAnchorType,
   RelativeHorizontalPosition, RelativeVerticalPosition, SectionType, LevelFormat, HeightRule,
+  HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom,
 } = require('docx');
 const { unzipSync, zipSync, strFromU8, strToU8 } = require('fflate'); // docx 9 usa fflate, não jszip
 const sharp = require('sharp');
@@ -66,6 +67,7 @@ const MODELOS = {
     arq: 'POP',
     ref: 'POP-04 · v. 2.1 · vigência 03/2026',
     cabSecao: 0,
+    subtitulo: { antes: 8, depois: 0, px: 16 }, // POP: subtítulo opcional colado ao título; a grade de metadados dá o respiro
     rodape: 'LInA · POP-04',
     total: true, // rodapé "n / total"
     top: px(134 - 28 + 7), // 28 px vêm do "antes" da seção; +7 px medidos contra o HTML. A capa perde 11 px no rótulo para ficar onde estava
@@ -94,8 +96,8 @@ const estilosP = (t) => [
   }),
   // after: respiro de 64 px até a grade de metadados da capa; indent: max-width de 46ch (≈ 497 px) do HTML
   P('LINASubtitulo', 'LINA Subtítulo', {
-    paragraph: { spacing: { before: px(22), after: px(64) }, indent: { right: px(TWPX - 497) } },
-    run: { font: F.light, size: hp(18) },
+    paragraph: { spacing: { before: px(t.subtitulo?.antes ?? 22), after: px(t.subtitulo?.depois ?? 64) }, indent: { right: px(TWPX - 497) } },
+    run: { font: F.light, size: hp(t.subtitulo?.px ?? 18) },
   }),
   P('LINASecao', 'LINA Seção', {
     next: 'LINACorpo',
@@ -130,6 +132,7 @@ const estilosP = (t) => [
   P('LINANumero', 'LINA Número', { paragraph: { alignment: AlignmentType.RIGHT }, run: { font: F.mono, size: hp(13) } }),
   P('LINADireita', 'LINA Direita', { paragraph: { alignment: AlignmentType.RIGHT } }),
   P('LINAFigura', 'LINA Figura', { paragraph: { alignment: AlignmentType.CENTER, spacing: { before: px(28) } } }),
+  P('LINAFiguraPasso', 'LINA Figura no Passo', { paragraph: { alignment: AlignmentType.LEFT, spacing: { before: px(12) } } }),
   P('LINALegenda', 'LINA Legenda', { paragraph: { spacing: { before: px(10), line: lh(12, 1.45), lineRule: EXACT } }, run: { size: hp(12) } }),
   P('LINAMeta', 'LINA Meta', { paragraph: { spacing: { before: px(18), line: lh(13, 1.5), lineRule: EXACT } }, run: { size: hp(13) } }),
   P('LINAMetaDireita', 'LINA Meta Direita', {
@@ -267,7 +270,18 @@ async function ativos() {
   const FW = Math.floor(TWPX); // figura de largura total
   const mkFig = (h) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${FW * 3}" height="${h * 3}" viewBox="0 0 ${FW} ${h}"><rect width="${FW}" height="${h}" rx="11" fill="#${C.nata}"/><text x="${FW / 2}" y="${h / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#${mix(C.umbro, 0.6, C.nata)}">[ figura ]</text></svg>`)).png().toBuffer();
   const figs = { 300: await mkFig(300), 260: await mkFig(260) }; // Relatório 300 px, Artigo 260 px
+  // faixa do POP: padrão pontilhado (o principal) ferro sobre nata, 40 px no topo da 1ª página, de borda a borda
+  for (const f of ['lina-geometry', 'lina-palette', 'lina-texture']) require(ROOT(`assets/${f}.js`)); // mesma ordem de ferramentas/_carregar.mjs
+  const FX = { w: 794, h: 40 };
+  const faixaPng = await sharp(Buffer.from(globalThis.LinaTexture.render({ mode: 'dither', seed: 7, width: FX.w, height: FX.h, cells: 132, colors: ['ferro', 'nata'] })), { density: 300 })
+    .resize({ width: FX.w * 3 }).png().toBuffer();
+  { const { width, height } = await sharp(faixaPng).metadata(); FX.h = Math.round((FX.w * height) / width); } // a textura arredonda as linhas: altura real
   return {
+    faixa: () => new ImageRun({
+      type: 'png', data: faixaPng, transformation: { width: FX.w, height: FX.h },
+      floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 }, verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 0 }, behindDocument: true, allowOverlap: true },
+      altText: { name: 'Padrão pontilhado', description: 'Faixa decorativa', title: 'Padrão pontilhado' },
+    }),
     logo: (w) => new ImageRun({
       type: 'svg', data: svg, fallback: { type: 'png', data: png },
       transformation: { width: w, height: (w * vh) / vw }, altText: { name: 'LInA', description: 'LInA', title: 'LInA' },
@@ -509,17 +523,26 @@ const META_POP = {
 function capaPop(a, m) {
   const col = (rot, v, mono) => (v ? [new Paragraph({ style: 'LINAMeta', children: [r(rot, 'LINARotuloMeta'), r(v, mono, 1)] })] : [new Paragraph({})]);
   return [
-    par('LINARotulo', m.rotulo || 'Procedimento operacional padrão'),
+    par('LINARotulo', a.faixa(), m.rotulo || 'Procedimento operacional padrão'),
     par('LINATitulo', m.titulo),
+    ...(m.subtitulo ? [par('LINASubtitulo', m.subtitulo)] : []),
     grade('LINAMetadados', [200, 200], 20, [[col('Responsável', m.responsavel), col('Aplica-se a', m.aplicaSe), col('Duração', m.duracao, 'LINAMonoTexto')]]),
   ];
 }
-const passo = (n, ...c) => new TableRow({ cantSplit: true, children: [
-  cel(px(40), par('LINAPasso', r(n, 'LINAPassoNumero'))), cel(TW - px(40), par('LINAPasso', ...c)),
-] });
+// c: runs do texto, ou um único { texto, extra } com parágrafos (figura e legenda) abaixo do texto
+const passo = (n, ...c) => {
+  const x = c.length === 1 && c[0]?.extra ? c[0] : { texto: c, extra: [] };
+  return new TableRow({ cantSplit: true, children: [
+    cel(px(40), par('LINAPasso', r(n, 'LINAPassoNumero'))), cel(TW - px(40), par('LINAPasso', ...x.texto), ...x.extra),
+  ] });
+};
 const passos = (...ps) => tabela('LINAPassos', [px(40), TW - px(40)], ps.map(([n, ...c]) => passo(n, ...c)), { tableLook: { firstRow: true, lastRow: true, noHBand: true, noVBand: true } });
 const atencao = (t) => tabela('LINAAtencao', [TW], [new TableRow({ cantSplit: true, children: [cel(TW,
-  par('LINAAtencaoTexto', r('Atenção.', 'LINAAtencaoRotulo'), ` ${t}`))] })], { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
+  par('LINAAtencaoTexto', r('Atenção.', 'LINAAtencaoRotulo'), ' ', ...[].concat(t)))] })], { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
+// Cartão: caixa nata com título em ferro e texto ou itens; mesmo estilo de tabela da Atenção
+const cartao = (titulo, corpo) => tabela('LINAAtencao', [TW], [new TableRow({ cantSplit: true, children: [cel(TW,
+  par('LINAAtencaoTexto', r(titulo, 'LINAAtencaoRotulo')),
+  ...corpo)] })], { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
 const tab = (colunas, rows, estilo = 'LINATabela') => tabela(estilo, colunas, rows, { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
 const mono = (t) => par('LINAMonoCel', t);
 // Fim do POP a partir de meta: historico ({ versao, data, alteracao }[]), relacionados (string[]: código e título),
@@ -539,7 +562,9 @@ function fimPop(m) {
     ] : []),
     ...(rel.length ? [
       par('LINASecaoAfastada', 'Documentos relacionados'),
-      par('LINACorpo', ...rel.flatMap((s, i) => { const [c, ...resto] = s.split(' '); return [r(c, 'LINAMonoTexto'), ` ${resto.join(' ')}${i < rel.length - 1 ? ' · ' : ''}`]; })),
+      // código do documento (POP-03, REL-2026-01) em mono; título sem código sai todo em texto
+      par('LINACorpo', ...rel.flatMap((s, i) => { const [c, ...resto] = s.split(' '), fim = i < rel.length - 1 ? ' · ' : '';
+        return /^[A-Z]+-[\d-]+$/.test(c) ? [r(c, 'LINAMonoTexto'), ` ${resto.join(' ')}${fim}`] : [`${s}${fim}`]; })),
     ] : []),
     quebra(),
     ...(as ? [
@@ -614,50 +639,78 @@ MODELOS.pop.conteudo = pop;
 // altMax: altura máxima da figura em px (altura útil da página menos a legenda).
 const LARGO = new WeakSet(); // blocos de largura total: no Artigo interrompem as duas colunas
 const largo = (bs) => { [].concat(bs).forEach((b) => LARGO.add(b)); return bs; };
-function pecas(a, dir, altMax) {
+function pecas(a, dir, altMax, modelo) {
   let nFig = 0, nTab = 0;
+  // texto do aluno: trechos entre crases viram mono (caminho, comando, nome de arquivo)
+  const t = (x) => String(x).split(/`([^`]+)`/).map((c, i) => (i % 2 ? r(c, 'LINAMonoTexto') : c)).filter((c) => c !== '');
+  // imagem lida do disco: devolve o parágrafo da figura e o da legenda, numerados; largura em px, limitada a `max`.
+  // recorte: [topo, direita, base, esquerda] em % da imagem, como o inset() do CSS; corta uma cópia, nunca o arquivo
+  const imagem = (caminho, legenda, { fonte, largura, max, recorte }) => {
+    const arq = path.resolve(dir, caminho);
+    if (!fs.existsSync(arq)) throw new Error(`imagem '${caminho}' não existe (caminho relativo à pasta do documento)`);
+    const n = ++nFig; // numera já: a leitura da imagem é assíncrona
+    return sharp(arq).metadata().then(({ width, height, format, orientation = 1 }) => {
+      const jpg = format === 'jpeg';
+      // EXIF: gira os pixels e troca largura e altura (orientação 5 a 8 é de lado)
+      if (orientation >= 5) [width, height] = [height, width];
+      let corte;
+      if (recorte) {
+        if (!Array.isArray(recorte) || recorte.length !== 4 || recorte.some((v) => !(v >= 0 && v < 100)) || recorte[0] + recorte[2] >= 100 || recorte[1] + recorte[3] >= 100)
+          throw new Error(`recorte de '${caminho}': use [topo, direita, base, esquerda] em %, cada um de 0 a 99, sobrando imagem`);
+        const [t0, d, b, e] = recorte.map((v) => v / 100);
+        corte = { left: Math.round(width * e), top: Math.round(height * t0), width: Math.round(width * (1 - e - d)), height: Math.round(height * (1 - t0 - b)) };
+        [width, height] = [corte.width, corte.height];
+      }
+      const lg = Math.min(largura ?? max, max); // largura acima da útil é limitada a ela
+      let alt = Math.round((lg * height) / width), larg = lg;
+      if (alt > altMax) { alt = altMax; larg = Math.round((altMax * width) / height); } // alta demais: reduz na mesma proporção
+      const ler = corte ? sharp(arq).rotate().extract(corte).png().toBuffer()
+        : orientation > 1 ? sharp(arq).rotate().toBuffer() : jpg || format === 'png' ? Promise.resolve(fs.readFileSync(arq)) : sharp(arq).png().toBuffer();
+      return ler.then((data) => [
+        new ImageRun({ type: jpg && !corte ? 'jpg' : 'png', data, transformation: { width: larg, height: alt }, altText: { name: legenda, description: legenda, title: legenda } }),
+        par('LINALegenda', r(`Figura ${n}.`, 'LINADestaque'), ' ', ...t(legenda), ...(fonte ? [' ', r(`Fonte: ${fonte}`, 'LINAFonte')] : [])),
+      ]);
+    });
+  };
+  const PASSO_MAX = Math.floor(TWPX) - 40; // figura sob o passo: coluna do texto
   const p = {
-    secao: (t) => par('LINASecao', t),
-    subsecao: (t) => par('LINASubsecao', t),
-    paragrafo: (t) => par('LINACorpo', t),
-    lista: (itens) => itens.map((t) => par('LINALista', t)),
-    nota: (t) => par('LINANota', t),
+    // POP: "1 · Nome" vira número de dois dígitos em mono ferro antes do nome
+    secao: (x) => {
+      const m = modelo === 'pop' && String(x).match(/^(\d+)\s*·\s*(.+)$/);
+      return m ? par('LINASecao', r(m[1].padStart(2, '0'), 'LINAPassoNumero'), `  ${m[2]}`) : par('LINASecao', x);
+    },
+    subsecao: (x) => par('LINASubsecao', x),
+    paragrafo: (x) => par('LINACorpo', ...t(x)),
+    lista: (itens) => itens.map((x) => par('LINALista', ...t(x))),
+    nota: (x) => par('LINANota', ...t(x)),
     tabela: ({ titulo, cab, linhas: ls = [], fonte, nota } = {}) => {
       if (!Array.isArray(cab) || !cab.length) throw new Error('tabela: cab é obrigatório (lista com os títulos das colunas)');
       ls.forEach((l, i) => { if (!Array.isArray(l) || l.length !== cab.length) throw new Error(`tabela '${titulo ?? ''}': linha ${i + 1} tem ${Array.isArray(l) ? l.length : 0} células; cab tem ${cab.length}`); });
       const w = Math.floor(TW / cab.length), cols = cab.map((_, i) => (i ? w : TW - w * (cab.length - 1)));
-      const linha = (cs, head) => new TableRow({ tableHeader: head, children: cs.map((t, i) => cel(cols[i], par(undefined, t))) });
+      const linha = (cs, head) => new TableRow({ tableHeader: head, children: cs.map((x, i) => cel(cols[i], par(undefined, ...t(x)))) });
       return largo([
         ...(titulo ? [par('LINATituloTabela', `Tabela ${++nTab}. ${titulo}`)] : []),
         tabela('LINATabela', cols, [linha(cab, true), ...ls.map((l) => linha(l))], { tableLook: { firstRow: true, noHBand: true, noVBand: true } }),
         ...(fonte ? [par('LINANota', r(`Fonte: ${fonte}`, 'LINAFonte'))] : []),
-        ...(nota ? [par('LINANota', nota)] : []),
+        ...(nota ? [par('LINANota', ...t(nota))] : []),
         ...(fonte || nota ? [] : [quebra()]),
       ]);
     },
-    figura: (caminho, legenda, { fonte, largura = Math.floor(TWPX) } = {}) => {
-      const arq = path.resolve(dir, caminho);
-      if (!fs.existsSync(arq)) throw new Error(`imagem '${caminho}' não existe (caminho relativo à pasta do documento)`);
-      const n = ++nFig; // numera já: a leitura da imagem é assíncrona
-      return sharp(arq).metadata().then(({ width, height, format, orientation = 1 }) => {
-        const jpg = format === 'jpeg';
-        // EXIF: gira os pixels e troca largura e altura (orientação 5 a 8 é de lado)
-        if (orientation >= 5) [width, height] = [height, width];
-        const max = Math.floor(TWPX), lg = Math.min(largura, max); // largura acima da útil é limitada a ela
-        let alt = Math.round((lg * height) / width), larg = lg;
-        if (alt > altMax) { alt = altMax; larg = Math.round((altMax * width) / height); } // alta demais: reduz na mesma proporção
-        return Promise.resolve(orientation > 1 ? sharp(arq).rotate().toBuffer() : jpg || format === 'png' ? fs.readFileSync(arq) : sharp(arq).png().toBuffer()).then((data) => largo([
-          new Paragraph({ style: 'LINAFigura', children: [new ImageRun({
-            type: jpg ? 'jpg' : 'png', data, transformation: { width: larg, height: alt },
-            altText: { name: legenda, description: legenda, title: legenda },
-          })] }),
-          par('LINALegenda', r(`Figura ${n}.`, 'LINADestaque'), ` ${legenda}`, ...(fonte ? [' ', r(`Fonte: ${fonte}`, 'LINAFonte')] : [])),
-        ]));
-      });
-    },
-    passos: (itens) => largo([passos(...itens.map((t, i) => [String(i + 1).padStart(2, '0'), t])), par('LINAQuebraGrande')]),
-    atencao: (t) => largo([atencao(t), par('LINAQuebraGrande')]),
-    referencias: (itens) => [par('LINASecaoAfastada', 'Referências'), ...itens.map((t) => par('LINAReferencia', t))],
+    figura: (caminho, legenda, { fonte, largura = Math.floor(TWPX), recorte } = {}) =>
+      imagem(caminho, legenda, { fonte, largura, recorte, max: Math.floor(TWPX) }).then(([img, leg]) => largo([new Paragraph({ style: 'LINAFigura', children: [img] }), leg])),
+    // passo: texto, ou { texto, figura, legenda, largura, recorte, fonte } com a figura logo abaixo do texto, na coluna do passo
+    passos: (itens) => Promise.all(itens.map((it, i) => {
+      const n = String(i + 1).padStart(2, '0');
+      if (typeof it === 'string') return [n, ...t(it)];
+      if (!it?.texto) throw new Error(`passos: item ${i + 1} precisa de texto (string ou { texto, figura, legenda })`);
+      if (!it.figura) return [n, ...t(it.texto)];
+      return imagem(it.figura, it.legenda || '', { fonte: it.fonte, largura: it.largura ?? 400, recorte: it.recorte, max: PASSO_MAX }).then(([img, leg]) =>
+        [n, { texto: t(it.texto), extra: [new Paragraph({ style: 'LINAFiguraPasso', children: [img] }), leg] }]);
+    })).then((ps) => largo([passos(...ps), par('LINAQuebraGrande')])),
+    atencao: (x) => largo([atencao(t(x)), par('LINAQuebraGrande')]),
+    // cartão: caixa nata com título; corpo é texto ou lista de itens
+    cartao: (titulo, corpo) => largo([cartao(titulo, Array.isArray(corpo) ? corpo.map((x) => par('LINALista', ...t(x))) : [par('LINAAtencaoTexto', ...t(corpo))]), par('LINAQuebraGrande')]),
+    referencias: (itens) => [par('LINASecaoAfastada', 'Referências'), ...itens.map((x) => par('LINAReferencia', x))],
   };
   return new Proxy(p, { get: (o, k) => {
     if (typeof k !== 'string' || Object.hasOwn(o, k)) return o[k];
@@ -688,7 +741,7 @@ async function doDocumento(a) {
   }
   const altMax = Math.floor((PAGE_H - pg(t).margin.top - PG.margin.bottom) / 15) - 100; // 100 px: espaço acima e legenda
   // peças podem ser assíncronas (figura lê a imagem): resolve tudo, achata
-  const corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc), altMax))).flat(Infinity))).flat(Infinity);
+  const corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc), altMax, mod.modelo))).flat(Infinity))).flat(Infinity);
   // texto em duas colunas; figura e tabela (LARGO) interrompem em seção de 1 coluna; a última leva uma seção de 1 coluna que equilibra as colunas
   const duasColunas = (capa, tipo1) => {
     const grupos = [];

@@ -7,6 +7,18 @@ faça o commit e crie a tag `documentos-vx.y.z` (o GitHub Actions gera os arquiv
 - **Menor** (1.1.0): modelo, estilo ou comando novo, ajuste visual que não quebra documentos existentes.
 - **Correção** (1.0.1): erro em texto, medida ou arquivo.
 
+## 1.1.0 · 2026-12-17
+
+Peças novas no gerador de documentos (`lina-design-system documento`), modelo POP:
+
+- Faixa com o padrão pontilhado (ferro sobre nata) no topo da primeira página.
+- `meta.subtitulo`: uma linha sob o título.
+- Passo com figura: em `p.passos`, o item `{ texto, figura, legenda, largura }` põe a figura logo abaixo do texto do passo, na coluna do passo.
+- `p.cartao(titulo, itens | texto)`: caixa nata com título, para o que é preciso ter antes de começar.
+- Seção `"n · Nome"` sai com o número em mono ferro, com dois dígitos.
+- Texto entre crases sai em mono em parágrafo, lista, nota, tabela, legenda, passo, cartão e atenção.
+- Documentos relacionados: só o código do documento (`POP-03`) sai em mono; título sem código sai todo em texto.
+
 ## 1.0.2 · 2026-11-28
 
 - Nome do laboratório escrito "LInA" nos textos de exemplo, no rodapé padrão do LaTeX, no texto alternativo do logo e nas propriedades do Word. Os nomes de estilo do Word (`LINA Corpo` etc.) não mudam.
