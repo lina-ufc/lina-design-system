@@ -36,8 +36,11 @@
   \def\lina@fontetitulo{Outfit-Bold}\def\lina@fio@rotulo{}%
   \def\lina@cabecalho{\lina@titulocurto}%
   \AtEndOfClass{\renewcommand\lina@tcs{10}\renewcommand\lina@metafio{}\renewcommand\lina@metaantes{6.4}\renewcommand\lina@metapad{0}}%   % metadados do POP: sem fio, gap 20 px
+  \def\lina@subantes{8}\def\lina@subdepois{0}\def\lina@subpt{12}\def\lina@sublh{20}%   % subtítulo do POP: 16 px, colado ao título
+  \AtBeginDocument{\AddToHookNext{shipout/background}{\put(0pt,-\px{42.11}){\includegraphics[width=\paperwidth]{logos/pop-faixa.pdf}}}}%   % faixa pontilhada no topo da 1ª página
   \def\lina@total{\ /\ \pageref{lina@ultima}}\AtEndDocument{\label{lina@ultima}}}  % "n / total" no rodapé
 \def\lina@total{}
+\def\lina@subantes{22}\def\lina@subdepois{64}\def\lina@subpt{13.5}\def\lina@sublh{23}
 \ExecuteOptions{relatorio}
 \ProcessOptions\relax
 \LoadClass[a4paper]{article}
@@ -116,8 +119,8 @@
 % \lina@rotantes: desce o texto do rótulo sem mexer na caixa (um \vskip no topo da página seria descartado)
 \newcommand\titulo[1]{\par\vskip\px{\lina@titantes}%
   {\noindent\lina@f@titulo\linatam{\lina@titpt}{\lina@titlh}\RaggedRight\rightskip=0pt plus 1fil\hyphenpenalty=10000 #1\par}}
-\newcommand\subtitulo[1]{\par\vskip\px{22}%
-  {\noindent\begin{minipage}{\px{497}}\linatam{13.5}{23}\RaggedRight #1\par\end{minipage}\par}\vskip\px{64}}
+\newcommand\subtitulo[1]{\par\vskip\px{\lina@subantes}%
+  {\noindent\begin{minipage}{\px{497}}\linatam{\lina@subpt}{\lina@sublh}\RaggedRight #1\par\end{minipage}\par}\vskip\px{\lina@subdepois}}
 
 % espaço de n px acima de um parágrafo solto (desconta o \parskip que o parágrafo traz)
 \newcommand\lina@antes[1]{\par\vskip\dimexpr\px{#1}-\parskip\relax}
@@ -276,6 +279,14 @@
   \setlength\parskip{0pt}\lina@f@regular\linatam{11.5}{22.5}}{\end{minipage}\end{lrbox}%
   \noindent\begin{tikzpicture}\node[fill=nata,rounded corners=\px{11},inner xsep=\px{20},inner ysep=\px{16},anchor=south west] at (0,0) {\usebox\lina@bx};\end{tikzpicture}\par}
 \newcommand\rotuloatencao[1]{{\lina@f@bold\color{ferro}#1}}
+% cartão: caixa nata com título em ferro, para o que é preciso ter antes de começar (um por documento)
+\newenvironment{cartao}[1]{\begin{atencao}\rotuloatencao{#1}\par}{\end{atencao}}
+% número da seção do POP, em mono ferro antes do nome: \secaotabela{\numsecao{01}Procedimento}
+\newcommand\numsecao[1]{{\ttfamily\bfseries\fontsize{10.5pt}{10.5pt}\selectfont\color{ferro}#1}\hspace{\px{10}}}
+% figura logo abaixo do passo, dentro de \item: \figurapasso[largura em px]{arquivo}{legenda}. Arquivo ausente: retângulo nata do mesmo tamanho
+\newcommand\figurapasso[3][400]{\par\vskip\px{12}\noindent
+  \IfFileExists{#2}{\includegraphics[width=\px{#1}]{#2}}{\tikz\fill[nata,rounded corners=\px{4}] (0,0) rectangle (\px{#1},\px{120});}\par
+  \vskip\px{6}{\noindent\parbox{\dimexpr\linewidth-\leftskip\relax}{\captionsetup{aboveskip=0pt,belowskip=0pt}\captionof{figure}{#3}}\par}}
 % nota sob a tabela, 9 pt a 75 %
 \newcommand\nota[1]{\lina@antes{8}{\noindent\linatam{9}{\lina@autlh}\RaggedRight\color{umbro!75!white}#1\par}}
 % pé do POP: três assinaturas (linha umbro de 44 px acima do rótulo); \vfill antes

@@ -132,7 +132,7 @@ const estilosP = (t) => [
   P('LINANumero', 'LINA Número', { paragraph: { alignment: AlignmentType.RIGHT }, run: { font: F.mono, size: hp(13) } }),
   P('LINADireita', 'LINA Direita', { paragraph: { alignment: AlignmentType.RIGHT } }),
   P('LINAFigura', 'LINA Figura', { paragraph: { alignment: AlignmentType.CENTER, spacing: { before: px(28) } } }),
-  P('LINAFiguraPasso', 'LINA Figura no Passo', { paragraph: { alignment: AlignmentType.LEFT, spacing: { before: px(12) } } }),
+  P('LINAFiguraPasso', 'LINA Figura no Passo', { paragraph: { keepNext: true, alignment: AlignmentType.LEFT, spacing: { before: px(12) } } }), // keepNext: a figura não se separa da legenda
   P('LINALegenda', 'LINA Legenda', { paragraph: { spacing: { before: px(10), line: lh(12, 1.45), lineRule: EXACT } }, run: { size: hp(12) } }),
   P('LINAMeta', 'LINA Meta', { paragraph: { spacing: { before: px(18), line: lh(13, 1.5), lineRule: EXACT } }, run: { size: hp(13) } }),
   P('LINAMetaDireita', 'LINA Meta Direita', {
@@ -268,8 +268,8 @@ async function ativos() {
   const [, vw, vh] = svg.toString().match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number); // proporção do desenho
   const png = await sharp(svg, { density: 600 }).resize({ width: 600 }).png().toBuffer(); // reserva única, serve a qualquer largura
   const FW = Math.floor(TWPX); // figura de largura total
-  const mkFig = (h) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${FW * 3}" height="${h * 3}" viewBox="0 0 ${FW} ${h}"><rect width="${FW}" height="${h}" rx="11" fill="#${C.nata}"/><text x="${FW / 2}" y="${h / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#${mix(C.umbro, 0.6, C.nata)}">[ figura ]</text></svg>`)).png().toBuffer();
-  const figs = { 300: await mkFig(300), 260: await mkFig(260) }; // Relatório 300 px, Artigo 260 px
+  const mkFig = (h, fw = FW) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${fw * 3}" height="${h * 3}" viewBox="0 0 ${fw} ${h}"><rect width="${fw}" height="${h}" rx="11" fill="#${C.nata}"/><text x="${fw / 2}" y="${h / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#${mix(C.umbro, 0.6, C.nata)}">[ figura ]</text></svg>`)).png().toBuffer();
+  const figs = { 300: await mkFig(300), 260: await mkFig(260), '120x400': await mkFig(120, 400) }; // Relatório 300 px, Artigo 260 px, passo do POP 400 × 120
   // faixa do POP: padrão pontilhado (o principal) ferro sobre nata, 40 px no topo da 1ª página, de borda a borda
   for (const f of ['lina-geometry', 'lina-palette', 'lina-texture']) require(ROOT(`assets/${f}.js`)); // mesma ordem de ferramentas/_carregar.mjs
   const FX = { w: 794, h: 40 };
@@ -286,8 +286,8 @@ async function ativos() {
       type: 'svg', data: svg, fallback: { type: 'png', data: png },
       transformation: { width: w, height: (w * vh) / vw }, altText: { name: 'LInA', description: 'LInA', title: 'LInA' },
     }),
-    figura: (h = 300) => new ImageRun({
-      type: 'png', data: figs[h], transformation: { width: FW, height: h },
+    figura: (h = 300, w) => new ImageRun({
+      type: 'png', data: figs[w ? `${h}x${w}` : h], transformation: { width: w || FW, height: h },
       altText: { name: 'Figura', description: 'Figura marcadora', title: 'Figura' },
     }),
   };
@@ -510,7 +510,7 @@ MODELOS.artigo.conteudo = artigo;
 
 // ---------- POP ----------
 const META_POP = {
-  titulo: 'Nome do procedimento, começando por um substantivo de ação', responsavel: 'Coordenação técnica', aplicaSe: 'edifício · objeto', duracao: '≈ 4 h',
+  titulo: 'Nome do procedimento, começando por um substantivo de ação', subtitulo: 'Subtítulo opcional: para quem é o procedimento', responsavel: 'Coordenação técnica', aplicaSe: 'edifício · objeto', duracao: '≈ 4 h',
   historico: [
     { versao: '1.0', data: '05/2024', alteracao: 'Emissão inicial.' },
     { versao: '2.0', data: '08/2025', alteracao: 'Inclusão da tabela de parâmetros por escala.' },
@@ -589,12 +589,14 @@ function pop(a) {
       ...capaPop(a, META_POP),
       par('LINASecaoFio', 'Objetivo'),
       par('LINACorpo', 'Uma ou duas frases sobre o resultado que o procedimento garante, não sobre as tarefas.'),
-      par('LINASecao', 'Material'),
-      par('LINACorpo', 'Equipamento · acessório · ficha de campo · mídia de cópia'),
-      par('LINASecaoTabela', 'Procedimento'),
+      cartao('Você vai precisar de', [par('LINAAtencaoTexto', 'Equipamento · acessório · ficha de campo · mídia de cópia')]),
+      par('LINAQuebraGrande'),
+      par('LINASecaoTabela', r('01', 'LINAPassoNumero'), '  Procedimento'),
       passos(
         ['01', 'Cada passo começa com um verbo no imperativo e descreve uma única ação.'],
-        ['02', 'Quando houver um critério de conferência, escreva-o no mesmo passo.'],
+        ['02', { texto: ['Quando o passo mostra uma tela, a figura vem logo abaixo dele, na coluna do texto.'], extra: [
+          new Paragraph({ style: 'LINAFiguraPasso', children: [a.figura(120, 400)] }),
+          par('LINALegenda', r('Figura 1.', 'LINADestaque'), ' Legenda da figura do passo.')] }],
         ['03', 'Valores e parâmetros remetem a tabelas numeradas, não ao texto corrido.'],
         ['04', 'Nomes de arquivo e caminhos vão em mono: ', r('AAAA-MM-DD_local_E01', 'LINAMonoTexto'), '.'],
       ),
@@ -706,7 +708,7 @@ function pecas(a, dir, altMax, modelo) {
       if (!it?.texto) throw new Error(`passos: item ${i + 1} precisa de texto (string ou { texto, figura, legenda })`);
       if (!it.figura) return [n, ...t(it.texto)];
       return imagem(it.figura, it.legenda || '', { fonte: it.fonte, largura: it.largura ?? 400, recorte: it.recorte, max: PASSO_MAX }).then(([img, leg]) =>
-        [n, { texto: t(it.texto), extra: [new Paragraph({ style: 'LINAFiguraPasso', keepNext: true, children: [img] }), leg] }]);
+        [n, { texto: t(it.texto), extra: [new Paragraph({ style: 'LINAFiguraPasso', children: [img] }), leg] }]);
     })).then((ps) => largo([passos(...ps), par('LINAQuebraGrande')])),
     atencao: (x) => largo([atencao(t(x)), par('LINAQuebraGrande')]),
     // cartão: caixa nata com título; corpo é texto ou lista de itens

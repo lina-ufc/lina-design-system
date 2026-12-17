@@ -19,6 +19,7 @@ Peças novas no gerador de documentos (`lina-design-system documento`), modelo P
 - Texto entre crases sai em mono em parágrafo, lista, nota, tabela, legenda, passo, cartão e atenção.
 - Documentos relacionados: só o código do documento (`POP-03`) sai em mono; título sem código sai todo em texto.
 - Passo com figura pode quebrar entre o texto e a figura: o título da subseção não fica mais sozinho no pé da página.
+- Modelo POP do Word (`LINA-POP.dotx`) e do LaTeX (`lina.cls`, opção `pop`) com as mesmas peças: faixa, subtítulo, cartão (`\begin{cartao}{Título}`) e figura sob o passo (estilo `LINA Figura no Passo`).
 - `DocumentoA4-POP.dc.html` mostra a faixa pontilhada (`pop-faixa.svg`), o subtítulo, o cartão, a seção numerada e a figura sob o passo.
 
 ## 1.0.2 · 2026-11-28

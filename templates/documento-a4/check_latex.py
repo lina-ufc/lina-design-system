@@ -14,7 +14,7 @@ PROIBIDOS = r'\\(vspace|hspace|fontsize|color|newpage|setlength|setcounter)\b'  
 QUEBRAS = {'Relatorio': [['Relatório institucional', 'Relatório anual de atividades 2026'],
                          ['1 · Apresentação', 'Indicadores do ano'],
                          ['5 · Considerações finais', 'Equipe', 'contato@lina.ufc.br']],
-          'POP': [['POP-04 · v. 2.1 · vigência 03/2026', 'Procedimento operacional padrão', 'Responsável', 'Objetivo', 'Material', '01', '04', 'Atenção.', 'LInA · POP-04', '1 / 3'],
+          'POP': [['POP-04 · v. 2.1 · vigência 03/2026', 'Procedimento operacional padrão', 'Responsável', 'Objetivo', 'Você vai precisar de', '01', 'Figura 1.', '04', 'Atenção.', 'LInA · POP-04', '1 / 3'],
                   ['Procedimento (continuação)', '05', '08', 'Tabela 1.', 'Valores de referência', 'Critérios de aceitação', '□', '2 / 3'],
                   ['Registro de execução', 'Histórico de revisões', 'Documentos relacionados', 'POP-07', 'Elaborado por', 'Aprovado por', '3 / 3']],
           'Artigo': [['Cadernos LInA · v. 2 · n. 1 · 2026 · p. 1–18', 'Resumo', 'Palavras-chave', '1 · Introdução', 'DOI 10.0000/cl.2026.0001'],

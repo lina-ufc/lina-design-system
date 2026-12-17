@@ -11,6 +11,7 @@
 % ---------- Entrada ----------
 \rotulo{Procedimento operacional padrão}
 \titulo{Nome do procedimento, começando por um substantivo de ação}
+\subtitulo{Subtítulo opcional: para quem é o procedimento}
 \begin{metadados}{YYY}
   \rotulometa{Responsável}\newline Coordenação técnica &
   \rotulometa{Aplica-se a}\newline edifício · objeto &
@@ -20,13 +21,15 @@
 \secaofio{Objetivo}
 Uma ou duas frases sobre o resultado que o procedimento garante, não sobre as tarefas.
 
-\section{Material}
-Equipamento · acessório · ficha de campo · mídia de cópia
+\begin{cartao}{Você vai precisar de}
+  Equipamento · acessório · ficha de campo · mídia de cópia
+\end{cartao}
 
-\secaotabela{Procedimento}
+\secaotabela{\numsecao{01}Procedimento}
 \begin{passos}
   \item Cada passo começa com um verbo no imperativo e descreve uma única ação.
-  \item Quando houver um critério de conferência, escreva-o no mesmo passo.
+  \item Quando o passo mostra uma tela, a figura vem logo abaixo dele, na coluna do texto.
+    \figurapasso[400]{figuras/tela.png}{Legenda da figura do passo.}
   \item Valores e parâmetros remetem a tabelas numeradas, não ao texto corrido.
   \item Nomes de arquivo e caminhos vão em mono: \mono{AAAA-MM-DD\_local\_E01}.
 \end{passos}

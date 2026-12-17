@@ -3,12 +3,13 @@
 <p class="p">Sequência de ações em ordem.</p>
 <div class="prancha imgs">
   <figure class="fig"><img src="capitulos/componentes/img/passos-slide.png" alt="Cinco etapas lado a lado. Cada uma tem um ícone ferro, ligado ao seguinte por um fio na cor fio-forte, e abaixo o número em mono (01 a 05), um subtítulo e uma linha de texto." width="912" height="145"><figcaption class="cap">Slide</figcaption></figure>
-  <figure class="fig"><img src="capitulos/componentes/img/passos-a4.png" alt="Quatro passos empilhados. À esquerda, os números 01 a 04 em mono negrito ferro; à direita, o texto de cada passo, com espaço entre eles e sem fios." width="506" height="110"><figcaption class="cap">Documento A4</figcaption></figure>
+  <figure class="fig"><img src="capitulos/componentes/img/passos-a4.png" alt="Quatro passos empilhados. À esquerda, os números 01 a 04 em mono negrito ferro; à direita, o texto de cada passo. Abaixo do passo 02, na coluna do texto, um retângulo nata no lugar da figura e a legenda Figura 1." width="506" height="235"><figcaption class="cap">Documento A4</figcaption></figure>
 </div>
 <h3>Medidas</h3>
 <ul class="regras">
   <li>Slide: o layout "3.2 Ícones · processo" aceita de 2 a 12 etapas, até 6 numa linha. O número vai em mono de 22 px, abaixo do ícone de 72 px, e um fio na cor fio-forte, de 2 pt (4 px na referência de 1920 px) liga cada ícone ao próximo. O campo Número é preenchido sozinho.</li>
   <li>A4: o número fica numa coluna de 40 px à esquerda, em mono negrito de 14 px (10,5 pt). Entre um passo e o seguinte há 14 px e nenhum fio.</li>
+  <li>A4: a figura de um passo vai logo abaixo do texto dele, na coluna do texto, a 12 px, com a legenda numerada colada embaixo. Captura de tela inteira se recorta até a janela que importa.</li>
   <li>A4, LaTeX: a contagem continua de um bloco de passos para o outro. No Word o número é digitado, então a continuação fica por conta de quem escreve.</li>
 </ul>
 <h3>Faça e não faça</h3>
@@ -18,5 +19,6 @@
 <dl class="spec">
   <dt>Slide</dt><dd>Não há uma peça "passos". Use o layout "3.2 Ícones · processo", com Subtítulo e Texto por etapa, ou "2.3 Lista", com o marcador de tile numerado. Ao gerar pelo código, o tile é <code class="mono">comp.tileNumero(sl, x, y, tamanho, n)</code>: quadrado ferro com cantos de ¼ do lado e o número de dois dígitos em mono creme. O slide 30 do exemplo mostra o processo de cinco etapas.</dd>
   <dt>Word</dt><dd>Tabela no estilo <code class="mono">LInA Passos</code>, com duas colunas (40 px e o resto). Na primeira, parágrafo <code class="mono">LInA Passo</code> com o número no estilo de caractere <code class="mono">LInA Passo Número</code>. Na segunda, parágrafo <code class="mono">LInA Passo</code> com o texto.</dd>
-  <dt>LaTeX</dt><dd><code class="mono">\begin{passos} \item Texto do passo. \end{passos}</code>. O número em mono ferro sai sozinho, com a contagem corrida entre ambientes.</dd>
+  <dt>LaTeX</dt><dd><code class="mono">\begin{passos} \item Texto do passo. \end{passos}</code>. O número em mono ferro sai sozinho, com a contagem corrida entre ambientes. Figura no passo: <code class="mono">\figurapasso[400]{arquivo}{Legenda.}</code> dentro do <code class="mono">\item</code>.</dd>
+  <dt>Gerador</dt><dd><code class="mono">p.passos([texto, { texto, figura, legenda, largura, recorte }])</code>: o item com figura a põe logo abaixo do passo; <code class="mono">recorte</code> é [topo, direita, base, esquerda] em %.</dd>
 </dl>

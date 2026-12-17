@@ -8,6 +8,11 @@ atualize `version` em `plugin.json` e `.claude-plugin/plugin.json`, faça o comm
 - **Menor** (0.2.0): subcomando ou opção nova, mudança de comportamento que não quebra o uso existente.
 - **Correção** (0.1.1): erro em subcomando, mensagem ou texto de ajuda.
 
+## 0.2.0 · 2026-12-17
+
+- `iniciar post`, `post` e `conferir` para posts de Instagram (carrossel por categoria).
+- `documento`: peças novas no modelo POP — faixa pontilhada, `meta.subtitulo`, `p.cartao`, figura dentro do passo, seção numerada e texto entre crases em mono. Detalhes em `templates/documento-a4/CHANGELOG.md` (1.1.0).
+
 ## 0.1.0 · 2026-11-29
 
 Primeira versão do plugin, para Claude Code, Codex e Antigravity CLI. O comando `lina-design-system` reúne:
