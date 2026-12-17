@@ -11,3 +11,9 @@ Sonda com `capa`, `vagas` e `fim` (com instituições), antes do script de varia
 | PPGAU+D | O SVG usa máscara e `feColorMatrix`: some o "+" e o texto pequeno quebra |
 
 Correção, só no script de variantes: as logos do PPGAU+D entram como PNG já pintado. O gerador não muda.
+
+## Montagem (Tarefa 3)
+
+- 18 pranchetas colocadas sem aviso de importação; `downloads/Instagram-Bolsas.vectorcraft` com 51 MB (compactado), fora do git.
+- Comparação prancheta a prancheta com o PNG do gerador: no máximo 0,50% de pixels diferentes (`03-vagas-2-niveis`).
+- Sete amostras globais: as quatro cores de Bolsas e os três tons escurecidos.
