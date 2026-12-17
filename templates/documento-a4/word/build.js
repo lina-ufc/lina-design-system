@@ -240,8 +240,8 @@ const ESTILOS_TABELA = [
     extra: `<w:tblStylePr w:type="firstRow"><w:tcPr><w:tcMar><w:top w:w="0" w:type="dxa"/></w:tcMar></w:tcPr></w:tblStylePr>`
       + `<w:tblStylePr w:type="lastRow"><w:tcPr><w:tcMar><w:bottom w:w="0" w:type="dxa"/></w:tcMar></w:tcPr></w:tblStylePr>`,
   }),
-  // Caixa de cantos arredondados (Atenção e Cartão gerados): a tabela do Word não arredonda. A tabela é nata; a 1ª e a
-  // última linha levam em imagem o canto de 11 px e o respiro de 16 px (nata com o branco da página fora da curva).
+  // Caixa de cantos arredondados (Atenção e Cartão gerados): a tabela do Word não arredonda. A tabela é nata; o 1º e o
+  // último parágrafo da célula levam em imagem o canto de 11 px e o respiro de 16 px (nata com o branco da página fora da curva).
   // O estilo LINA Canto recua 20 px de cada lado para a imagem cobrir a margem da célula.
   estTab('LINAAtencao', 'LINA Atenção', {
     borders: bordas(), shd: `<w:shd w:val="clear" w:color="auto" w:fill="${C.nata}"/>`, mar: marg(0, px(20), 0, px(20)),
@@ -544,10 +544,20 @@ const passo = (n, ...c) => {
 };
 const passos = (...ps) => tabela('LINAPassos', [px(40), TW - px(40)], ps.map(([n, ...c]) => passo(n, ...c)), { tableLook: { firstRow: true, lastRow: true, noHBand: true, noVBand: true } });
 let CANTOS; // cantos de 11 px da caixa nata, preenchidos por ativos()
-const canto = (lado) => new TableRow({ cantSplit: true, children: [cel(TW, new Paragraph({ style: 'LINACanto', children: [new ImageRun({
-  type: 'png', data: CANTOS[lado], transformation: { width: CANTOS.w, height: 16 }, altText: { name: 'Canto', description: 'Canto da caixa', title: 'Canto' } })] }))] });
-const caixa = (...ps) => tabela('LINAAtencao', [TW], [canto('topo'), new TableRow({ cantSplit: true, children: [cel(TW, ...ps)] }), canto('base')],
+const canto = (lado) => new Paragraph({ style: 'LINACanto', children: [new ImageRun({
+  type: 'png', data: CANTOS[lado], transformation: { width: CANTOS.w, height: 16 }, altText: { name: 'Canto', description: 'Canto da caixa', title: 'Canto' } })] });
+// uma linha só, que não se parte: a caixa não divide entre páginas e o título antes dela não fica sozinho no pé
+const CAIXA = new WeakSet(), TITULO = new WeakSet(); // POP: título seguido de caixa sai junto com ela (ver juntaTitulo)
+const caixa = (...ps) => tabela('LINAAtencao', [TW], [new TableRow({ cantSplit: true, children: [cel(TW, canto('topo'), ...ps, canto('base'))] })],
   { tableLook: { noHBand: true, noVBand: true } });
+const marca = (set, b) => (set.add(b), b);
+// LibreOffice não prende título a tabela seguinte: título + caixa vão numa linha que não se parte
+const juntaTitulo = (bs) => bs.reduce((out, b) => {
+  const ant = out.at(-1);
+  if (CAIXA.has(b) && TITULO.has(ant)) out[out.length - 1] = largo(tabela('LINAMetadados', [TW], [new TableRow({ cantSplit: true, children: [cel(TW, ant, b)] })]));
+  else out.push(b);
+  return out;
+}, []);
 const atencao = (t) => caixa(par('LINAAtencaoTexto', r('Atenção.', 'LINAAtencaoRotulo'), ' ', ...[].concat(t)));
 // Cartão: caixa nata com título em ferro e texto ou itens; mesmo estilo de tabela da Atenção
 const cartao = (titulo, corpo) => caixa(par('LINAAtencaoTexto', r(titulo, 'LINAAtencaoRotulo')), ...corpo);
@@ -562,11 +572,12 @@ function fimPop(m) {
   const rel = m.relacionados || [], as = m.assinaturas;
   return [
     ...(m.historico?.length ? [
-      par('LINASecaoAfastadaTabela', 'Histórico de revisões'),
-      tab(wh, [
-        new TableRow({ tableHeader: true, children: [cel(wh[0], par(undefined, 'Versão')), cel(wh[1], par(undefined, 'Data')), cel(wh[2], par(undefined, 'Alteração'))] }),
+      // título e tabela vão dentro de uma linha que não se parte: saem juntos e inteiros na mesma página
+      // (keepNext em célula e entre título e tabela aninhada o LibreOffice ignora)
+      tabela('LINAMetadados', [TW], [new TableRow({ cantSplit: true, children: [cel(TW, par('LINASecaoAfastadaTabela', 'Histórico de revisões'), tab(wh, [
+        new TableRow({ children: [cel(wh[0], par(undefined, 'Versão')), cel(wh[1], par(undefined, 'Data')), cel(wh[2], par(undefined, 'Alteração'))] }),
         ...m.historico.map((h) => hist(h.versao, h.data, h.alteracao)),
-      ]),
+      ]), new Paragraph({ style: 'LINAQuebra' }))] })]),
     ] : []),
     ...(rel.length ? [
       par('LINASecaoAfastada', 'Documentos relacionados'),
@@ -687,9 +698,9 @@ function pecas(a, dir, altMax, modelo) {
     // POP: "1 · Nome" vira número de dois dígitos em mono ferro antes do nome
     secao: (x) => {
       const m = modelo === 'pop' && String(x).match(/^(\d+)\s*·\s*(.+)$/);
-      return m ? par('LINASecao', r(m[1].padStart(2, '0'), 'LINAPassoNumero'), `  ${m[2]}`) : par('LINASecao', x);
+      return marca(TITULO, m ? par('LINASecao', r(m[1].padStart(2, '0'), 'LINAPassoNumero'), `  ${m[2]}`) : par('LINASecao', x));
     },
-    subsecao: (x) => par('LINASubsecao', x),
+    subsecao: (x) => marca(TITULO, par('LINASubsecao', x)),
     paragrafo: (x) => par('LINACorpo', ...t(x)),
     lista: (itens) => itens.map((x) => par('LINALista', ...t(x))),
     nota: (x) => par('LINANota', ...t(x)),
@@ -717,9 +728,9 @@ function pecas(a, dir, altMax, modelo) {
       return imagem(it.figura, it.legenda || '', { fonte: it.fonte, largura: it.largura ?? 400, recorte: it.recorte, max: PASSO_MAX }).then(([img, leg]) =>
         [n, { texto: t(it.texto), extra: [new Paragraph({ style: 'LINAFiguraPasso', children: [img] }), leg] }]);
     })).then((ps) => largo([passos(...ps), par('LINAQuebraGrande')])),
-    atencao: (x) => largo([atencao(t(x)), par('LINAQuebraGrande')]),
+    atencao: (x) => largo([marca(CAIXA, atencao(t(x))), par('LINAQuebraGrande')]),
     // cartão: caixa nata com título; corpo é texto ou lista de itens
-    cartao: (titulo, corpo) => largo([cartao(titulo, Array.isArray(corpo) ? corpo.map((x) => par('LINALista', ...t(x))) : [par('LINAAtencaoTexto', ...t(corpo))]), par('LINAQuebraGrande')]),
+    cartao: (titulo, corpo) => largo([marca(CAIXA, cartao(titulo, Array.isArray(corpo) ? corpo.map((x) => par('LINALista', ...t(x))) : [par('LINAAtencaoTexto', ...t(corpo))])), par('LINAQuebraGrande')]),
     referencias: (itens) => [par('LINASecaoAfastada', 'Referências'), ...itens.map((x) => par('LINAReferencia', x))],
   };
   return new Proxy(p, { get: (o, k) => {
@@ -751,7 +762,8 @@ async function doDocumento(a) {
   }
   const altMax = Math.floor((PAGE_H - pg(t).margin.top - PG.margin.bottom) / 15) - 100; // 100 px: espaço acima e legenda
   // peças podem ser assíncronas (figura lê a imagem): resolve tudo, achata
-  const corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc), altMax, mod.modelo))).flat(Infinity))).flat(Infinity);
+  let corpo = (await Promise.all([].concat(mod.conteudo(pecas(a, path.dirname(doc), altMax, mod.modelo))).flat(Infinity))).flat(Infinity);
+  if (mod.modelo === 'pop') corpo = juntaTitulo(corpo); // uma coluna só: juntar não mexe na largura
   // texto em duas colunas; figura e tabela (LARGO) interrompem em seção de 1 coluna; a última leva uma seção de 1 coluna que equilibra as colunas
   const duasColunas = (capa, tipo1) => {
     const grupos = [];
