@@ -7,6 +7,10 @@ faça o commit e crie a tag `documentos-vx.y.z` (o GitHub Actions gera os arquiv
 - **Menor** (1.1.0): modelo, estilo ou comando novo, ajuste visual que não quebra documentos existentes.
 - **Correção** (1.0.1): erro em texto, medida ou arquivo.
 
+## 1.2.1 · 2026-12-17
+
+- Word: o Histórico de revisões do POP sai inteiro, com o título, na mesma página; antes podia partir entre o pé de uma página e o topo da seguinte.
+
 ## 1.2.0 · 2026-12-17
 
 - Faixa pontilhada do POP em tom sobre tom: damasco sobre nata (Word, LaTeX e HTML).
