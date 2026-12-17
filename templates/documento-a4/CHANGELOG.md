@@ -7,6 +7,10 @@ faça o commit e crie a tag `documentos-vx.y.z` (o GitHub Actions gera os arquiv
 - **Menor** (1.1.0): modelo, estilo ou comando novo, ajuste visual que não quebra documentos existentes.
 - **Correção** (1.0.1): erro em texto, medida ou arquivo.
 
+## 1.2.2 · 2026-12-17
+
+- Word, POP: Atenção e Cartão não partem entre páginas, e título de seção ou subseção logo antes de uma dessas caixas sai junto com ela; antes o título podia ficar sozinho no pé da página.
+
 ## 1.2.1 · 2026-12-17
 
 - Word: o Histórico de revisões do POP sai inteiro, com o título, na mesma página; antes podia partir entre o pé de uma página e o topo da seguinte.
