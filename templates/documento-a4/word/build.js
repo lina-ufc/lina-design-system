@@ -562,11 +562,12 @@ function fimPop(m) {
   const rel = m.relacionados || [], as = m.assinaturas;
   return [
     ...(m.historico?.length ? [
-      par('LINASecaoAfastadaTabela', 'Histórico de revisões'),
-      tab(wh, [
-        new TableRow({ tableHeader: true, children: [cel(wh[0], par(undefined, 'Versão')), cel(wh[1], par(undefined, 'Data')), cel(wh[2], par(undefined, 'Alteração'))] }),
+      // título e tabela vão dentro de uma linha que não se parte: saem juntos e inteiros na mesma página
+      // (keepNext em célula e entre título e tabela aninhada o LibreOffice ignora)
+      tabela('LINAMetadados', [TW], [new TableRow({ cantSplit: true, children: [cel(TW, par('LINASecaoAfastadaTabela', 'Histórico de revisões'), tab(wh, [
+        new TableRow({ children: [cel(wh[0], par(undefined, 'Versão')), cel(wh[1], par(undefined, 'Data')), cel(wh[2], par(undefined, 'Alteração'))] }),
         ...m.historico.map((h) => hist(h.versao, h.data, h.alteracao)),
-      ]),
+      ]), new Paragraph({ style: 'LINAQuebra' }))] })]),
     ] : []),
     ...(rel.length ? [
       par('LINASecaoAfastada', 'Documentos relacionados'),
