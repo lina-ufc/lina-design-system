@@ -7,6 +7,11 @@ faça o commit e crie a tag `documentos-vx.y.z` (o GitHub Actions gera os arquiv
 - **Menor** (1.1.0): modelo, estilo ou comando novo, ajuste visual que não quebra documentos existentes.
 - **Correção** (1.0.1): erro em texto, medida ou arquivo.
 
+## 1.2.0 · 2026-12-17
+
+- Faixa pontilhada do POP em tom sobre tom: damasco sobre nata (Word, LaTeX e HTML).
+- Word: Atenção e Cartão com cantos arredondados de 11 px, como no LaTeX e no HTML. O estilo `LINA Atenção` passa a ter margem vertical zero; o respiro e os cantos vêm das linhas de canto (estilo `LINA Canto`).
+
 ## 1.1.0 · 2026-12-17
 
 Peças novas no gerador de documentos (`lina-design-system documento`), modelo POP:

@@ -190,6 +190,7 @@ const estilosP = (t) => [
   // 28 px: margem de cima da caixa Atenção (a tabela de passos não deixa margem embaixo)
   P('LINAQuebraGrande', 'LINA Quebra Grande', { paragraph: { spacing: { before: 0, after: 0, line: px(28), lineRule: EXACT } }, run: { size: 2 } }),
   // parágrafo mínimo (1 pt) que fecha seção ou separa tabelas
+  P('LINACanto', 'LINA Canto', { paragraph: { keepNext: true, indent: { left: -px(20), right: -px(20) }, spacing: { before: 0, after: 0, line: 240, lineRule: LineRuleType.AUTO } }, run: { size: 2 } }),
   P('LINAQuebra', 'LINA Quebra', { paragraph: { spacing: { before: 0, after: 0, line: 20, lineRule: EXACT } }, run: { size: 2 } }),
 ];
 const estilosC = [
@@ -239,9 +240,11 @@ const ESTILOS_TABELA = [
     extra: `<w:tblStylePr w:type="firstRow"><w:tcPr><w:tcMar><w:top w:w="0" w:type="dxa"/></w:tcMar></w:tcPr></w:tblStylePr>`
       + `<w:tblStylePr w:type="lastRow"><w:tcPr><w:tcMar><w:bottom w:w="0" w:type="dxa"/></w:tcMar></w:tcPr></w:tblStylePr>`,
   }),
+  // Caixa de cantos arredondados (Atenção e Cartão gerados): a tabela do Word não arredonda. A tabela é nata; a 1ª e a
+  // última linha levam em imagem o canto de 11 px e o respiro de 16 px (nata com o branco da página fora da curva).
+  // O estilo LINA Canto recua 20 px de cada lado para a imagem cobrir a margem da célula.
   estTab('LINAAtencao', 'LINA Atenção', {
-    borders: bordas(), mar: marg(px(16), px(20), px(16), px(20)),
-    extra: `<w:tblStylePr w:type="firstRow"><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="${C.nata}"/></w:tcPr></w:tblStylePr>`,
+    borders: bordas(), shd: `<w:shd w:val="clear" w:color="auto" w:fill="${C.nata}"/>`, mar: marg(0, px(20), 0, px(20)),
   }),
 ].join('');
 
@@ -270,10 +273,12 @@ async function ativos() {
   const FW = Math.floor(TWPX); // figura de largura total
   const mkFig = (h, fw = FW) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${fw * 3}" height="${h * 3}" viewBox="0 0 ${fw} ${h}"><rect width="${fw}" height="${h}" rx="11" fill="#${C.nata}"/><text x="${fw / 2}" y="${h / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#${mix(C.umbro, 0.6, C.nata)}">[ figura ]</text></svg>`)).png().toBuffer();
   const figs = { 300: await mkFig(300), 260: await mkFig(260), '120x400': await mkFig(120, 400) }; // Relatório 300 px, Artigo 260 px, passo do POP 400 × 120
-  // faixa do POP: padrão pontilhado (o principal) ferro sobre nata, 40 px no topo da 1ª página, de borda a borda
+  // faixa do POP: padrão pontilhado (o principal), tom sobre tom: damasco sobre nata, 40 px no topo da 1ª página, de borda a borda
   for (const f of ['lina-geometry', 'lina-palette', 'lina-texture']) require(ROOT(`assets/${f}.js`)); // mesma ordem de ferramentas/_carregar.mjs
+  const canto = (y) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${FW * 3}" height="48" viewBox="0 0 ${FW} 16"><rect width="${FW}" height="16" fill="#fff"/><rect y="${y}" width="${FW}" height="32" rx="11" fill="#${C.nata}"/></svg>`)).png().toBuffer();
+  CANTOS = { topo: await canto(0), base: await canto(-16), w: FW };
   const FX = { w: 794, h: 40 };
-  const faixaPng = await sharp(Buffer.from(globalThis.LinaTexture.render({ mode: 'dither', seed: 7, width: FX.w, height: FX.h, cells: 132, colors: ['ferro', 'nata'] })), { density: 300 })
+  const faixaPng = await sharp(Buffer.from(globalThis.LinaTexture.render({ mode: 'dither', seed: 7, width: FX.w, height: FX.h, cells: 132, colors: ['nata', 'damasco'] })), { density: 300 })
     .resize({ width: FX.w * 3 }).png().toBuffer();
   { const { width, height } = await sharp(faixaPng).metadata(); FX.h = Math.round((FX.w * height) / width); } // a textura arredonda as linhas: altura real
   return {
@@ -538,12 +543,14 @@ const passo = (n, ...c) => {
   ] });
 };
 const passos = (...ps) => tabela('LINAPassos', [px(40), TW - px(40)], ps.map(([n, ...c]) => passo(n, ...c)), { tableLook: { firstRow: true, lastRow: true, noHBand: true, noVBand: true } });
-const atencao = (t) => tabela('LINAAtencao', [TW], [new TableRow({ cantSplit: true, children: [cel(TW,
-  par('LINAAtencaoTexto', r('Atenção.', 'LINAAtencaoRotulo'), ' ', ...[].concat(t)))] })], { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
+let CANTOS; // cantos de 11 px da caixa nata, preenchidos por ativos()
+const canto = (lado) => new TableRow({ cantSplit: true, children: [cel(TW, new Paragraph({ style: 'LINACanto', children: [new ImageRun({
+  type: 'png', data: CANTOS[lado], transformation: { width: CANTOS.w, height: 16 }, altText: { name: 'Canto', description: 'Canto da caixa', title: 'Canto' } })] }))] });
+const caixa = (...ps) => tabela('LINAAtencao', [TW], [canto('topo'), new TableRow({ cantSplit: true, children: [cel(TW, ...ps)] }), canto('base')],
+  { tableLook: { noHBand: true, noVBand: true } });
+const atencao = (t) => caixa(par('LINAAtencaoTexto', r('Atenção.', 'LINAAtencaoRotulo'), ' ', ...[].concat(t)));
 // Cartão: caixa nata com título em ferro e texto ou itens; mesmo estilo de tabela da Atenção
-const cartao = (titulo, corpo) => tabela('LINAAtencao', [TW], [new TableRow({ cantSplit: true, children: [cel(TW,
-  par('LINAAtencaoTexto', r(titulo, 'LINAAtencaoRotulo')),
-  ...corpo)] })], { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
+const cartao = (titulo, corpo) => caixa(par('LINAAtencaoTexto', r(titulo, 'LINAAtencaoRotulo')), ...corpo);
 const tab = (colunas, rows, estilo = 'LINATabela') => tabela(estilo, colunas, rows, { tableLook: { firstRow: true, noHBand: true, noVBand: true } });
 const mono = (t) => par('LINAMonoCel', t);
 // Fim do POP a partir de meta: historico ({ versao, data, alteracao }[]), relacionados (string[]: código e título),
