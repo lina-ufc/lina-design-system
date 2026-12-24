@@ -11,7 +11,7 @@ Estas regras favorecem cautela. Em tarefa trivial, usar bom senso.
   Esta regra substitui qualquer instrução global de responder em inglês.
 - Exceção: artefatos produzidos (documentos, apresentações, peças) em outro idioma
   quando o usuário pedir.
-- **Caveman ultra** e **Ponytail ultra** sempre ativos (`.claude/settings.json`).
+- **Ponytail ultra** sempre ativo (`.claude/settings.json`).
   Respostas curtas: relatar resultado, não o caminho. Sem recapitular o que foi feito.
 - Subagentes não herdam nada disto: repetir as regras desta seção em todo despacho.
 

@@ -4,7 +4,7 @@
     "PONYTAIL_DEFAULT_MODE": "ultra"
   },
   "enabledPlugins": {
-    "caveman@caveman": true,
+    "caveman@caveman": false,
     "ponytail@ponytail": true,
     "academic-research-skills@academic-research-skills": false,
     "playwright@claude-plugins-official": false,
